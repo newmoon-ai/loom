@@ -1215,7 +1215,7 @@ def test_diagnostic_prefix_is_part_of_task_id(tmp_path, real_rollout, task_id):
     assert run.returncode == 0, run.stdout + run.stderr
 
 
-@pytest.mark.parametrize("layout", ["replaced_link", "internal_link"])
+@pytest.mark.parametrize("layout", ["replaced_link", "internal_link", "relative_link"])
 def test_existing_submission_links_do_not_share_answers(tmp_path, same_name_pair, layout):
     same_name_pair.rename(same_name_pair.with_name("other"))
     project = tmp_path / "project"
@@ -1262,6 +1262,9 @@ def test_existing_submission_links_do_not_share_answers(tmp_path, same_name_pair
             b.parent.mkdir(parents=True)
             b.symlink_to(a / "project", target_is_directory=True)
             assert b.samefile(base / "old")
+        elif layout == "relative_link":
+            (b / "previous").mkdir(parents=True)
+            (b / "project").symlink_to("previous", target_is_directory=True)
         else:
             (a / "project").mkdir(parents=True)
             b.mkdir(parents=True)
@@ -1269,11 +1272,13 @@ def test_existing_submission_links_do_not_share_answers(tmp_path, same_name_pair
             assert (b / "project").samefile(a / "project")
         run, rows = batch(tmp_path, directory=directory, out=out, jobs=jobs)
         assert run.returncode == 0, run.stdout + run.stderr
-        if layout == "internal_link":
-            # Never write an old answer's destination, including in the
-            # one-package control run where there is no competing writer.
+        if layout == "replaced_link":
+            assert not (base / "old/own.txt").exists()
+        else:
+            # Even a single-package rerun must not extract through a link.
+            original = b / "previous" if layout == "relative_link" else a / "project"
             assert (b / "project").is_symlink()
-            assert not (a / "project/own.txt").exists()
+            assert not (original / "own.txt").exists()
         assert len(rows) == (2 if directory == "packages" else 1)
         assert not (tmp_path / "second-observed").exists()
         for row in rows:

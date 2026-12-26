@@ -264,16 +264,15 @@ def linked_submission_dirs(submission, archive, references, file_ids, plan):
                     elif entry.is_file():
                         info = entry.stat()
                         if info.st_nlink > 1:
-                            plan.isolate = True
                             file_ids.add((info.st_dev, info.st_ino))
                     continue
 
-                # An extractor may follow an existing link or reject it.
-                # Write to a fresh directory in either case. Keep scanning
-                # so other writers are also protected from old aliases.
-                plan.isolate = True
-                # Local chains need no resolution. Any link leaving this
-                # subtree will itself be inspected, even in a cycle.
+                # Extractors may follow or reject a directory link used
+                # as a parent. Keep ordinary file references in place.
+                # isdir tolerates local chains beyond the OS link limit.
+                if os.path.isdir(entry.path):
+                    plan.isolate = True
+                # Scan links leaving this subtree for other writers.
                 link = Path(os.readlink(entry.path))
                 if ".." not in link.parts and (directory / link).is_relative_to(directory):
                     continue

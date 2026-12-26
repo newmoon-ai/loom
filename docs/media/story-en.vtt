@@ -1,0 +1,61 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:08.000
+Did the patch fix the bug?
+A client refuses gzip. The gateway sends it anyway.
+
+2
+00:00:08.000 --> 00:00:16.000
+The client explicitly refuses gzip
+In this task, zero means refused. With no supported option left, the gateway should send plain content.
+
+3
+00:00:16.000 --> 00:00:24.000
+One more option exposes the bug
+A patch that matches only the literal request misses this case. The client still accepts deflate.
+
+4
+00:00:24.000 --> 00:00:32.000
+Check which encodings the client accepts
+The task asks for the first supported entry with a positive weight, in the order received.
+
+5
+00:00:32.000 --> 00:00:40.000
+One task, three submissions
+Keep the task fixed. Replay any submission against the same tests.
+
+6
+00:00:40.000 --> 00:00:48.000
+What can the agent see?
+The agent sees the task and starting code. A separate verifier runs the tests after submission.
+
+7
+00:00:48.000 --> 00:00:56.000
+The literal patch passes one more check
+The same eight checks run on each submission. The starter passes four, the literal fix five and the reference all eight.
+
+8
+00:00:56.000 --> 00:01:04.000
+This task requires all eight checks
+This bug fix has a binary reward. Reconstruction and building from a spec use fractional credit.
+
+9
+00:01:04.000 --> 00:01:12.000
+Each run has its own submission
+A delivered run includes the submitted files. Replay them without asking the model to solve the task again.
+
+10
+00:01:12.000 --> 00:01:20.000
+1,620 tasks from 542 repositories
+Counts use distinct task IDs across ten categories. The teaching example is separate.
+
+11
+00:01:20.000 --> 00:01:28.000
+A single task can have several runs
+The training snapshot already includes all delivered runs. Do not add the two totals.
+
+12
+00:01:28.000 --> 00:01:36.000
+Start with one task
+The README example reproduces all three submissions locally.

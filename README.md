@@ -1,5 +1,11 @@
 <p align="center">
-  <a href="#try-a-task"><img src="assets/loom.svg" width="100%" alt="LOOM. Three solutions to one compression bug pass four, five and eight checks."></a>
+<a href="docs/media/overview-en.mp4?raw=true">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/media/hero-en-dark.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hero-en.svg">
+    <img alt="LOOM. Does the fix hold on the next request? Click for the 28-second film with sound." src="docs/media/overview-en.gif" width="100%">
+  </picture>
+</a>
 </p>
 
 <p align="center"><strong>Repo2Env saves environments. LOOM turns repositories into coding tasks you can grade.</strong></p>
@@ -10,7 +16,7 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="docs/STATUS.md">How we count</a>
+  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; <a href="docs/media/overview-en.mp4?raw=true">Film&nbsp;0:28</a> · <a href="#full-walkthrough">Walkthrough&nbsp;1:36</a> · <a href="docs/media/README.md">Media kit</a>
 </p>
 
 A client refuses gzip. The gateway sends it anyway. An agent fixes the reported request, but the next client sends a slightly different header and hits the same bug. How do you know the fix holds?
@@ -28,6 +34,7 @@ We built [**1,620 tasks**](#ten-task-types) from **542 repositories**, spanning 
 - [Ten task types](#ten-task-types)
   - [Agent runs and training data](#agent-runs-and-training-data)
 - [From repository to task](#from-repository-to-task)
+  - [Full walkthrough](#full-walkthrough)
 - [Use your own environment](#use-your-own-environment)
 - [Citation](#citation)
 - [License](#license)
@@ -36,6 +43,8 @@ We built [**1,620 tasks**](#ten-task-types) from **542 repositories**, spanning 
 
 <details id="updates">
 <summary><strong>Updates</strong> · Ten task types and an offline example</summary>
+
+- **2026/12/26**　Watch the [28-second film](docs/media/overview-en.mp4?raw=true), the [workflow animation](#from-repository-to-task) or the [full walkthrough](#full-walkthrough).
 
 - **2026/12/26**　Added a [reproducible compression example](examples/quickstart/README.md) and results by [task type](docs/data/pipelines.csv) and [language](docs/data/languages.csv).
 
@@ -83,6 +92,8 @@ The quickstart produces a task archive and control results. A full delivery also
 
 [Package specification](docs/RELEASE.md) · [Generate a bugfix task with Repo2Env](https://github.com/newmoon-ai/repo2env/tree/eea949201dc8b5926367bc07319d11eb9b3fbee7/examples/bugfix/loom01)
 
+[↑ Contents](#contents)
+
 ## Ten task types
 
 One environment supports different kinds of work. For `gorilla/handlers`, one task asks the agent to fix client address and compression behavior. Another asks it to migrate gateway middleware. A third asks for tests that catch regressions.
@@ -105,13 +116,31 @@ Program reconstruction and spec-to-repository tasks score the fraction of checks
 
 [Results by task type](docs/data/pipelines.csv) · [Results by language](docs/data/languages.csv) · [Methods and limitations](docs/STATUS.md)
 
+<details>
+<summary>Browse task counts by language</summary>
+
+Go 352, Ruby 294, Python 287, Rust 220, C 164, C++ 152, PHP 49, JavaScript 40, Java 36 and C# 25. One additional task carries the label `native` without a specific language. The [source groups](docs/data/languages.csv) count each task once.
+
+</details>
+
 ### Agent runs and training data
 
 1,294 tasks have five delivered runs each. The other 326 have one each. The training snapshot includes these **6,796 runs** and **205 additional reverified runs**, for **7,001 sessions**. The two columns overlap.
 
 The snapshot retains 6,605 full scores and 396 other outcomes. This describes the collected runs and cannot estimate a new model's first-attempt success rate. We store production archives, images and training traces separately. Keep every task from the same source repository and its related variants on one side of a train/evaluation split.
 
+[↑ Contents](#contents)
+
 ## From repository to task
+
+<a href="docs/media/workflow-en.mp4?raw=true">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-en-dark.svg">
+    <img alt="A Repo2Env environment becomes a frozen task. Run the controls, collect an offline submission, then regrade it independently before delivery." src="docs/media/system-en.svg" width="100%">
+  </picture>
+</a>
+
+[Workflow film · 0:24](docs/media/workflow-en.mp4?raw=true) · [Replay diagram](docs/media/system-en.svg) · [Still diagram](docs/media/system-en.svg#still)
 
 1. **Find a scenario.** The author reproduces a fault or designs a change in a [Repo2Env](https://github.com/newmoon-ai/repo2env) environment. A reviewer checks whether the supplied materials support the task and whether it duplicates existing work.
 2. **Build the task.** The author prepares a starter workspace, instructions, checks and a reference solution. When upstream tests are missing, the author writes tests for the behavior at issue.
@@ -119,6 +148,16 @@ The snapshot retains 6,605 full scores and 396 other outcomes. This describes th
 4. **Deliver.** Package the verified task with its image, metadata and checksums. A recipient can load the image or rebuild it from the Dockerfile.
 
 [Adapters](adapters) · [Author and reviewer workflow](docs/CONVERGENCE.md) · [Validation steps](docs/P19-WORKSPACE.md)
+
+### Full walkthrough
+
+[![One task, three submissions. Compare each verdict for the compression example.](docs/media/story-poster-en.jpg)](docs/media/story-en.mp4?raw=true)
+
+[One task, three submissions · 1 min 36 s](docs/media/story-en.mp4?raw=true) · [Captions](docs/media/story-en.vtt) · [Poster](docs/media/poster-en.png)
+
+Follow a request through a patch that passes just one more check. Open the package, see what the agent can access, then regrade a saved submission. The last chapter explains how we counted 1,620 tasks.
+
+[↑ Contents](#contents)
 
 ## Use your own environment
 
@@ -151,6 +190,12 @@ The command records the source revision and file hashes in `p19-station.json`. I
 | `10-env-build` | [CARD.md](adapters/10-env-build/CARD.md) | [quality.toml](adapters/10-env-build/quality.toml) |
 
 </details>
+
+Give an agent the repository URL and the following starting point.
+
+> Read the [setup guide](docs/SETUP.md). Reproduce the 4/8, 5/8 and 8/8 outcomes in a new directory. Check the supplied repository environment and task type. Run the reference, unchanged starter and offline agent on the same task. Regrade the saved submission independently and check the [delivery files](docs/RELEASE.md). Report what passed, what failed and what was left untested.
+
+[↑ Contents](#contents)
 
 ## Citation
 

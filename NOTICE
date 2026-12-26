@@ -16,3 +16,9 @@ task.toml 的 [loom].license 字段里。题面与元数据的许可见 docs/REL
 The four navigation buttons assets/start-{en,zh}.svg and assets/data-{en,zh}.svg
 are reproduced from Repo2Env, revision eea949201dc8b5926367bc07319d11eb9b3fbee7.
 Their original MIT notice is included in assets/LICENSE-Repo2Env.
+
+The LOOM films and illustrations in docs/media use NewMoon AI's wordmark,
+lunar engraving, icons and visual identity from the organization's brand
+library, revision 4d67a6214a5e0134366c4f2c2de84af2ff06f7ab. The same applies
+to assets/loom.svg. Brand names and logos remain with their owners. See
+docs/media/README.md for media credits, captions and measurement sources.

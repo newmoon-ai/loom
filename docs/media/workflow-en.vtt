@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:06.000
+Prepare a repository
+Start with the code, dependencies and toolchain from Repo2Env.
+
+2
+00:00:06.000 --> 00:00:12.000
+Agree on the task
+An author prepares the task. A reviewer checks what the agent can reasonably infer.
+
+3
+00:00:12.000 --> 00:00:18.000
+Verify one frozen package
+Run the reference and empty controls. Grade the offline agent, then replay its saved work.
+
+4
+00:00:18.000 --> 00:00:24.000
+Hand off a reproducible task
+After the author and reviewer sign off, ship the task, image and run records together.

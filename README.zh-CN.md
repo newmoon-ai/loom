@@ -1,5 +1,11 @@
 <p align="center">
-  <a href="#试跑一道题"><img src="assets/loom.svg" width="100%" alt="LOOM。一个压缩协商故障，三份答卷分别通过 4、5、8 项检查。"></a>
+<a href="docs/media/overview-zh.mp4?raw=true">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/media/hero-zh-dark.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hero-zh.svg">
+    <img alt="LOOM 短片。改了代码，问题修好了吗？同一组测试对照三份答卷。点击播放 28 秒配乐版。" src="docs/media/overview-zh.gif" width="100%">
+  </picture>
+</a>
 </p>
 
 <p align="center"><strong>Repo2Env 保存环境，LOOM 把仓库变成能验收的编程题。</strong></p>
@@ -10,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="docs/STATUS.md">统计口径</a>
+  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; <a href="docs/media/overview-zh.mp4?raw=true">短片&nbsp;0:28</a> · <a href="#完整影片">详解&nbsp;1:36</a> · <a href="docs/media/README.md">宣传素材</a>
 </p>
 
 客户端已经说了不接受 gzip，网关还是发回压缩内容。只修这一次请求，下一台客户端换个写法，问题又出现了。怎么判断 Agent 真的修好了？
@@ -28,6 +34,7 @@ LOOM 把故障现场做成一道题。Agent 得到题面和能离线运行的起
 - [十类任务](#十类任务)
   - [作答与训练数据](#作答与训练数据)
 - [从仓库到题目](#从仓库到题目)
+  - [完整影片](#完整影片)
 - [接入自己的环境](#接入自己的环境)
 - [引用](#引用)
 - [许可](#许可)
@@ -36,6 +43,8 @@ LOOM 把故障现场做成一道题。Agent 得到题面和能离线运行的起
 
 <details id="更新">
 <summary><strong>更新</strong> · 十类任务与断网演示</summary>
+
+- **2026/12/26**　[28 秒短片](docs/media/overview-zh.mp4?raw=true)、[工作流动画](#从仓库到题目)和[带章节的完整演示](#完整影片)上线。
 
 - **2026/12/26**　加入[可复跑的压缩协商示例](examples/quickstart/README.zh-CN.md)、[十类任务统计](docs/data/pipelines.csv)和[按语言统计](docs/data/languages.csv)。
 
@@ -83,6 +92,8 @@ python3 -IB examples/quickstart/demo.py runs/encoding
 
 [题包规范](docs/RELEASE.md) · [用 Repo2Env 从真实仓库出题](https://github.com/newmoon-ai/repo2env/tree/eea949201dc8b5926367bc07319d11eb9b3fbee7/examples/bugfix/loom01)
 
+[↑ 返回目录](#目录)
+
 ## 十类任务
 
 同一套环境可以考不同的能力。以 `gorilla/handlers` 为例，修复题要求恢复客户端地址和压缩行为，迁移题要求替换网关中间件，测试工程题则要写出能发现回归的测试。
@@ -105,13 +116,31 @@ python3 -IB examples/quickstart/demo.py runs/encoding
 
 [按题型查数据](docs/data/pipelines.csv) · [按语言查数据](docs/data/languages.csv) · [统计口径与限制](docs/STATUS.md)
 
+<details>
+<summary>按语言查看题量</summary>
+
+Go 352 题、Ruby 294 题、Python 287 题、Rust 220 题、C 164 题、C++ 152 题、PHP 49 题、JavaScript 40 题、Java 36 题、C# 25 题。另有 1 题标记为 `native`，未归到具体语言。每道题只计一次，详见[原始分组](docs/data/languages.csv)。
+
+</details>
+
 ### 作答与训练数据
 
 1,294 道题各有 5 次交付作答，326 道各有 1 次。训练快照包含这 **6,796 次**作答，另有 **205 次**经过复验的作答，共 **7,001 条**。两列有重叠，不能相加。
 
 训练快照保留了 6,605 条满分和 396 条未满分的轨迹。这个比例描述已收录的作答，不能用来估算新模型首次作答的成功率。完整镜像、生产题包和训练轨迹由数据仓单独管理。划分训练集和评测集时，把同一来源仓库及其关联变体放在同一侧。
 
+[↑ 返回目录](#目录)
+
 ## 从仓库到题目
+
+<a href="docs/media/workflow-zh.mp4?raw=true">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-zh-dark.svg">
+    <img alt="从 Repo2Env 取回仓库，作者和评审共同固定题包。参考解、空提交与模型作答共用同一题包，独立复判后交付。" src="docs/media/system-zh.svg" width="100%">
+  </picture>
+</a>
+
+[工作流短片 · 0:24](docs/media/workflow-zh.mp4?raw=true) · [重看动画](docs/media/system-zh.svg) · [查看静态图](docs/media/system-zh.svg#still)
 
 1. **选场景。** 作者在 [Repo2Env](https://github.com/newmoon-ai/repo2env) 准备的仓库环境中复现问题或设计需求。评审检查题目能否从给定材料推导，是否与已有题重复。
 2. **做成题包。** 作者准备起始工作区、题面、测试和参考解。缺少原有测试时，作者为要考的行为补写检查。
@@ -119,6 +148,16 @@ python3 -IB examples/quickstart/demo.py runs/encoding
 4. **交付。** 给通过验收的题包配上镜像、任务信息和校验文件。接收方既能加载镜像，也能从 Dockerfile 重建。
 
 [十类适配器](adapters) · [候选和实现](docs/CONVERGENCE.md) · [验收流程](docs/P19-WORKSPACE.md)
+
+### 完整影片
+
+[![一份题包，三份答卷。逐项对照同一个压缩协商故障的三种解法。](docs/media/story-poster-zh.jpg)](docs/media/story-zh.mp4?raw=true)
+
+[一份题包，三份答卷 · 1 分 36 秒](docs/media/story-zh.mp4?raw=true) · [字幕](docs/media/story-zh.vtt) · [宣传图](docs/media/poster-zh.png)
+
+从一条请求出发，看一处修复为什么只多通过一项检查。接着打开题包，看模型作答时能看到哪些文件，以及怎样从一份提交重新判分。最后回到 1,620 道题的统计。
+
+[↑ 返回目录](#目录)
 
 ## 接入自己的环境
 
@@ -151,6 +190,12 @@ python -IB tools/p19_stage.py "$campaign/engine"
 | `10-env-build` | [CARD.md](adapters/10-env-build/CARD.md) | [quality.toml](adapters/10-env-build/quality.toml) |
 
 </details>
+
+可以把下面这段话和仓库地址一起交给接手的 Agent。
+
+> 先读 [接入说明](docs/SETUP.zh-CN.md)，在新目录复现压缩协商示例的 4/8、5/8、8/8。再核对我提供的仓库环境与题型。用同一题包跑参考解、空提交和断网模型作答，独立复判后，按[交付格式](docs/RELEASE.md)核对文件。把通过、失败和没有实测的部分分开记录。
+
+[↑ 返回目录](#目录)
 
 ## 引用
 

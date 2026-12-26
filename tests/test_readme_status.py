@@ -87,13 +87,15 @@ def test_readme_status(filename):
     anchors = set(re.findall(r'<details id="([^"]+)">', text))
     anchors.update(re.sub(r"\s+", "-", heading.lower())
                    for heading in re.findall(r"^#{2,3} (.+)$", text, flags=re.M))
-    links = re.findall(r'(?:\]\(|(?:href|src)=")([^\s)"]+)', text)
+    links = re.findall(r'(?:\]\(|(?:href|src|srcset)=")([^\s)"]+)', text)
     assert "docs/data/pipelines.csv" in links and "docs/data/languages.csv" in links
     for link in links:
         if link.startswith("#"):
             assert link[1:] in anchors
         elif not link.startswith("https://"):
-            path = ROOT / link.split("#", 1)[0]
+            name, _, query = link.split("#", 1)[0].partition("?")
+            path = ROOT / name
+            assert not query or (query == "raw=true" and path.suffix == ".mp4"), link
             assert path.resolve().is_relative_to(ROOT) and path.exists(), link
             if path.suffix == ".svg":
                 assert ET.parse(path).getroot().tag.endswith("}svg")

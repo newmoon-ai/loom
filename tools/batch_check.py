@@ -244,7 +244,7 @@ def archive_path(path, references):
     return Path(os.path.realpath(path))
 
 
-def linked_submission_dirs(submission, archive, references, file_ids):
+def linked_submission_dirs(submission, archive, references, file_ids, plan):
     # Follow directory aliases inside the archive, once per physical
     # directory. Never walk arbitrary external trees via an old submission.
     pending = [submission]
@@ -264,9 +264,14 @@ def linked_submission_dirs(submission, archive, references, file_ids):
                     elif entry.is_file():
                         info = entry.stat()
                         if info.st_nlink > 1:
+                            plan.isolate = True
                             file_ids.add((info.st_dev, info.st_ino))
                     continue
 
+                # An extractor may follow an existing link or reject it.
+                # Write to a fresh directory in either case. Keep scanning
+                # so other writers are also protected from old aliases.
+                plan.isolate = True
                 # Local chains need no resolution. Any link leaving this
                 # subtree will itself be inspected, even in a cycle.
                 link = Path(os.readlink(entry.path))
@@ -317,8 +322,7 @@ def missing_image_archive(pkg, adapters):
 
 def rollout_plans(outdir, destinations, tasks, model, attempts, parallel, adapters):
     plans = {pkg: RolloutPlan() for pkg in tasks}
-    if len(tasks) < 2:
-        return plans
+    # A single-package rerun can also have links in an old submission.
 
     owners = {}
     writers = {}
@@ -365,6 +369,8 @@ def rollout_plans(outdir, destinations, tasks, model, attempts, parallel, adapte
             try:
                 attempt = archive_path(directory, refs)
                 submission = archive_path(attempt / "submission", refs)
+                if (attempt / "submission").is_symlink():
+                    plans[pkg].isolate = True
                 if attempt.exists():
                     fresh.discard(pkg)
                 for path in (attempt, submission):
@@ -396,7 +402,7 @@ def rollout_plans(outdir, destinations, tasks, model, attempts, parallel, adapte
         try:
             file_ids = set()
             refs = references[pkg, "attempt"]
-            for target in linked_submission_dirs(submission, archive, refs, file_ids):
+            for target in linked_submission_dirs(submission, archive, refs, file_ids, plans[pkg]):
                 owners.setdefault(target, set()).add(pkg)
             for key in file_ids:
                 unsafe.update(w for w in writers.get(key, ()) if w != (pkg, "attempt"))

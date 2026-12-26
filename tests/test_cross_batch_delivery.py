@@ -334,17 +334,23 @@ def test_nonfile_peer_profile_uses_default_root(campaign, kind, mode):
             if kind == "dangling-link-broken-launcher":
                 write(launcher, f"#!{removed}\n")
                 launcher.chmod(0o755)
-                expected_status = 127
+                # Bash versions differ on a missing shebang interpreter.
+                # Check the kernel failure independently of shell translation.
+                expected_error = FileNotFoundError
+                expected_statuses = (126, 127)
             else:
                 write(launcher, "#!/bin/bash\nexit 0\n")
                 launcher.chmod(0o644)
-                expected_status = 126
+                expected_error = PermissionError
+                expected_statuses = (126,)
             env["LOOM_PY"] = str(launcher)
+            with pytest.raises(expected_error):
+                subprocess.run([str(launcher)], env=env, capture_output=True, timeout=30)
             invocation = subprocess.run(
                 ["bash", "-c", 'exec "$1"', "bash", str(launcher)],
                 env=env, capture_output=True, text=True, timeout=30,
             )
-            assert invocation.returncode == expected_status, invocation.stderr
+            assert invocation.returncode in expected_statuses, invocation.stderr
         else:
             bin_dir = lanes.parent / "bin"
             bin_dir.mkdir()

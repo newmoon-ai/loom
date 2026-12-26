@@ -1269,6 +1269,11 @@ def test_existing_submission_links_do_not_share_answers(tmp_path, same_name_pair
             assert (b / "project").samefile(a / "project")
         run, rows = batch(tmp_path, directory=directory, out=out, jobs=jobs)
         assert run.returncode == 0, run.stdout + run.stderr
+        if layout == "internal_link":
+            # Never write an old answer's destination, including in the
+            # one-package control run where there is no competing writer.
+            assert (b / "project").is_symlink()
+            assert not (a / "project/own.txt").exists()
         assert len(rows) == (2 if directory == "packages" else 1)
         assert not (tmp_path / "second-observed").exists()
         for row in rows:
@@ -1500,6 +1505,10 @@ def test_indirect_submission_alias_keeps_own_score(tmp_path, same_name_pair, lay
                 assert (b / "project/src").samefile(a / "src")
         run, rows = batch(tmp_path, directory=directory, out=out)
         assert run.returncode == 0, run.stdout + run.stderr
+        if layout != "replaced":
+            assert (b / "project").is_symlink()
+            assert not (workspace / "own.txt").exists()
+            assert not (a / "src/own.txt").exists()
         assert len(rows) == (2 if directory == "packages" else 1)
         assert not (tmp_path / "second-observed").exists()
         for row in rows:

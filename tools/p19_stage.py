@@ -24,8 +24,10 @@ def git(*args):
 
 
 def tracked():
-    return [Path(os.fsdecode(f)) for f in git('ls-files','-z','--','core','tools','docs','prompts',
-            'LICENSE','NOTICE',*('adapters/'+a for a in LANES)).split(b'\0') if f]
+    # Keep operating docs in the station. README media belongs to the repository.
+    paths = ['core', 'tools', 'docs', 'prompts', 'LICENSE', 'NOTICE',
+             *('adapters/' + a for a in LANES), ':(exclude,glob)docs/media/**']
+    return [Path(os.fsdecode(f)) for f in git('ls-files', '-z', '--', *paths).split(b'\0') if f]
 
 
 def stage(dest):

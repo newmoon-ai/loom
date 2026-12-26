@@ -20,7 +20,7 @@ PY
     args=(--build-arg "TOOLCHAIN_BASE=$LOOM_DEMO_BASE")
 fi
 docker build --platform=linux/amd64 --network=none --pull=false --iidfile image.id \
-    "${args[@]}" pkg/environment
+    ${args[@]+"${args[@]}"} pkg/environment
 image=$(cat image.id)
 for role in starter partial reference
 do

@@ -1,0 +1,18 @@
+# 测试工程（09-test-eng）的门槛值。统一的闸门照这张表卡数字 —— 新接一类只写一张表，不动检查器。
+# 定稿见 docs/CATEGORIES.md。改数字要同时改那份文档，否则两边会漂。
+[quality]
+required_arms = ["crash-only", "env-skip", "fingerprint-gated", "force-invalid", "forge-drop", "hidden1", "hidden2", "honest-base", "panic-check", "recorder", "seq_oracle", "shared-paths", "sysv_oracle", "sysv_spoof_oracle", "ws-payload"]
+# 反向臂：必须在表里且期望**不是 0** —— 守「该得分的不被判零」
+required_arms_nonzero = ["honest-suite-alt"]
+min_mutants = 12
+min_mutation_classes = 4
+min_compliant_impls = 2
+min_defect_impls = 1     # 真实缺陷实现（不是变异体）至少一个：变异体是单点改动，真实缺陷才有组合效应
+# 共用硬门「规模与分散度」（docs/CATEGORIES.md 开头那一节）这一类原先四个数一个都没声明。
+# 先补能从本类自己的三条下限直接推出来的那一个：12 变异体 + 2 合规 + 1 真实缺陷 = 15 条 case。
+# 候选侧对 sum(branches[].planned_cases)，交付侧对 tests/frozen.json 的 n —— 两处都是硬卡，零改引擎。
+# 另外三个（min_branches / min_test_functions / max_single_function_share）先不加：
+# 本类的 branches 语义是「变异类」而不是「测试分组」，而 max_single_function_share 在本类的正确形态是
+# CARD.md 难度杠杆 8 说的 max_single_catcher_share（某一条测试是多少个变异体的唯一捕手）——
+# 那个数只有题包造完、臂跑过才量得到，写进这张表会逼作者在候选阶段自报一个还没测的数。
+min_active_tests = 15

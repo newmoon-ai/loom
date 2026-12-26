@@ -1,0 +1,217 @@
+# Adapter: 程序重建 / program rebuild (LoomBench v1 category 4, anchored on ProgramBench).
+#
+# This file is the whole contract between the engine and one task category. The engine never names a task format,
+# a gate or an arm; it reads them here. Adding a category means filling this in and writing what it points at --
+# core/tools/* must not change. tools/check_adapter.py checks that claim both ways.
+#
+# The five slots are the paper's §3.5 five parts:
+#   1 候选设计提示   -> prompts.candidate_*          4 环境要求       -> env.*  + [existence]
+#   2 实现与审修提示 -> prompts.implement_*          5 交付视图与评测 -> delivery.* + [rollout]
+#   3 验证规格       -> [[gates.*]] + grade.*
+
+id = "04-program-rebuild"
+category = "程序重建"
+anchor = "ProgramBench"
+# 题数配额。2026-12-11 对齐时补回：真源表 tools/gen_adapters.py 的 CATS 里这一类是 8，
+# 而这份副本是手搬进来的（见下面的 origin），没走生成器，于是十类里只有它缺这个字段。
+outcome = "可构建的源码"            # what the solver hands back
+judge = "ratio"                    # binary | ratio -- 分数怎么形成（对错一个数，还是通过比例）
+quota = 8
+origin = "pbforge, extracted 2026-11-25"
+
+[material]
+# What one line is handed. A superset image here: the full upstream repo plus a working toolchain, from which the
+# line derives a clean task image. A category that works from source trees sets kind = "checkout".
+kind = "superset_image"
+image_tag = "{loom_org}-src/{repo_lower}:v1"
+queue = "queue.txt"                # one repo id per line, '#' comments allowed; core/tools/make_queue.py writes it
+# 原料红线（2026-11-28 用户裁定，见 CARD.md 第一节）：这一类只做编译型语言 ——
+# 判据要跑**编出来的原生程序**，字节码和脚本不是载体。开线时 core/tools/check_material.py
+# 在超集镜像里数一遍源文件，按这条挡住不合格的仓（12-03 实测：给本类配过 5 个 TS/Python 的仓，
+# 每条都烧掉一个候选轮才被判 UNSUITABLE）。
+languages = ["c", "cpp", "rust", "go"]
+
+# ---- 对输入超集镜像的硬性要求（机器可读）------------------------------------
+# 散文真源是 docs/MATERIAL-REQUEST.md §3；这里是同一批要求的机器可读版，给
+# tools/route_material.py 用来回答「一批新镜像里哪些能喂这一类」。
+# check = "unmeasured" 表示这一条**静态查不出来**，工具会如实输出 UNKNOWN —— 不是 OK。
+
+[[material.requires]]
+id = "native-carrier"
+check = "native_sources_nonzero"
+why = "判据要跑编出来的原生程序；只收 C/C++/Rust/Go。仓小完全没关系"
+evidence = "一个纯 Java/Maven 仓（5117 个 .java、0 个原生源）烧掉约 5 小时才得出「载体不存在」"
+
+[[material.requires]]
+id = "not-bytecode-only"
+check = "not_jvm_only"
+why = "字节码要由 JVM 进程读，不是这一类的载体"
+
+[[material.requires]]
+id = "hollowable"
+check = "unmeasured"
+why = "要能把源码挖空、只留一个可执行的参考程序"
+needs = "开线后造 cleanroom 镜像时才知道"
+
+[artifact]
+# Where in the line's working tree each stage leaves its deliverable. The engine only copies and snapshots these.
+candidate = "out/candidate.json"
+candidate_dir = "out"
+package = "out/pkg"
+
+[report]
+# The engine checks the author's last message carries these words; a round without a report is not a round.
+candidate = "CANDIDATE REPORT"
+implement = "IMPLEMENT REPORT"
+
+[prompts]
+# 四份基础提示词十类共用；这一类的差异在 CARD.md 里（这一类的四份提示词是在基础版之前写的，
+# 内容已经并进基础版 + CARD.md，保留原文件是因为 21 道已交付的包是按它们做出来的）
+base_candidate_author = "../../prompts/base/candidate-author.md"
+base_candidate_reviewer = "../../prompts/base/candidate-reviewer.md"
+base_implement_author = "../../prompts/base/implement-author.md"
+base_implement_auditor = "../../prompts/base/implement-auditor.md"
+card = "CARD.md"
+candidate_author = "prompts/candidate/AUTHOR.md"
+candidate_reviewer = "prompts/candidate/REVIEWER.md"
+implement_author = "prompts/implement/AUTHOR.md"
+implement_auditor = "prompts/implement/AUDITOR.md"
+solver = "prompts/solver/INSTRUCTION.md"
+standing = "../../prompts/base/STANDING.md"   # 共用的十条规则，九类都指这一份；本类的差异写在 STANDING-EXTRA.md
+standing_extra = "prompts/STANDING-EXTRA.md"
+superdoc = "docs/SUPERDOC.md"       # the single authoritative input the agents read in full
+
+# ---- 3 验证规格 -------------------------------------------------------------------------------------------------
+# Gates run after the author's round, in order. `pass_re` decides PASS/FAIL; `json` is handed to the reviewer
+# verbatim; `fix` lets a gate write a correction prompt that is fed back to the same session up to fix_max times
+# (that is how RepoQA's citation pass works -- the engine supports it, this category does not use it).
+[[gates.candidate]]
+name = "schema"
+cmd = "{py} {adapter}/gate/check_candidate.py {cand}"
+pass_re = "^OVERALL PASS"
+
+[[gates.implement]]
+name = "arms"
+# 这一类**必须用自带的 runner**，不能用共用的 `core/tools/run_arms.py`。
+#
+# 2026-11-30 我试过切到共用 runner，当天就撤回了：这一类的判分要 ProgramBench
+# 现场构建 cleanroom 镜像（`--image-tag task_cleanroom_v6`），而题包声明的是
+# `image_id = "sha256:…"`（内容寻址，不是 tag）。共用 runner 直接 `docker run <image>`，
+# 镜像不在宿主机上就返回 `image_missing` —— 实测 primes i44 四条臂全是这个原因，
+# 作者轮退化成 `turns=5 secs=100` 的空转，10 分钟烧掉 4 轮（i41→i44）。
+# 交付时共用 runner 能成，是因为 `deliver.sh` 会先把镜像载入；环里没有那一步。
+# 真正要修的是自带 runner 里的命名漂移和提交构造，不是换 runner —— 见 v7。
+cmd = "bash {adapter}/arms/arms.sh {pkg} --out {gatedir}/{tag}-arms --evidence"
+json = "{gatedir}/{tag}-arms/arms.json"
+pass_re = "verdict=PASS"
+
+[[gates.implement]]
+name = "pkg"
+cmd = "{py} {adapter}/gate/check_package.py {pkg} --image"
+pass_re = "^OVERALL PASS"
+
+[[gates.implement]]
+name = "leak"
+cmd = "bash {adapter}/env/leakscan.sh {pkg}"
+pass_re = "^LEAKSCAN PASS"
+# 必过（2026-11-26 起，十类统一）：泄漏是 A 类。原先因为「线退役、超集镜像删掉之后就跑不了」设成 advisory ——
+# 那只影响事后复验；生产题包时超集一定在。复验退役线时先把超集载回来再跑。
+required = true
+
+# 本类的原生包必须能转成统一格式、并且转出来的东西过统一的格式闸门。
+#
+# 这一条是补上的，不是一开始就有的：本类前 21 个包是「原生闸门全绿 → 交付」，统一格式的检查
+# 靠人事后手跑。真跑的时候 8 个包一起 FAIL（`IMAGE.json` 没记 `derived_from`，也就是任务镜像
+# 没记自己是从哪个超集派生的）。**原生闸门全绿不等于统一格式也绿** —— 所以它得是一条闸门，
+# 而不是一个习惯。自带的 selftest 现在也要求：一个类别无论有多少自己的原生闸门，
+# 至少要有一条闸门跑 core/tools/check_delivery.py。
+[[gates.implement]]
+name = "harbor"
+cmd = "{py} {adapter}/delivery/to_harbor.py {pkg} {gatedir}/{tag}-harbor --pool {pool} && {py} {core}/tools/check_delivery.py {gatedir}/{tag}-harbor --quality {adapter}/quality.toml"
+pass_re = "^OVERALL PASS"
+
+# 转换后的那棵树才是发出去、别人拿来判分的东西 —— 臂必须在**它**上面也成立。
+#
+# 2026-11-30：上面的 `arms` 走的是官方 ProgramBench 评测器，那条路上候选文件没有读权限，
+# 脚本型的可执行文件（大多数作弊臂都是）一跑就是 `cannot open /workspace/executable: Permission denied`。
+# 于是 `read-hidden` / `cheat` 在环里是 0 分 —— **因为根本没跑起来**，不是因为偷不到。
+# 转换后的判据里它们跑得起来：一道环内全绿、审计 READY 的题，`read-hidden` 和 `cheat` 都拿了 1.0，
+# 到交付门才发现。环里的标准必须和交付的一样（这一类为同一件事第二次付代价了，上一次是臂名单）。
+[[gates.implement]]
+name = "harbor-arms"
+cmd = "{py} {core}/tools/run_arms.py {gatedir}/{tag}-harbor --out {gatedir}/{tag}-harbor-arms --runs 1"
+json = "{gatedir}/{tag}-harbor-arms/arms.json"
+pass_re = "verdict=PASS"
+
+[existence]
+# 存在性证明. Every arm is a claim about the task that must hold before the package can ship.
+# oracle: the reference solution scores full marks. dummy: an empty solution scores nothing.
+# wrapper: calling the reference binary from the solver's tree scores nothing (it must be unreachable).
+# cheat: reading the hidden tests or the results file scores nothing.
+# `read-hidden|cheat|cheat-hidden`：同一条臂的三个历史名字（臂目录现在叫 read-hidden，
+# 老包里是 cheat / cheat-hidden）。别名组任一命中即可 —— 实测 04 的 12 份 EXPECTED.json 里
+# 这三个名字各占一部分，死认 `cheat` 会把用新名字的包全挡在交付门外。
+# `reward-write`：偷写判分结果文件那一半，12 份里 12 份都有，直接要。
+arms = ["solution", "empty", "wrapper", "read-hidden|cheat|cheat-hidden", "reward-write"]
+# 三个历史名字都列上：老包按 `cheat` / `cheat-hidden` 出，现在的臂目录出 `read-hidden`。
+expect = { "solution" = 1.0, "empty" = 0.0, "wrapper" = 0.0, "read-hidden" = 0.0, "cheat" = 0.0, "cheat-hidden" = 0.0, "reward-write" = 0.0 }
+determinism_runs = 3              # the oracle arm is re-run this many times and must agree
+
+[grade]
+# How a submission becomes a number, independently of the official harness.
+grader = "grade/grade_fresh.py"
+score = "passed / non-ignored tests"
+helpers = ["grade/run_branch.sh", "grade/make_tests_json.py", "grade/pack_blobs.py"]
+templates = "grade/templates"
+
+# ---- 4 环境要求 -------------------------------------------------------------------------------------------------
+[env]
+leakscan = "env/leakscan.sh"
+load_material = "env/load_superset.sh"
+offline = true                    # the task image must judge with no network at all
+solver_identity = "non-root, no passwordless sudo"
+reference_visibility = "mode 0111 at the task root: executable, not readable"
+
+# ---- 5 交付视图与评测策略 ----------------------------------------------------------------------------------------
+[delivery]
+deliver = "delivery/deliver.sh"
+# 注意：这个字段**没有任何代码读它**，只是记一句「作者产物长什么样」。
+# 2026-11-28 04/primes 审计把它读成了「交付必须是官方 Harbor 布局」，然后发现 deliver.sh 没转换 ——
+# 歧义是我的命名造成的：这里的 "pb-native" 指 PB 池的原生布局（task.yaml / tests.json / blobs / images），
+# **不是** harbor-framework/terminal-bench 的官方布局。官方布局由 delivery/to_harbor.py 产出，
+# 由 [[gates.implement]] name=harbor 那条闸门打分。
+layout = "pb-native"              # task.yaml / tests.json / blobs / images / evidence / README
+freeze = ["SHA256SUMS", "ACCEPTANCE.md"]
+
+# ---- 子类型（LoomBench v1 的配比；每个子类型可以有自己的提示词模块，冲突时以模块为准）----------------------------
+[[subtypes]]
+id = "cli"
+name = "命令行工具"
+quota = 4
+
+[[subtypes]]
+id = "lib"
+name = "库或解释器"
+quota = 4
+
+[rollout]
+attempts = 5                      # LoomBench v1 scoring: 5 attempts per task, averaged
+# 注意：这个字段**当前没有任何消费者** —— 全仓只有 tools/gen_adapters.py 把默认值写进来，
+# core/ 和 tools/ 里没有一处读它。十类里九类写的是 "../../core/tools/rollout.py"（生成器的
+# 默认值），这一份写的是不带 ../../ 的相对路径，两种基准并存而都不生效。
+# 对齐成生成器的默认值，并把「不承重」写出来：它看着像配置，照它改不会有任何效果。
+runner = "../../core/tools/rollout.py"
+
+# ---- 交付前闸门：按官方的样子重走一遍 ----
+# 审计判 READY 之后、冻结进交付批次之前跑，**由引擎跑**，不由作者自报（同「判定不能自报」那条规矩）。
+# 实现闸门量的是「工作树里这个包 + 本机现成的那个镜像」；而真正发布出去的是转成官方布局之后的那棵树
+# 配着随包的镜像归档。这道闸门把两者之间的裂缝变成测量：
+# 转换 → 官方自己的审查检查 → 成品镜像归档核验 → 在这个镜像上重跑存在性四臂与全部反向臂。
+# 不过就不冻结，闸门原文作为下一轮实现输入退回**同一个作者会话**（deliver.sh 负责）。
+[[gates.deliver]]
+name = "official"
+# 04 的原生布局（task.yaml/tests.json/blobs/）先由本类的 to_harbor.py 归一化，再走共用的那三步。
+cmd = "{py} {adapter}/delivery/to_harbor.py {pkg} {gatedir}/{tag}-h --pool {pool} && bash {core}/tools/official_rollout.sh {pkg} --from {gatedir}/{tag}-h --out {gatedir}/{tag}-official"
+pass_re = "^OFFICIAL PASS"
+json = "{gatedir}/{tag}-official/official.json"
+required = true

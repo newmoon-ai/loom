@@ -1,0 +1,11 @@
+pipeline,category,tasks,source_repositories,delivered_runs,five_run_tasks,full_score_runs,training_sessions,full_score_sessions
+01,bugfix,103,96,491,97,456,494,459
+02,feature,245,236,1005,190,982,1036,1013
+03,terminal,244,235,1056,203,1004,1081,1028
+04,program-rebuild,116,116,420,76,408,452,437
+05,spec-to-repo,164,164,724,140,663,737,675
+06,refactor,191,191,823,158,771,848,795
+07,migration,138,138,598,115,575,612,589
+08,ci-gates,130,130,470,85,433,499,462
+09,test-eng,174,174,734,140,668,754,687
+10,env-build,115,115,475,90,447,488,460

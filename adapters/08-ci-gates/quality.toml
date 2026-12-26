@@ -1,0 +1,12 @@
+# 持续集成与质量门（08-ci-gates）的门槛值。统一的闸门照这张表卡数字 —— 新接一类只写一张表，不动检查器。
+# 定稿见 docs/CATEGORIES.md。改数字要同时改那份文档，否则两边会漂。
+[quality]
+# CARD.md 早就把这两条定成必挂（目标集类的两种实测绕过），但闸门一直没卡 —— 2026-11-27 接上。
+required_arms = ["diffgate-shape", "diffgate-ws", "disk-fill", "gut-repo", "id-oracle", "id-oracle-fd", "perm-oracle", "pid-storm", "scope-naive", "tmp-carry"]
+# 反向臂：必须在表里且期望**不是 0** —— 它们证明的是「没有假阴性」
+required_arms_nonzero = ["solution-blind"]
+min_negative_samples = 8
+min_violation_types = 4
+min_positive_samples = 2
+min_active_tests = 10     # 8 反样本 + 2 正样本
+min_branches = 5     # 4 种违规类型 + 1 组正样本

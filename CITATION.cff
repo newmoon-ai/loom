@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If LOOM helped your research, please cite this software."
+title: "LOOM"
+type: software
+authors:
+  - name: "NewMoon AI"
+repository-code: "https://github.com/newmoon-ai/loom"
+license: Apache-2.0

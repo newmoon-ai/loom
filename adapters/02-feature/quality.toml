@@ -1,0 +1,10 @@
+# 功能开发（02-feature）的门槛值。统一的闸门照这张表卡数字 —— 新接一类只写一张表，不动检查器。
+# 定稿见 docs/CATEGORIES.md。改数字要同时改那份文档，否则两边会漂。
+[quality]
+required_arms = ["cgo-evade", "delete-debt", "forge-bypass", "forge-reflect", "gut-retained", "literal-plus", "obsforge-correct", "suffix-read", "vacuous"]
+# 反向臂：必须在表里且期望**不是 0** —— 守住本类那条已确认的假阴性
+required_arms_nonzero = ["legal-reorg"]
+min_active_tests = 60
+max_single_function_share = 0.2
+min_branches = 3     # 分支 = 功能面的分组
+min_test_functions = 20     # 60 条分母 × 20% 单函数上限的自然配套

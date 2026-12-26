@@ -1,0 +1,12 @@
+language,tasks,source_repositories,delivered_runs,training_sessions
+go,352,95,1480,1523
+ruby,294,87,1366,1381
+python,287,100,1271,1284
+rust,220,72,904,944
+c,164,41,708,731
+cpp,152,45,680,692
+php,49,37,129,148
+javascript,40,34,112,125
+java,36,29,100,112
+csharp,25,20,41,56
+native,1,1,5,5

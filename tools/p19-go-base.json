@@ -1,0 +1,42 @@
+{
+  "repository": "docker.io/library/golang",
+  "index_or_manifest": "sha256:2c4c60ef415fbfa5e90300722293bef36c5e63fae17570ce18f580af933dbd73",
+  "linux_amd64": "sha256:54b6b88db6fe375c6676625d87d668273f85c6d09153635d0cbba89cba7a207a",
+  "credential": "anonymous",
+  "method": "registry GET, SHA-256 and length checked without local Docker storage",
+  "config": {
+    "digest": "sha256:9bae33b05e4e159803d2ad714fecbda886969dce7ca369216dece578cad664c1",
+    "bytes": 3042
+  },
+  "layers": [
+    {
+      "digest": "sha256:1da3cb2f93f2ca3c5bdaf4c024a7f1ebd717938d20c858e4be4b9aa81fc8608c",
+      "bytes": 49312314
+    },
+    {
+      "digest": "sha256:68b64c51cda3d04397bcf5742a29a9a1ba7adcfd18a376bacb8d114ed64cbd5a",
+      "bytes": 25638637
+    },
+    {
+      "digest": "sha256:ec935196e6a095bdd6ac865248321ea4fd33424071fe14264cd33900f8ae6212",
+      "bytes": 67797999
+    },
+    {
+      "digest": "sha256:cd6b31ea4633e156e104ba957c37e29f4e6d880222f0130b90108570442ad860",
+      "bytes": 102322246
+    },
+    {
+      "digest": "sha256:2129e38f8eb91140cd022167d69ad764919cb78de3d2c70efd48c5e6b1b48f98",
+      "bytes": 60293286
+    },
+    {
+      "digest": "sha256:547e989301353b555d27ccfb0e4081fa9ee30e43ce5c3e57100b4603676d58cd",
+      "bytes": 126
+    },
+    {
+      "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+      "bytes": 32
+    }
+  ],
+  "bytes": 305367682
+}

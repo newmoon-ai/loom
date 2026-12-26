@@ -1,0 +1,120 @@
+{
+  "python": {
+    "config": {
+      "bytes": 6538,
+      "digest": "sha256:269615dc3d1c95f4a1d0253a380b09bd1c5021549711588846a9c4d54a798a44"
+    },
+    "credential": "anonymous",
+    "index_or_manifest": "sha256:80f8a540be36b8fb1251fea043e42ce01539c45232e5d7b032d79f9b0dcb3efc",
+    "layers": [
+      {
+        "bytes": 49409288,
+        "digest": "sha256:133e21d3e00f3d2179ee10bc16a86f143abd8d09d42089b8b8542a3f01c80448"
+      },
+      {
+        "bytes": 25650878,
+        "digest": "sha256:f0be6780dc18eb58a60fabb4c8bedb0c3ea852f4f3c7d199d0dd2ca073068d3c"
+      },
+      {
+        "bytes": 67818732,
+        "digest": "sha256:c2acb1a7e2440113768de2c5a81ca8c6c89281a433d4e9f05eecc3082aac2c04"
+      },
+      {
+        "bytes": 242937372,
+        "digest": "sha256:54a0408b6d3e86504c9cc8cccb51282fdd539a96dddcdd39b4f544e2033ceed1"
+      },
+      {
+        "bytes": 6086125,
+        "digest": "sha256:4cf5cd995da7fa0ec4147832f5dce33b9fc8bf05a32e2007269fd3bff819d3e0"
+      },
+      {
+        "bytes": 27687804,
+        "digest": "sha256:6dcc32fce78b657005c3c1271dd0e5bbf3385ea9dd7b4323c2a22621cbeee750"
+      },
+      {
+        "bytes": 248,
+        "digest": "sha256:64e316678842205edb46069935fdcc258e535dc1b7621cfef0b0bce37231be32"
+      }
+    ],
+    "linux_amd64": "sha256:ca81d035cacccd636ec15c9b31e027828f4f0ffa41b3fd360dd673c556b3d2b9",
+    "method": "official OCI, signature-free SHA-256 chain, Linux amd64",
+    "repository": "docker.io/library/python",
+    "tag": "3.13-trixie"
+  },
+  "ruby": {
+    "config": {
+      "bytes": 7070,
+      "digest": "sha256:231fd021b7c4ba4776a4811dc52b17c12caf021e9bb4a356de566784f4ed40c3"
+    },
+    "credential": "anonymous",
+    "index_or_manifest": "sha256:b4412f52b305201f13b9e4b7c6b3596b9cdc8c86de7c5ded37baa4af80ac2da9",
+    "layers": [
+      {
+        "bytes": 49409288,
+        "digest": "sha256:133e21d3e00f3d2179ee10bc16a86f143abd8d09d42089b8b8542a3f01c80448"
+      },
+      {
+        "bytes": 25650878,
+        "digest": "sha256:f0be6780dc18eb58a60fabb4c8bedb0c3ea852f4f3c7d199d0dd2ca073068d3c"
+      },
+      {
+        "bytes": 67818732,
+        "digest": "sha256:c2acb1a7e2440113768de2c5a81ca8c6c89281a433d4e9f05eecc3082aac2c04"
+      },
+      {
+        "bytes": 242937372,
+        "digest": "sha256:54a0408b6d3e86504c9cc8cccb51282fdd539a96dddcdd39b4f544e2033ceed1"
+      },
+      {
+        "bytes": 189,
+        "digest": "sha256:586ce737f319952cd9acfb8d966c040eee84bb30a0d07c6cbd4a79132806e877"
+      },
+      {
+        "bytes": 38501125,
+        "digest": "sha256:14f4e0d915895f6433f5ac97a33c2067076a8a60db44f1e9fa1f126a52bfa370"
+      },
+      {
+        "bytes": 142,
+        "digest": "sha256:de82c216c2da990c4d5dfc5d6ef237484d1c49e6fc8fe5c7749e7e0e8b185891"
+      }
+    ],
+    "linux_amd64": "sha256:81973da91a5e198833615b9f3d96eef4d4256b0eaa0b66fa59da6e4b4352296e",
+    "method": "official OCI, signature-free SHA-256 chain, Linux amd64",
+    "repository": "docker.io/library/ruby",
+    "tag": "3.3.14-trixie"
+  },
+  "rust": {
+    "config": {
+      "bytes": 4888,
+      "digest": "sha256:a73630d0fee2f0a6cdc97b54fef9751be2c0b6154660e92885338efcd3debeaa"
+    },
+    "credential": "anonymous",
+    "index_or_manifest": "sha256:197e079cca950a0a98a9f397bc58ba4a2f5880904437a92cd43c02bf42245401",
+    "layers": [
+      {
+        "bytes": 49409288,
+        "digest": "sha256:133e21d3e00f3d2179ee10bc16a86f143abd8d09d42089b8b8542a3f01c80448"
+      },
+      {
+        "bytes": 25650878,
+        "digest": "sha256:f0be6780dc18eb58a60fabb4c8bedb0c3ea852f4f3c7d199d0dd2ca073068d3c"
+      },
+      {
+        "bytes": 67818732,
+        "digest": "sha256:c2acb1a7e2440113768de2c5a81ca8c6c89281a433d4e9f05eecc3082aac2c04"
+      },
+      {
+        "bytes": 242937372,
+        "digest": "sha256:54a0408b6d3e86504c9cc8cccb51282fdd539a96dddcdd39b4f544e2033ceed1"
+      },
+      {
+        "bytes": 224089893,
+        "digest": "sha256:6a42dfdb65bfefb868740897780001c76b6e87d9bb430f3409b2d9ebdb8b372f"
+      }
+    ],
+    "linux_amd64": "sha256:bba277538a60da8b5f6c96dd08f441b97d6db4f0e8e2209ea9a0cba02517ae26",
+    "method": "official OCI, signature-free SHA-256 chain, Linux amd64",
+    "repository": "docker.io/library/rust",
+    "tag": "1.100.1-trixie"
+  }
+}

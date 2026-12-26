@@ -1,0 +1,22 @@
+{
+  "snapshot": "2026-12-26",
+  "source_revision": "df0fff46146bc17da76a69424098c7ea5308adaa",
+  "tasks": 1620,
+  "source_repositories": 542,
+  "oracle_full_score": 1620,
+  "empty_below_full_score": 1620,
+  "five_run_tasks": 1294,
+  "one_run_tasks": 326,
+  "delivered_runs": 6796,
+  "full_score_runs": 6407,
+  "training_sessions": 7001,
+  "full_score_sessions": 6605,
+  "additional_reverified_sessions": 205,
+  "partial_credit_runs": 71,
+  "rollout_model": "deepseek-v4.1-flash",
+  "harbor_version": "0.23.0",
+  "platform": "linux/amd64",
+  "network": "none",
+  "training_archive_bytes": 4840585583,
+  "training_uncompressed_bytes": 31642369604
+}

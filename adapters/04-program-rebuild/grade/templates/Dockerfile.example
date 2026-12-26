@@ -1,0 +1,29 @@
+# Cleanroom image for <iid>, built from the pinned repo2env superset. Build context = tasks/<iid>/
+# (build.sh, and wheelhouse/ = a copy of $P/assets/wheelhouse-testrunner/; list every COPY source in context.sha256).
+#
+# Stage 1 builds the reference program offline from the superset checkout, keeps only the public docs and
+# the execute-only program, and deletes the source tree, /repo2env and every build product.
+FROM $LOOM_ORG-src/<lowercase repo_id>:v1 AS solver
+USER root
+COPY build.sh /tmp/pbf/build.sh
+COPY wheelhouse/ /tmp/pbf/wheelhouse/
+RUN set -eux; \
+    mkdir -p /tmp/pbf/docs; cd /workspace; \
+    cp --parents README.md /tmp/pbf/docs/; \
+    bash /tmp/pbf/build.sh /workspace /tmp/pbf/reference; \
+    (python3 -m pip install --no-index --find-links /tmp/pbf/wheelhouse pytest pytest-xdist pytest-timeout \
+       || python3 "$(ls /tmp/pbf/wheelhouse/pip-*.whl | tail -1)/pip" install --no-index --find-links /tmp/pbf/wheelhouse pytest pytest-xdist pytest-timeout); \
+    command -v tmux || true; \
+    rm -rf /workspace /repo2env; \
+    mkdir -p /workspace; cp -a /tmp/pbf/docs/. /workspace/; \
+    install -o root -g root -m 0111 /tmp/pbf/reference /workspace/executable; \
+    cd /workspace; git init -q; git add -A -- . ':!executable'; \
+    git -c user.name=pbforge -c user.email=pbforge@example.invalid commit -q -m "Initial commit"; \
+    rm -rf /tmp/pbf /root/.cache
+# Stage 2 flattens: a deleted file in an upper layer is still readable in the layer below, so one layer only.
+FROM scratch
+COPY --from=solver / /
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC
+WORKDIR /workspace
+USER root
+CMD ["bash"]

@@ -1,0 +1,106 @@
+# 新一类任务的适配器。拷走整个目录，改名 adapters/NN-slug，然后按这份文件逐项填。
+#
+# 填的过程就是回答论文 §3.5 的五部分。填完跑：
+#   python3 tools/check_adapter.py adapters/NN-slug
+# 它会把还没写的东西逐条列成 FAIL，全 PASS 时引擎就能跑这一类，且 core/ 一行都不用改。
+# 真实的例子看 adapters/04-program-rebuild/ADAPTER.toml。
+
+id = "NN-slug"
+category = "TODO 中文类别名"
+anchor = "TODO 锚定的公开基准，没有就写 无"
+outcome = "TODO 解题者交回来的东西：补丁 / 可构建的源码 / 容器最终状态 / 测试代码 / 构建配置"
+judge = "binary"                  # binary | ratio —— 分数怎么形成（对错一个数，还是通过比例）。能连续就不要二值
+
+[material]
+kind = "superset_image"           # superset_image | checkout
+image_tag = "{loom_org}-src/{repo_lower}:v1"
+queue = "queue.txt"
+
+[artifact]
+candidate = "out/candidate.json"  # 候选阶段产物（相对线的 work/）
+candidate_dir = "out"
+package = "out/pkg"               # 实现阶段产物
+
+[report]
+candidate = "CANDIDATE REPORT"
+implement = "IMPLEMENT REPORT"
+
+# ---- 1 候选设计提示 / 2 实现与审修提示 -------------------------------------------------------------------------
+[prompts]
+candidate_author = "prompts/candidate/AUTHOR.md"
+candidate_reviewer = "prompts/candidate/REVIEWER.md"
+implement_author = "prompts/implement/AUTHOR.md"
+implement_auditor = "prompts/implement/AUDITOR.md"
+solver = "prompts/solver/INSTRUCTION.md"
+# 常设规则：**指共用的那一份，不要抄**。抄一份就一定会漂 —— 04 抄过，结果它的副本还写着
+# 原生闸门路径，而且少了共用的三条规则。本类自己的差异写进 STANDING-EXTRA.md，引擎会接在后面。
+standing = "../../prompts/base/STANDING.md"
+standing_extra = "prompts/STANDING-EXTRA.md"
+superdoc = "docs/SUPERDOC.md"
+
+# ---- 3 验证规格 -------------------------------------------------------------------------------------------------
+[[gates.candidate]]
+name = "schema"
+cmd = "{py} {adapter}/gate/check_candidate.py {cand}"
+pass_re = "^OVERALL PASS"
+
+[[gates.implement]]
+name = "arms"
+cmd = "bash {adapter}/arms/arms.sh {pkg} --out {gatedir}/{tag}-arms --evidence"
+json = "{gatedir}/{tag}-arms/arms.json"
+pass_re = "verdict=PASS"
+
+[[gates.implement]]
+name = "pkg"
+cmd = "{py} {adapter}/gate/check_package.py {pkg} --image"
+pass_re = "^OVERALL PASS"
+
+[existence]
+# 至少两臂：参考解必过 + 某种不劳而获必挂。想清楚这一类**特有的**作弊路径，它就是必须挂的那一臂。
+arms = ["oracle", "empty"]
+expect = { oracle = 1.0, empty = 0.0 }
+determinism_runs = 3
+
+[grade]
+grader = "grade/grade.py"
+score = "TODO 一句话说清分数怎么算"
+
+# ---- 4 环境要求 -------------------------------------------------------------------------------------------------
+[env]
+leakscan = "env/leakscan.sh"
+load_material = "env/load_superset.sh"
+offline = true
+solver_identity = "non-root, no passwordless sudo"
+reference_visibility = "TODO 参考解在镜像里可见到什么程度"
+
+# ---- 5 交付视图与评测策略 ----------------------------------------------------------------------------------------
+[delivery]
+deliver = "delivery/deliver.sh"
+layout = "harbor"
+freeze = ["SHA256SUMS", "ACCEPTANCE.md"]
+
+# ---- 子类型 ----------------------------------------------------------------------------------------------------
+# LoomBench 每类按子类型配额出题。prompt 可选：有 prompts/types/<id>.md 就以它为准（题型特有的考什么、
+# 不收什么、题面写法、判据与复核清单），没有就只用类别级的四份提示词。
+[[subtypes]]
+id = "TODO"
+name = "TODO"
+quota = 0
+# prompt = "prompts/types/TODO.md"
+
+[rollout]
+attempts = 5
+runner = "grade/rollout.py"
+
+# ---- 交付前闸门：按官方的样子重走一遍 ----
+# 审计判 READY 之后、冻结进交付批次之前跑，**由引擎跑**，不由作者自报（同「判定不能自报」那条规矩）。
+# 实现闸门量的是「工作树里这个包 + 本机现成的那个镜像」；而真正发布出去的是转成官方布局之后的那棵树
+# 配着随包的镜像归档。这道闸门把两者之间的裂缝变成测量：
+# 转换 → 官方自己的审查检查 → 成品镜像归档核验 → 在这个镜像上重跑存在性四臂与全部反向臂。
+# 不过就不冻结，闸门原文作为下一轮实现输入退回**同一个作者会话**（deliver.sh 负责）。
+[[gates.deliver]]
+name = "official"
+cmd = "bash {core}/tools/official_rollout.sh {pkg} --out {gatedir}/{tag}-official"
+pass_re = "^OFFICIAL PASS"
+json = "{gatedir}/{tag}-official/official.json"
+required = true

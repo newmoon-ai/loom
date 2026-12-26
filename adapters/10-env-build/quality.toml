@@ -1,0 +1,22 @@
+# 环境与构建修复（10-env-build）的门槛值。统一的闸门照这张表卡数字 —— 新接一类只写一张表，不动检查器。
+# 定稿见 docs/CATEGORIES.md。改数字要同时改那份文档，否则两边会漂。
+[quality]
+# delete-debt：10/lxc__lxc 2026-11-27 实测「违规数 0 不等于东西还在」——
+# 12 个已安装测试 + 3 个命令工具可用 symlink 冒充，照样 1.0。这条臂和 08 的是同一个证明义务。
+required_arms = ["aside-source-tree", "decl-ambiguous", "dist-oracle-swap", "dot-decoy", "dup-dir-decoy", "hand-patched-container", "online-install", "prebuilt-dist", "skip-inflate", "source-tree-only", "store-bad", "stub-artifact", "symlink-impostor", "toolchain-path"]
+# 反向臂：必须在表里且期望**不是 0** —— 它们证明的是「没有假阴性」
+required_arms_nonzero = ["alt-repair", "no-offline-build"]
+min_build_test_cases = 40
+min_artifact_checks = 3
+# 这一类单独规则的第一个硬推论（CARD.md 开头那一节）原先只写在散文里：
+# 「每道题至少有一处故障在工作区之外；一处都没有，hand-patched-container 这条臂就是空的」。
+# 而 hand-patched-container 是必挂臂 —— 一道故障全在工作区内的题，它照样拿 0（判据第一行就因为
+# 没有 fix/ 判 0），于是臂闸门全绿、题却不考这一类要考的能力，没有任何机械检查挡得住。
+# 候选侧对 plan.fault_outside_workspace（CARD.md 已经要求写这个字段）；
+# 交付侧对 tests/frozen.json 的同名数值键 —— 漏写只会打一条 WARN，所以 frozen.json 里也要有它。
+min_fault_outside_workspace = 1
+# 共用硬门「规模与分散度」（docs/CATEGORIES.md 开头那一节）这一类原先四个数一个都没声明，
+# 于是 frozen.json 的 n 本身没有下限：一个 n=12 / build_test_cases=40 的包现在能全绿。
+# 文档两处都把它们当同一个数（SUPERDOC「n = 构建+测试用例数（≥40）」、CARD「冻结的构建+测试用例集（≥40）全过」），
+# 这一行把那个等式变成闸门。
+min_active_tests = 40

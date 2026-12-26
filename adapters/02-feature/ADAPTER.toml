@@ -1,0 +1,149 @@
+# 适配器：功能开发 · 02-feature
+#
+# 这个文件是引擎与这一类之间的全部契约。引擎不知道任务格式、不知道闸门叫什么、不知道有哪些臂 —— 它读这里。
+# 五个槽位 = 论文 §3.5 的五部分：候选提示 / 实现提示 / 验证规格 / 环境要求 / 交付与评测。
+# 规则定稿见 docs/CATEGORIES.md 本类那一节；门槛值在 quality.toml；这一类考什么在 CARD.md。
+
+id = "02-feature"
+category = "功能开发"
+anchor = "DeepSWE"
+outcome = "补丁"
+judge = "binary"
+quota = 16
+
+[material]
+kind = "superset_image"
+image_tag = "{loom_org}-src/{repo_lower}:v1"
+queue = "queue.txt"
+
+# ---- 对输入超集镜像的硬性要求（机器可读）------------------------------------
+# 散文真源是 docs/MATERIAL-REQUEST.md §3；这里是同一批要求的机器可读版，给
+# tools/route_material.py 用来回答「一批新镜像里哪些能喂这一类」。
+# check = "unmeasured" 表示这一条**静态查不出来**，工具会如实输出 UNKNOWN —— 不是 OK。
+
+[[material.requires]]
+id = "tests-run-outside-tree"
+check = "unmeasured"
+why = "隐藏的验证器要在独立环境里判，所以测试必须能脱离源码树单独跑"
+needs = "要在镜像里真跑一次「把测试搬出工作区再跑」才知道"
+
+[artifact]
+candidate = "out/candidate.json"
+candidate_dir = "out"
+package = "out/pkg"
+
+[report]
+candidate = "CANDIDATE REPORT"
+implement = "IMPLEMENT REPORT"
+
+[prompts]
+# 四份基础提示词十类共用；这一类的差异全在 CARD.md 里
+base_candidate_author = "../../prompts/base/candidate-author.md"
+base_candidate_reviewer = "../../prompts/base/candidate-reviewer.md"
+base_implement_author = "../../prompts/base/implement-author.md"
+base_implement_auditor = "../../prompts/base/implement-auditor.md"
+card = "CARD.md"
+# 引擎实际读的是**渲染产物**这四份（render_prompts.py 用「基础 + CARD.md」生成它们）。
+# base_* 那四个键只记出处。少了这四个键，`compose_round.py` 会在 `ad("prompts.implement_author")`
+# 上直接退出 —— 实测九个类别都少，于是第二阶段从来没能开起来，而适配器完整性检查却是 PASS。
+candidate_author = "prompts/candidate/AUTHOR.md"
+candidate_reviewer = "prompts/candidate/REVIEWER.md"
+implement_author = "prompts/implement/AUTHOR.md"
+implement_auditor = "prompts/implement/AUDITOR.md"
+superdoc = "docs/SUPERDOC.md"
+standing = "../../prompts/base/STANDING.md"
+# superdoc 不是可选的摆设：core/tools/line_header.py 用它印每轮输入里那行「规格(全文必读)」，
+# 读不到就**静默**退到 prompts.card（= CARD.md）。本类的判据骨架、consumer/ 怎么装载、
+# 剔除账格式、残留搜寻清单只在 docs/SUPERDOC.md 里，而 CARD.md 第 5 行自己也说
+# 「本类完整规格在 docs/SUPERDOC.md（作者与复核方全文必读）」——
+# 不声明这个键，等于每轮输入头都在和卡说反话。
+
+[[gates.candidate]]
+name = "schema"
+cmd = "{py} {core}/tools/check_candidate.py {cand} --quality {adapter}/quality.toml"
+pass_re = "^OVERALL PASS"
+
+[[gates.implement]]
+name = "arms"
+cmd = "{py} {core}/tools/run_arms.py {pkg} --out {gatedir}/{tag}-arms --runs 3 --evidence"
+json = "{gatedir}/{tag}-arms/arms.json"
+pass_re = "verdict=PASS"
+
+[[gates.implement]]
+name = "pkg"
+cmd = "{py} {core}/tools/check_delivery.py {pkg} --quality {adapter}/quality.toml"
+pass_re = "^OVERALL PASS"
+
+[[gates.implement]]
+name = "leak"
+cmd = "bash {core}/tools/leakscan.sh {pkg}"
+pass_re = "^LEAKSCAN PASS"
+# 必过：泄漏是 A 类，一条都不许打折。原先（建库起）是 required = false，于是 READY 守卫从来拦不住泄漏 ——
+# 2026-11-26 一个已经 READY 的题包（01/etcd-io__raft-smoke）镜像里留着参考实现的 Go 编译缓存。
+required = true
+
+[existence]
+# 这一类必须挂的臂。参考解满分 + 空解零分是十类共用的；其余是这一类特有的不劳而获路径。
+arms = ["solution", "empty", "stub", "restore-original", "naive"]
+expect = { "solution" = 1.0, "empty" = 0.0, "stub" = 0.0, "restore-original" = 0.0, "naive" = 0.0 }
+determinism_runs = 3
+
+[grade]
+score = "冻结表里的功能用例与回归用例全部通过才给 1；执行集合与冻结表逐条不等、或判据面被动过，记无效不记 0"
+
+[env]
+# 十类共用（某一类有额外规则时改指向自己的 env/ 下的脚本）
+leakscan = "../../core/tools/leakscan.sh"
+load_material = "../../core/tools/load_superset.sh"
+offline = true
+solver_identity = "non-root, no passwordless sudo"
+
+[delivery]
+deliver = "../../core/tools/deliver.sh"
+layout = "harbor"
+ship_image = true          # 成品镜像随包交付：environment/image.tar.gz + load.sh
+freeze = ["SHA256SUMS", "ACCEPTANCE.md"]
+
+[rollout]
+attempts = 5
+runner = "../../core/tools/rollout.py"
+
+[[subtypes]]
+id = "cross-layer"
+name = "跨层功能贯通"
+quota = 6
+
+[[subtypes]]
+id = "multi-impl"
+name = "多实现一致扩展"
+quota = 4
+
+[[subtypes]]
+id = "extension-point"
+name = "扩展点与插件机制"
+quota = 3
+
+[[subtypes]]
+id = "langtool"
+name = "语言工具与编译器特性"
+quota = 3
+
+# ---- 交付前闸门：按官方的样子重走一遍 ----
+# 审计判 READY 之后、冻结进交付批次之前跑，**由引擎跑**，不由作者自报（同「判定不能自报」那条规矩）。
+# 实现闸门量的是「工作树里这个包 + 本机现成的那个镜像」；而真正发布出去的是转成官方布局之后的那棵树
+# 配着随包的镜像归档。这道闸门把两者之间的裂缝变成测量：
+# 转换 → 官方自己的审查检查 → 成品镜像归档核验 → 在这个镜像上重跑存在性四臂与全部反向臂。
+# 不过就不冻结，闸门原文作为下一轮实现输入退回**同一个作者会话**（deliver.sh 负责）。
+[[gates.implement]]
+name = "official"
+cmd = "bash {core}/tools/official_precheck.sh {pkg}"
+pass_re = "^OFFICIAL-PRECHECK PASS"
+# 就是交付门第 2 步那套官方检查，提前到每个实现轮。2026-11-30 对当时在建的 27 个在建题包跑了一遍，
+# 8 个会在交付门挂（7 个 instruction-network、1 个 score-channel），而作者要到审计 READY 之后才知道。
+
+[[gates.deliver]]
+name = "official"
+cmd = "bash {core}/tools/official_rollout.sh {pkg} --out {gatedir}/{tag}-official"
+pass_re = "^OFFICIAL PASS"
+json = "{gatedir}/{tag}-official/official.json"
+required = true

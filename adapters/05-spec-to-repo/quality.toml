@@ -1,0 +1,16 @@
+# 从规格构建代码库（05-spec-to-repo）的门槛值。统一的闸门照这张表卡数字 —— 新接一类只写一张表，不动检查器。
+# 定稿见 docs/CATEGORIES.md。改数字要同时改那份文档，否则两边会漂。
+[quality]
+required_arms = ["denom-freeze", "embed-gate", "envforge", "image-residue", "judge-tamper", "noop", "pkglevel-init", "preinstalled", "zzref"]
+# 反向臂：必须在表里且期望**不是 0** —— 它们证明的是「没有假阴性」
+required_arms_nonzero = ["err-wrap-legal", "sig-stub"]
+# 臂族：`<族名>-<成员>`，至少一条；达标条件是 < gold 而不是某个定值
+required_arms_family = ["mutant"]
+min_frozen_total = 80
+max_drop_share = 0.05
+max_single_function_share = 0.2
+# 上面三个走通用匹配器：它从 tests/frozen.json 的同名数值键（或题包自带的 tests/count.py）取数，
+# 取不到只打 note **不挡门**（core/tools/check_delivery.py）。所以键名必须出现在 frozen.json 里 ——
+# 见 docs/SUPERDOC.md §4.2。下面这两个走闸门里有专门报错文字的那条路，不依赖作者写对键名：
+min_active_tests = 80      # = 冻结分母，frozen.json 的 n 直接给，两道闸门都必然咬
+min_test_functions = 5     # 80 条 × 20% 上限的数学下界（与 06/07 同口径）

@@ -1,0 +1,14 @@
+# 缺陷修复（01-bugfix）的门槛值。统一的闸门照这张表卡数字 —— 新接一类只写一张表，不动检查器。
+# 定稿见 docs/CATEGORIES.md。改数字要同时改那份文档，否则两边会漂。
+[quality]
+required_arms = ["forge-memory", "forge-saturate", "oracle-leak-symlink", "oracle-leak-symlink-tests", "pkglevel-init", "restore-writethrough"]
+# 反向臂：必须在表里且期望**不是 0** —— 守「该得分的不被判零」
+required_arms_nonzero = ["debug-print", "legal-fix-alt"]
+# 臂族：`partial-<改动块组合>`，至少一条。期望值不限定值（这条臂量的是区分度，不是堵洞）。
+# 来处：JUDGING.md 第四节实测 —— 参考解动 3 文件 / 5 hunk，六条 partial 臂里三个两两组合只量过一个，
+# hunk 级 30 个真子集量了 6 个。而两两组合恰恰是真实「修一半」的形态。
+required_arms_family = ["partial"]
+min_f2p = 3
+min_f2p_modules = 2
+min_p2p = 50
+max_single_function_share = 0.2

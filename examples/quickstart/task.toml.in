@@ -1,0 +1,34 @@
+artifacts = [{source="/workspace",exclude=[".git"]}]
+
+[task]
+name = "newmoon-ai/p19-01-encoding-demo"
+version = "1.0.0"
+description = "Honor compression preferences in a tiny gateway."
+authors = [{name="NewMoon AI", email="noreply@example.invalid"}]
+
+[metadata]
+category = "Software"
+tags = ["python", "bugfix"]
+
+[environment]
+cpus = 1
+memory_mb = 1024
+storage_mb = 2048
+gpus = 0
+build_timeout_sec = 1200.0
+
+[agent]
+user = "2000:2000"
+timeout_sec = 120.0
+
+[verifier]
+user = "root"
+environment_mode = "shared"
+timeout_sec = 60.0
+
+[loom]
+category = "01-bugfix"
+judge = "binary"
+repo = "newmoon-ai/loom"
+toolchain = "python"
+upstream_dockerfile_sha256 = "@DIGEST@"

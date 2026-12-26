@@ -1,0 +1,54 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 依赖（从清单装；步骤里写死包名就会漏掉只在某几条路径上用到的包）
+        run: |
+          python3 -m pip install -q --upgrade pip
+          python3 -m pip install -q -r requirements.txt -r requirements-dev.txt
+      - name: 依赖清单与实际 import 一致（双向：少声明红、多声明也红）
+        run: python3 tools/check_deps.py
+      - name: 语法
+        run: |
+          # 在册的每个 .py / .sh，不是定深 glob（issue #171 / #172）。
+          # 这里和 tools/bump_version.sh 的闸门 1 是同一个概念的两份实现 ——
+          # 前两轮只修了那一份，这一份照旧带着两个洞：`|| 窄范围` 兜底会在
+          # 语法错只落在 adapters 下时放行；定深 glob 让 .py 覆盖 56/188、
+          # .sh 覆盖 166/179（漏掉 core/delivery/templates/run.sh 这种会发出去的）。
+          git ls-files -z '*.py' | xargs -0 python3 -m py_compile
+          git ls-files -z '*.sh' | xargs -0 -n1 bash -n
+      - name: 适配器完整性 + 引擎干净度
+        run: |
+          rc=0
+          for a in adapters/*/; do
+            [ "$(basename $a)" = TEMPLATE ] && continue
+            LOOM_ADAPTER=$PWD/$a python3 tools/check_adapter.py $a || rc=1
+          done
+          exit $rc
+      - name: 承重源码在册（.gitignore 不许吞掉判据和交付代码）
+        run: python3 tools/check_tracked.py
+      - name: 脱敏（不许把主机名/路径/账号写进仓库）
+        run: python3 tools/check_desensitized.py
+      - name: 渲染是最新的（改了基础提示词或卡要重渲染）
+        run: |
+          python3 tools/render_prompts.py --force
+          git diff --exit-code -- adapters/*/prompts || \
+            { echo "::error::提示词渲染产物过期，跑 tools/render_prompts.py --force 再提交"; exit 1; }
+      - name: 单元测试
+        run: python3 -m pytest tests -q
+      - name: 十类都能端到端跑（只凭配置造假包，跑声明的闸门；要 docker 的那几条标 SKIP）
+        run: python3 tools/selftest_adapter.py
+      # 上面那句的判词自己点名了它证明不了「门槛卡得到」（issue #87/#173）：
+      # 它只造「刚好达标」的夹具，所以「门槛卡住了」和「门槛根本没被检查」
+      # 在它眼里都是绿的。实测探针：咬得住 39 / 没卡住 0 / 量不到 7（共 46 条）。
+      - name: 门槛探针（分辨「卡住了」和「没被检查」）
+        run: python3 tools/selftest_adapter.py --probe-thresholds

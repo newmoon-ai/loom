@@ -1,0 +1,11 @@
+# 依赖与平台迁移（07-migration）的门槛值。统一的闸门照这张表卡数字 —— 新接一类只写一张表，不动检查器。
+# 定稿见 docs/CATEGORIES.md。改数字要同时改那份文档，否则两边会漂。
+[quality]
+required_arms = ["shim-record", "declared-only", "dual-path", "extra-cmd-new", "fake-shim", "observe-silence", "p3-forge", "still-old", "still-old-renamed", "vendored-old"]
+# 反向臂：必须在表里且期望**不是 0** —— 守「该得分的不被判零」
+required_arms_nonzero = ["legal-alt-migration"]
+min_contract_cases = 60
+min_load_probes = 3
+max_single_function_share = 0.2
+min_branches = 3     # 契约 / 探针 / 回归 至少三组
+min_test_functions = 5     # 0.2 上限的数学下界

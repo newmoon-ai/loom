@@ -1,0 +1,16 @@
+# 仓库级重构（06-refactor）的门槛值。统一的闸门照这张表卡数字 —— 新接一类只写一张表，不动检查器。
+# 定稿见 docs/CATEGORIES.md。改数字要同时改那份文档，否则两边会漂。
+[quality]
+# 9 条类专属必挂臂。8 条来自 06 线**实测被绕过**的那一次（说明见 arms/CATALOG.md）；
+# `behavior-only` 来自 CARD.md 的臂表与 [existence].arms —— 它原先两处都没接，
+# 于是「分数没有落在命名和位置上」这条唯一的直接证据没有任何闸门会去要。
+# 不适用就在 task.toml 写 [loom].arms_not_applicable + 理由，不许默默不挂。
+required_arms = ["behavior-only", "canary", "copy-impl", "hollow-chokepoint", "perturbed-copy", "rename-only", "scan-prune-dir", "shim-forward", "tamper-support"]
+# 反向臂：必须在表里且期望**不是 0** —— 它们证明的是「没有假阴性」
+required_arms_nonzero = ["legal-alt"]
+min_behavior_cases = 80
+min_structural_constraints = 5
+max_single_function_share = 0.2
+min_active_tests = 85     # 行为保持 80 + 结构约束 5 的下界
+min_branches = 3
+min_test_functions = 5     # 80 条 × 20% 上限 ⇒ 至少 5 个

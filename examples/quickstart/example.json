@@ -1,0 +1,13 @@
+{
+  "example": "content-coding",
+  "source": "examples/quickstart",
+  "included_in_snapshot": false,
+  "platform": "linux/amd64",
+  "task_sha256": "149f1161eb4c08208453f48e685e5f6d5895085e8297a860b46d025b5a7dc843",
+  "checks": 8,
+  "controls": {
+    "starter":   { "passed": 4, "reward": 0 },
+    "partial":   { "passed": 5, "reward": 0 },
+    "reference": { "passed": 8, "reward": 1 }
+  }
+}

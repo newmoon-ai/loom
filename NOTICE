@@ -1,0 +1,18 @@
+Loom
+Copyright 2026 Zeng Weijun
+
+本项目的交付格式与判分契约参照以下公开项目的实际做法（对照与出处见 docs/FORMAT.md）：
+  Harbor / Terminal-Bench (harbor-framework)      Harbor 任务目录、separate 判据、reward 文件
+  Terminal-Bench-Science (harbor-framework)       二值 reward、资源声明
+  ProgramBench                                    连续分、隐藏分支测试
+  SWE-bench (princeton-nlp / swe-bench)           镜像分层、缺失报告的归类
+  METR Task Standard (METR)                       终局打分与过程打分二者只能选一个
+  Inspect AI (UK AISI)                            评测日志的字段分组与显式状态
+  OpenEnv (meta-pytorch / Hugging Face)           奖励住在环境里、terminated 与 truncated 分开
+
+任务包中派生自上游仓库的代码，沿用各上游仓库自己的许可；逐仓的 SPDX 标识记在每道题的
+task.toml 的 [loom].license 字段里。题面与元数据的许可见 docs/RELEASE.md。
+
+The four navigation buttons assets/start-{en,zh}.svg and assets/data-{en,zh}.svg
+are reproduced from Repo2Env, revision eea949201dc8b5926367bc07319d11eb9b3fbee7.
+Their original MIT notice is included in assets/LICENSE-Repo2Env.

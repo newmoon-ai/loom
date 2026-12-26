@@ -1,0 +1,11 @@
+#!/bin/bash
+# as_nobody <命令> [参数...]   以 nobody 身份执行候选代码（判据隔离，协调方裁决 2026-11-26 第 1 条）。
+#
+# 用在「候选是独立进程」的判据里：pytest（判据）以 root 跑，只有调用候选的那一步降权 —— 结论由 root 进程判定，
+# 候选碰不到判据的内存、报告和隐藏数据。工作目录、HOME、TMPDIR 都给一个 nobody 可写的一次性位置。
+set -u
+: "${CAND_HOME:=/tmp/cand-home}"
+mkdir -p "$CAND_HOME" && chown nobody:nogroup "$CAND_HOME" 2>/dev/null && chmod 0700 "$CAND_HOME"
+# 不用 --reset-env：候选的构建要用判据准备好的 GOFLAGS / GOPROXY=off / 缓存路径（见 buildcaches.sh）。只换掉 HOME 与 TMPDIR。
+exec setpriv --reuid=nobody --regid=nogroup --clear-groups \
+  env HOME="$CAND_HOME" TMPDIR="$CAND_HOME" "$@"

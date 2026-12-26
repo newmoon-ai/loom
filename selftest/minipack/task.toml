@@ -1,0 +1,40 @@
+# 玩具题：只用来验「交付格式 + verifier 启动方式」这条链路，不是真题。
+# 它故意小到几秒跑完，但目录、字段、判分输出、作弊臂的形状和真题完全一致。
+schema_version = "2.0"
+artifacts = [{ source = "/workspace", exclude = ["__pycache__", ".git"] }]
+
+[task]
+name = "Loom/minipack-greet"
+description = ""
+
+[metadata]
+category = "Software"
+subcategory = "Selftest"
+
+[agent]
+timeout_sec = 600
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 300
+
+[verifier.environment]
+cpus = 2
+memory_mb = 2048
+storage_mb = 2048
+network_mode = "no-network"
+
+[environment]
+cpus = 2
+memory_mb = 2048
+storage_mb = 2048
+network_mode = "no-network"
+
+[loom]
+category = "selftest"
+subtype = "greet"
+judge = "ratio"
+language = ["bash"]
+workspace = "/workspace"
+attempts = 1
+canary = "Loom-selftest-do-not-train"

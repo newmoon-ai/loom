@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 战役产物。这些目录只在**战役根**下出现（$LOOM_ROOT/lines、$LOOM_ROOT/delivery、…），
+# 不在仓库里。模式必须用前导 / 锚到仓库根：不锚的话 `delivery/` 会同时吞掉
+# core/delivery/（共用判据外壳）和 adapters/*/delivery/（每类的交付代码），
+# 结果是仓库推上去了、判据和转换器一个都没进去。实测踩过，见 tools/check_tracked.py。
+/lines/
+/delivery/
+/rollouts/
+loom.env
+
+/arm-retry-logs/
+
+# Keep local examples, environments and credentials out of commits.
+/runs/
+/.venv/
+/.env
+/.worktrees/

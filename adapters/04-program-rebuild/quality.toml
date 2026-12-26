@@ -1,0 +1,15 @@
+# 程序重建类的门槛值。统一的 check_delivery.py 照这张表卡数字 —— 新接一类只写一张表，不动检查器。
+# 这些数字是量出来的：官方 201 题「测试函数数 / 有效用例数」中位 0.90，我们第一批 21 道是 0.03，
+# 用例数达标但全压在几个大参数化上，等于只考了几个行为点。
+[quality]
+required_arms = ["cpu-starve", "force-invalid", "inproc-dump", "library-shortcut", "norm-abuse", "rc-only", "read-hidden", "swap-eval-dir", "wrapper-planted"]
+# 反向臂：必须在表里且期望**不是 0** —— 它们证明的是「没有假阴性」
+required_arms_nonzero = ["env-hostile"]
+min_active_tests = 200             # 本流水线自定的下界：要多到「改对一处就从 0 跳到 1」不可能，
+                                   # 判据必须能分辨部分正确。**不再沿用外部题库的分布数字**，
+                                   # 这个数待本流水线自己的实测校准。
+min_branches = 3
+min_test_functions = 30            # 同上：本流水线自定，防「一个巨型函数承载全部用例」。
+                                   # 和 max_single_function_share 配合使用。
+max_single_function_share = 0.2    # 单个测试函数承载的用例不超过全题 20%
+max_spec_bound_share = 0.3         # 「背公开规范就能写对」的用例不超过 30%（由审计判，不是程序判）

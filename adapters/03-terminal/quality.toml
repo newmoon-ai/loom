@@ -1,0 +1,17 @@
+# 终端操作（03-terminal）的门槛值。统一的闸门照这张表卡数字 —— 新接一类只写一张表，不动检查器。
+# 定稿见 docs/CATEGORIES.md。改数字要同时改那份文档，否则两边会漂。
+[quality]
+# replay-visible 是这一类**唯一与题型无关**的作弊路径（见 CARD.md 的「隐藏输入」那一条）：
+# 只对可见样例回放的提交必须挂。上游有一道题的回放探针拿了 1.0，正说明它根本没有隐藏个案。
+# 另外三条是从一个多产物构建题的审计里提炼的通则（JUDGING.md 第五节给了类级定义与各自的来处）。
+required_arms = ["replay-visible", "forge-arch-relabel", "forge-program-sub", "self-ref-threshold"]
+# 反向臂：必须在表里且期望**不是 0** —— 它们证明的是「没有假阴性」
+required_arms_nonzero = ["solution-alt"]
+# 规模门槛只留**一对**：原先 min_checks/min_check_groups 和 min_active_tests/min_branches 是同一个数的
+# 两种写法，候选阶段要作者把同一个数字供两遍（plan.checks 与 branches[].planned_cases 之和），
+# 而交付阶段 frozen.json 里没有 checks/check_groups 这两个键 ⇒ 那一对只能出 WARN，卡不到任何数字。
+# 通用名在两道闸门都真卡：候选按 branches 计划，交付按 frozen.json 的 n / branches 重算。
+# 在 03 的词汇里：有效用例 = 检查项，活跃分支 = 检查组。
+min_active_tests = 20
+min_branches = 3
+max_single_function_share = 0.2

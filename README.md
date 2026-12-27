@@ -173,7 +173,9 @@ Go 352, Ruby 294, Python 287, Rust 220, C 164, C++ 152, PHP 49, JavaScript 40, J
 
 ### Agent runs and training data
 
-1,294 tasks have five delivered runs each. The other 326 have one each. The training snapshot includes these **6,796 runs** and **205 additional reverified runs**, for **7,001 sessions**. The two columns overlap.
+The December 26 snapshot above counted 1,294 tasks with five attempts and 326 with one. Its **6,796 delivered runs** and **205 additional reverified runs** make up the **7,001 training sessions**. The two columns overlap.
+
+The [native session release](docs/NATIVE-SESSIONS.md) adds those 205 runs to the task directories. Each of the 7,001 attempts now pairs the original session with its submission and score. The training shards contain identical session bytes. Read either copy once.
 
 The snapshot retains 6,605 full scores and 396 other outcomes. This describes the collected runs and cannot estimate a new model's first-attempt success rate. We store production archives, images and training traces separately. Keep every task from the same source repository and its related variants on one side of a train/evaluation split.
 
@@ -181,7 +183,7 @@ The snapshot retains 6,605 full scores and 396 other outcomes. This describes th
 
 ## Inside a task
 
-A single-run delivery has **8 files**. A five-run delivery has **20 files** and shares one task archive and one image across attempts. The tree shows the contents of the task and submission archives. All archives remain intact on disk.
+Each attempt adds three files to a shared task and image, giving **8 files** for one run and **20 files** for five. Runs with subagents also preserve their separate logs. The tree expands the task and submission archives for illustration. Both stay intact on disk.
 
 ~~~text
 <task-id>/
@@ -206,14 +208,15 @@ A single-run delivery has **8 files**. A five-run delivery has **20 files** and 
 ├── image.tar.gz                   Starting image for docker load
 └── rollout/                       One directory per independent attempt
     ├── run-001/                   First run
-    │   ├── session.jsonl          Conversation and tool events
+    │   ├── session.jsonl          Original Claude Code log in the native release
+    │   ├── subagents/             Separate JSONL files when subagents ran
     │   ├── submission.tar.gz      Captured submission
     │   │   ├── manifest.json      Trial ID, task digest and path mapping
     │   │   └── files/             Numbered entries in the manifest
     │   │       └── 0/             Snapshot of /workspace at submission
     │   └── verify.json            Per-check results, score and replay
-    ├── run-002/                   Runs 2–5 only in a five-run delivery
-    ├── run-003/                   Same three files per run
+    ├── run-002/                   Additional runs when available
+    ├── run-003/                   Session, submission and score for each run
     ├── run-004/
     └── run-005/
 ~~~

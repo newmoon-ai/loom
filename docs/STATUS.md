@@ -2,6 +2,12 @@
 
 [English overview](../README.md#ten-task-types) · [中文首页](../README.zh-CN.md#十类任务) · [Snapshot](data/snapshot.json) · [Task types](data/pipelines.csv) · [Languages](data/languages.csv)
 
+## Native session release · 原生会话版
+
+The [native release](NATIVE-SESSIONS.md) preserves the 7,001 primary CLI files and 9 separate child logs from 8 runs. It places the 205 previously separate runs next to their tasks. The earlier tables describe the December 26 revision and remain reproducible.
+
+原生会话版中，按每题实际作答次数从 1 到 5 统计，分别有 225、33、32、36、1,294 道题。共 1,620 道、7,001 次独立作答。9 个子代理文件归在各自主会话下。下文和 CSV 仍保留 12 月 26 日快照，便于复现实验。
+
 ## Scope
 
 The 2026-12-26 snapshot covers completed deliveries. It includes 1,620 distinct task IDs, 1,620 distinct task archive hashes and 542 distinct source repository names. A repository can supply multiple scenarios. The files in this directory contain aggregate counts only. The quickstart belongs to the code repository and does not enter these totals.
@@ -33,7 +39,7 @@ The inventory and signed records support these counts. We checked the recorded t
 
 - The solver field is `deepseek-v4.1-flash`. Delivered attempts were collected during task creation and extended unevenly. They cannot establish unbiased pass@1, pass@5 or pipeline completion rates. Failed synthesis attempts are outside this snapshot.
 - Ten named programming languages appear in the task cards. One additional task carries the generic `native` tag. We preserve that label. A task may use a different language from its source repository.
-- The raw training collection is access-controlled. Recorded reasoning and tool events may include redactions. A full score is a verifier outcome, not a guarantee of trace quality, redistribution rights or independence across tasks.
+- The raw training collection is access-controlled. The December 26 training export could contain redactions. The native release uses the original CLI file bytes. A full score is a verifier outcome, not a guarantee of trace quality, redistribution rights or independence across tasks.
 - An evaluation split has to group upstream repositories and related variants before selecting runs. Sibling tasks may expose the same source. A disconnected solver cannot compensate for leakage in a training split.
 
 ## 中文说明

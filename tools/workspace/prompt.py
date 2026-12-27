@@ -19,6 +19,8 @@ def scope(stage,role):
                 "不在候选期制作完整判分器、参考解、整套变体或多基座复跑。"
                 "若特定编译或对照决定方案能否成立，做必要的小实验，已有同条件证据可引用。"
                 "优先选择需要读懂现有行为才能处理的需求，例如相互影响的操作或真实消费端的兼容问题。"
+                "规模看一个需求贯通了哪些真实调用者、状态、制品或版本。优先让交付结果还要经另一个独立入口使用。"
+                "不按改动的文件数、代码量、工具调用次数、试答结果或文档篇幅决定难度。"
                 "朴素解法可从题面推断，难度来自处理实际约束。别用隐藏规则、冗长规格或指定写法增加难度。"
                 "从小样本开始，按需取值，给循环和线程设上限。读标准输入时接好数据源，否则关闭交互输入。"
                 "短探针在容器内限时并设退出宽限，不能只给宿主 docker 命令限时。超时先查进程和输出，勿直接重投。"
@@ -33,6 +35,25 @@ def scope(stage,role):
             "遇到条件重叠时看两种自然解读是否都会被正确对待。"
             "对会写文件或将输出再次作为输入的功能，核对失败后的文件状态和往返后的实际含义。"
             "把这些对照留在内部记录，不向作答者列出测试。")
+
+
+def direction(line, stage, key):
+    """Offer one reproducible exploration and its alternatives, scoped to this lane."""
+    if stage not in ('d1','d2'):
+        return ''
+    flag = line/'in/design-pass'
+    if not flag.is_file() or flag.read_text().strip() != 'interaction-v1':
+        return ''
+    choices = json.loads((HERE/'directions.json').read_text())[key]
+    # Stable across author, reviewer, retry and d2. New variants have their own line ID.
+    index = int(digest((key+'/'+line.name).encode())[:16], 16) % len(choices)
+    focus = choices[index]
+    others = '、'.join(row['name'] for i,row in enumerate(choices) if i!=index)
+    return (f"本线可探索「{focus['name']}」（{focus['id']}）。{focus['example']}"
+            f"也可从{others}或本仓其他真实使用方式取材。"
+            "这是取材建议，不是额外的必做功能。只选一个连贯需求，沿现有调用方追到交付结果。"
+            "先核实已有接口能推出什么。题面只补使用者必须决定、从代码与公开资料推不出来的条件。"
+            "第二轮沿用已经选定的需求，若首轮另选方向不必切回。")
 
 
 def design_pass(line, stage, role):
@@ -232,7 +253,8 @@ def compose(line, role, source, n):
 宿主用 probe=$(mktemp -d "$TMPDIR/probe.XXXXXXXX")，容器内路径仅在容器内使用。不要直接写宿主 /tmp，证据保存在本角色目录。p19 run 和 resume-controls 要用站点原始 TMPDIR，不要将 probe 导出为 TMPDIR。宿主路径不会自动映射到容器。请核对夹具路径、属主和读取权限，不要更改宿主私有目录权限。
 宿主机多人共用。只清理自己创建且已核实的单个子进程。禁止按账号、用户名或进程名批量终止进程。判题器的超时清理只在本题隔离容器内复现。
 只查环境是否就绪请用 "$LOOM_PY" -IB "$LOOM_CORE/../tools/p19_author.py" env-status。它仅显示固定工作变量是否已设置。不可列出整份环境再筛选，工具回显会保存在原始记录中。不要打印认证值。""",
-           design_pass(line,stage,role),scope(stage,role),contrast_focus(stage,role),read(f"in/INBOX-{role}.md"),
+           design_pass(line,stage,role),direction(line,stage,info['pipeline']),
+           scope(stage,role),contrast_focus(stage,role),read(f"in/INBOX-{role}.md"),
            candidate_focus(line,stage,role),(HERE/"design.md").read_text(),
            f"""本题根目录 $LINE_DIR={line}。作者目录 work/，独立评审目录 review/，只能写入本角色目录。
 仓库 {repo}，起始 Git {info['commit']}，超级 Docker {info.get('upstream_version','')} {info['config_digest']}。

@@ -114,3 +114,31 @@ def test_second_pass_appears_up_front_and_is_not_a_release_gate(tmp_path):
         assert '答卷只移交普通文件' in impl
     (line/'in/design-pass').write_text('legacy')
     assert '第二轮选题' not in prompt.compose(line,'author',line/'in/d2.txt',2)
+
+
+@pytest.mark.parametrize('lane', list(lanes.LANES))
+def test_directions_are_choices_with_stable_identity(tmp_path, lane):
+    catalog=json.loads((ROOT/'tools/workspace/directions.json').read_text())
+    assert set(catalog)==set(lanes.LANES)
+    items=catalog[lane]
+    assert len({x['id'] for x in items})==4
+    line=candidate(tmp_path,lane)
+    hint=prompt.direction(line,'d1',lane)
+    assert hint==prompt.direction(line,'d2',lane)
+    assert all(x['name'] in hint for x in items)
+    assert sum(x['example'] in hint for x in items)==1
+    for role in ('author','reviewer'):
+        assert hint in prompt.compose(line,role,line/'in/d1.txt',1)
+        assert not prompt.direction(line,'i1',lane)
+        assert not prompt.direction(line,'d3',lane)
+        assert hint not in prompt.compose(line,role,line/'in/i1.txt',3)
+    seen=set()
+    for i in range(120):
+        variant=line.with_name(line.name+str(i))
+        (variant/'in').mkdir(parents=True)
+        (variant/'in/design-pass').write_text('interaction-v1')
+        seen.add(prompt.direction(variant,'d1',lane))
+        if len(seen)==len(items):break
+    assert len(seen)==len(items)
+    (line/'in/design-pass').unlink()
+    assert not prompt.direction(line,'d1',lane)

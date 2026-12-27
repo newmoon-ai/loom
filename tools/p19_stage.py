@@ -56,7 +56,7 @@ def stage(dest):
                     'tools/workspace/scaffold.py','tools/workspace/foreground.py','tools/workspace/input_waits.py','tools/workspace/fixture_tree.py','tools/workspace/fixture_seal.py','tools/workspace/template/tests/judge.py','tools/workspace/diagnostics.py','tools/workspace/review_hints.py',
                     'tools/workspace/implementation_overlap.py',
                     'tools/workspace/notices.py','tools/workspace/source_groups.py','tools/workspace/score_history.py','tools/workspace/dataset.py','tools/workspace/harbor.py','tools/workspace/runner.py','tools/workspace/trial.py','tools/workspace/evidence.py',
-                    'tools/workspace/package.py','tools/workspace/prompt.py','tools/workspace/consumer.py','tools/workspace/receiver.py','tools/workspace/receipts.py','tools/workspace/revision.py',
+                    'tools/workspace/package.py','tools/workspace/prompt.py','tools/workspace/directions.json','tools/workspace/consumer.py','tools/workspace/receiver.py','tools/workspace/receipts.py','tools/workspace/revision.py',
                     'tools/workspace/toolchains.py','tools/p19-extra-bases.json','tools/p19-go-base.json'):
             need(key in sources,'untracked or missing profile input '+key)
         for adapter in LANES:

@@ -71,6 +71,45 @@ def solve_limit_differs(text,config):
     return False
 
 
+# Only inspect locally cited docs. Untrusted excerpts never enter the review prompt.
+_DOC = re.compile(
+    r'(?<![\w./:@%\\-])(?:/workspace/|\./)?'
+    r'((?:[A-Za-z0-9_][\w.-]{0,80}/){0,6}'
+    r'[A-Za-z0-9_][\w.-]{0,80}\.(?:md|rst|txt|adoc))'
+    r'(?=$|[\s\]\x60)#,:;!?]|\.(?:\s|$))',re.I|re.ASCII)
+_PLAN = re.compile(
+    r'^[ \t]*(?:#{1,6}[ \t]+)?(?:implementation (?:steps|plan)|'
+    r'files? to (?:change|edit)|suggested (?:fix|patch)|'
+    r'root cause|step.by.step fix|hidden (?:tests|checks)|'
+    r'(?:scoring|grading) (?:breakdown|rubric))[ \t]*[:.-]?[ \t]*$',re.I|re.M)
+_TODO = re.compile(
+    r'^[ \t]*(?:[-*+]|\d{1,2}[.)])[ \t]+(?:\[[ x]\][ \t]+)?'
+    r'(?:(?:you|the solution)[ \t]+(?:must|shall)[ \t]+)?'
+    r'(?:add|modify|edit|open|replace|assert|implement|test|verify|ensure|check)\b',
+    re.I|re.M)
+
+
+def cited_doc_advice(pkg, text):
+    """Flag likely pasted checklists without making document length a policy."""
+    root=pkg/'environment'/'workspace'
+    seen=set()
+    for match in _DOC.finditer(text):
+        rel=match.group(1)
+        if rel in seen:continue
+        if len(seen)>=8:break
+        seen.add(rel)
+        try:
+            path=root/rel
+            # _DOC disallows dot segments and absolute paths. Reject intermediate links too.
+            if any(d.is_symlink() for d in path.parents[:len(Path(rel).parts)+1]):continue
+            doc=_read(path)
+        except (OSError,ValueError,RuntimeError,RecursionError):
+            continue
+        if _PLAN.search(doc) or len(_TODO.findall(doc))>=4:
+            return ['核对题面引用的工作区说明是否泄露修复位置或列成验收步骤。保留上游文档、必要协议和真实用法，只精简新写的提示']
+    return []
+
+
 def report(pkg,category=None):
     pkg=Path(pkg)
     try:
@@ -86,6 +125,7 @@ def report(pkg,category=None):
             section=config.get('loom')
             category=section.get('category') if isinstance(section,dict) else None
         result=assess(text,category)
+        result["reasons"].extend(cited_doc_advice(pkg,text))
         if solve_limit_differs(text,config):
             result['reasons'].append('题面所写作答时限可能与 task.toml 的 agent 配置不符。核实后去掉重复说明，保留产品行为和构建所需的时限')
         return result

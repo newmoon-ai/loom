@@ -132,3 +132,63 @@ def test_rewrite_opens_with_user_need_instead_of_grading_history():
     new='We need a Python reimplementation of our Rust driver to compare nightly builds.'
     assert any('把重写背景压成一句' in s for s in brief.assess(old,'03-terminal')['reasons'])
     assert not any('把重写背景压成一句' in s for s in brief.assess(new,'03-terminal')['reasons'])
+
+@pytest.mark.parametrize("mention",[
+    "Read OPS.md to see the issue.",
+    "Read /workspace/OPS.md.",
+    "See [running locally](OPS.md#use).",
+    "The replay is described in " + chr(96) + "./ops/steps.rst" + chr(96),
+    "See notes/Release-howto.adoc!",
+    "The prior run is in notes/failed.txt",
+])
+def test_cited_workspace_recipe_is_advisory_and_does_not_repeat_input(tmp_path,mention):
+    root=tmp_path/'environment/workspace'
+    document=('## Implementation plan\n'
+              '1. Modify fixture_specific_detail\n'
+              '2. Replace the storage code\n'
+              '3. Test the new code\n'
+              '4. Assert it succeeds\n')
+    for rel in ('OPS.md','ops/steps.rst','notes/Release-howto.adoc','notes/failed.txt'):
+        path=root/rel
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(document)
+    msg='Editing a second copy corrupts the first. '+mention
+    (tmp_path/'instruction.md').write_text(msg)
+    notes=brief.notices(tmp_path,'01-bugfix')
+    assert len(notes)==1 and '工作区说明' in notes[0] and '不构成退修依据' in notes[0]
+    assert 'fixture_specific_detail' not in notes[0] and 'OPS.md' not in notes[0]
+    assert (tmp_path/'instruction.md').read_text()==msg
+    assert (root/'OPS.md').read_text()==document
+
+
+def test_advice_on_cited_notes_ignores_length_and_resists_boundary_crossing(tmp_path):
+    root=tmp_path/'environment/workspace'
+    root.mkdir(parents=True)
+    (root/'normal.md').write_text('Read the job log.\n'*350)
+    (root/'more.md').write_text('## Root cause\n')
+    (root/'normal.txt').write_bytes(b'\xff')
+    (tmp_path/'notes.md').write_text('## Root cause\n')
+    (root/'via.md').symlink_to(tmp_path/'notes.md')
+    (root/'indirect').symlink_to(tmp_path,target_is_directory=True)
+    (root/'opaque.md').hardlink_to(tmp_path/'notes.md')
+    (root/'big.md').write_text('## Root cause\n'+'a'*262145)
+    for name in ['normal.md','normal.txt','big.md','via.md','opaque.md',
+                 '../../notes.md','indirect/notes.md','https://example.com/more.md',
+                 '/more.md','outside/../more.md','./../more.md','more.md.org','no.md']:
+        assert not brief.cited_doc_advice(tmp_path,'See '+name+'.')
+    assert brief.cited_doc_advice(tmp_path,'See more.md.')
+    assert brief.cited_doc_advice(tmp_path,'Read normal.txt and then more.md.')
+    (root/'more.md').write_text('1. Edit one.\n2. Add two.\n3. Check three.\n4. Test four.\n')
+    assert brief.cited_doc_advice(tmp_path,'See more.md.')
+
+
+def test_advice_is_bounded_and_notes_cannot_erase_an_existing_warning(tmp_path):
+    root=tmp_path/'environment/workspace'
+    root.mkdir(parents=True)
+    (root/'x.md').write_text('# Root cause\n')
+    prefix=' '.join('doc%d.md'%i for i in range(8))
+    assert not brief.cited_doc_advice(tmp_path,prefix+' x.md')
+    assert len(brief.cited_doc_advice(tmp_path,'x.md '*8))==1
+    (tmp_path/'instruction.md').write_text('The grader checks every item. See x.md.')
+    (root/'x.md').write_bytes(b'\xff')
+    assert any('判分器' in note for note in brief.notices(tmp_path,'03-terminal'))

@@ -142,3 +142,12 @@ def test_directions_are_choices_with_stable_identity(tmp_path, lane):
     assert len(seen)==len(items)
     (line/'in/design-pass').unlink()
     assert not prompt.direction(line,'d1',lane)
+
+@pytest.mark.parametrize('lane',list(lanes.LANES))
+def test_second_pass_distinguishes_depth_from_missing_information(tmp_path,lane):
+    line=candidate(tmp_path,lane)
+    for role,expected in [('author','首次成功以后'),('reviewer','勿仅删掉必要条件')]:
+        text=prompt.compose(line,role,line/'in/d2.txt',2)
+        assert expected in text and '不默认新建说明文件' in text
+        impl=prompt.compose(line,role,line/'in/i1.txt',3)
+        assert '缺陷解应能通过主要用法' in impl

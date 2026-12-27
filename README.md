@@ -50,7 +50,7 @@ We built [**1,620 tasks**](#ten-task-types) from **542 repositories**. This repo
 <details id="updates">
 <summary><strong>Updates</strong></summary>
 
-- **2026/12/27**　New diagrams show [shared infrastructure](#shared-infrastructure-and-task-adapters) and [revision paths](#from-repository-to-task). The [delivery tree](#inside-a-task) now shows the contents of all three archives.
+- **2026/12/27**　New diagrams show [shared infrastructure](#shared-infrastructure-and-task-adapters) and [revision paths](#from-repository-to-task). The [delivery tree](#inside-a-task) now shows what is inside the task and submission archives.
 - **2026/12/26**　Added an [offline example](#try-a-task), [films and posters](docs/media/README.md) and results by [task type](docs/data/pipelines.csv) and [language](docs/data/languages.csv).
 
 </details>
@@ -181,7 +181,7 @@ The snapshot retains 6,605 full scores and 396 other outcomes. This describes th
 
 ## Inside a task
 
-A single-run delivery has **8 files**. A five-run delivery has **20 files** and shares one task archive and one image across attempts. The tree expands the three archives for illustration. They remain files on disk.
+A single-run delivery has **8 files**. A five-run delivery has **20 files** and shares one task archive and one image across attempts. The tree shows the contents of the task and submission archives. All archives remain intact on disk.
 
 ~~~text
 <task-id>/
@@ -204,12 +204,6 @@ A single-run delivery has **8 files**. A five-run delivery has **20 files** and 
 │       │   └── solve.sh           Apply the reference solution
 │       └── LICENSE.md             Provenance, attribution and licenses
 ├── image.tar.gz                   Starting image for docker load
-│   ├── manifest.json              Docker tags, config and layer list
-│   ├── oci-layout                 OCI layout version
-│   ├── index.json                 OCI index pointing to the image manifest
-│   ├── blobs/                     Content-addressed image data
-│   │   └── sha256/                Manifest, config and filesystem layers
-│   └── repositories               Legacy Docker tag metadata (optional)
 └── rollout/                       One directory per independent attempt
     ├── run-001/                   First run
     │   ├── session.jsonl          Conversation and tool events

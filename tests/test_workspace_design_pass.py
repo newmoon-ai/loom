@@ -174,3 +174,23 @@ def test_independent_customer_example_belongs_to_initial_review_only(tmp_path, l
                 assert '不另加审批、作答或额外轮次' in message
     (line/'in/design-pass').unlink()
     assert own not in prompt.compose(line,'reviewer',line/'in/i1.txt',1)
+
+
+def test_reviewer_uses_an_external_compatibility_witness(tmp_path):
+    line = candidate(tmp_path, '07-migration')
+    def render(stage, role):
+        return prompt.compose(line, role, line/'in'/(stage+'.txt'), 1)
+
+    for role in ('author', 'reviewer'):
+        assert '两种用法放到同一次交接' not in render('d1', role)
+        assert '不能用它们相互证明' not in render('d2', role)
+        actual = render('i1', role)
+        assert '不要只让新实现读自己的输出' in actual
+        assert ('不能用它们相互证明' in actual) == (role == 'reviewer')
+        assert ('旧数据读回后的业务值' in actual) == (role == 'reviewer')
+    assert '两种用法放到同一次交接' in render('d2', 'author')
+    assert '让人猜业务取舍加难' in render('d2', 'reviewer')
+    assert '不能用它们相互证明' not in render('i2', 'reviewer')
+    (line/'in/design-pass').unlink()
+    assert '不能用它们相互证明' not in render('i1', 'reviewer')
+    assert '两种用法放到同一次交接' not in render('d2', 'author')

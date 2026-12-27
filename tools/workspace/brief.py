@@ -32,6 +32,14 @@ def assess(text, category):
                  r'(?:points?|credit) (?:are |is )?awarded|(?:grader|scoring) (?:weights?|rubric|breakdown)|'
                  r'fail.to.pass|pass.to.pass|(?:f2p|p2p)[.:_-]\w+|tests?/checks\.py|/logs/verifier)\b',text):
         reasons.append('核查有无点名真实用例或描述判分器，改写成对用户结果的要求')
+    if re.search(r'(?im)^\s*(?:#+\s*)?(?:implementation (?:steps|plan)|files? to (?:change|edit)|'
+                 r'suggested (?:fix|patch)|root cause|step.by.step fix)\s*[:.\-]?\s*$',text) and category!='01-bugfix':
+        reasons.append('把步骤和故障定位留给答题者，只写入口与用户要看到的行为')
+    numbered=re.findall(r'(?m)^\s*(?:[-*+]|\d{1,2}[.)])\s+\S',text)
+    if len(numbered)>=5 and re.search(r'(?i)\b(?:must|shall|required|ensure|cover|assert)\b',text):
+        reasons.append('检查逐项验收清单能否用一次真实用法说明，保留无法从公开材料推出的条件')
+    if re.search(r'\b(?:test_[a-zA-Z0-9_]{3,}|Test[A-Z]\w{3,})\b',text):
+        reasons.append('核实具体测试名称是否为用户真实复现入口，删除内部用例提示')
     if category=='01-bugfix' and re.search(r'(?i)\b(?:root cause|implementation plan|files? to (?:change|edit)|step.by.step fix)\b',text):
         reasons.append('故障单只需讲实际症状、影响和期望，勿透露修法')
     return dict(words=words,reasons=reasons)

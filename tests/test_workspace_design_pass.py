@@ -1,0 +1,116 @@
+"""Check the real handoff to a bounded second design round and the actual role inputs."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from workspace import brief, lanes, profile, prompt
+
+
+def candidate(tmp_path, lane='01-bugfix', *, new=True):
+    line = tmp_path / 'lines' / ('p19-' + lane[:2] + '-test__demo')
+    for rel in ('in', 'review', 'gates', 'snap/d1', 'snap/d2'):
+        (line / rel).mkdir(parents=True)
+    (line / 'intake.json').write_text(json.dumps(dict(
+        repo='test__demo', commit='a'*40, pipeline=lane, config_digest='sha256:'+'1'*64)))
+    (line / 'ROUND').write_text('1\n')
+    (line / 'IROUND').write_text('0\n')
+    if new:
+        (line / 'in/design-pass').write_text('interaction-v1\n')
+    (line / 'BRIEF.md').write_text('local material\n')
+    (line / 'review/d1-request.md').write_text('Try a second consumer.\n')
+    (line / 'review/d1-findings.md').write_text('First pass evidence.\n')
+    return line
+
+
+def env(line, batch='P19-checkpoint'):
+    return dict(os.environ, P=str(line.parents[1]), LOOM_ROOT=str(line.parents[1]),
+                CODE=str(ROOT/'core'), LOOM_CORE=str(ROOT/'core'), LOOM_BATCH=batch,
+                LOOM_ADAPTER=str(ROOT/'adapters/01-bugfix'), DOCS=str(ROOT/'docs'),
+                LOOM_PY=sys.executable)
+
+
+def settle(line, n, verdict, batch='P19-checkpoint'):
+    (line / 'ROUND').write_text(str(n)+'\n')
+    (line / 'review' / f'd{n}-{verdict}').write_text('')
+    subprocess.run(['bash', str(ROOT/'core/tools/settle_verdict.sh'), line.name, 'd', str(n), '0'],
+                   env=env(line, batch), check=True, capture_output=True, timeout=30)
+
+
+@pytest.mark.parametrize('verdict', ['CONVERGED', 'REVISE'])
+def test_new_checkpoint_revisits_the_design_once(tmp_path, verdict):
+    line = candidate(tmp_path)
+    settle(line, 1, verdict)
+    assert (line/'review'/('d1-'+verdict)).is_file()
+    assert len(list((line/'review').glob('d1-[A-Z]*'))) == 1
+    assert not (line/'in/i1.txt').exists()
+    assert 'Try a second consumer.' in (line/'in/d2.txt').read_text()
+    assert 'Try a second consumer.' in prompt.compose(line, 'author', line/'in/d2.txt', 2)
+    (line/'review/d2-findings.md').write_text('Rechecked with a second consumer.')
+    settle(line, 2, 'CONVERGED')
+    message=(line/'in/i1.txt').read_text()
+    assert 'snap/d2/' in message and 'Rechecked with a second consumer.' in message
+    material=message.split('## 本线原料(统一输入)',1)[1].split('## 你收敛的候选',1)[0]
+    assert 'environment/IMAGE.json' not in material and 'Dockerfile 和 workspace/' in material
+    dispatched=prompt.compose(line,'author',line/'in/i1.txt',3)
+    assert 'environment/IMAGE.json' not in dispatched and not (line/'in/d3.txt').exists()
+    assert (line/'review/d1-findings.md').read_text() == 'First pass evidence.\n'
+
+
+@pytest.mark.parametrize('batch,new', [('P19-checkpoint', False), ('ordinary', True)])
+def test_prior_and_other_lines_still_advance_directly(tmp_path, batch, new):
+    line=candidate(tmp_path,new=new)
+    settle(line,1,'CONVERGED',batch)
+    assert (line/'in/i1.txt').is_file() and not (line/'in/d2.txt').exists()
+
+
+def test_daemon_repair_also_uses_the_second_round(tmp_path):
+    line=candidate(tmp_path)
+    (line/'review/d1-CONVERGED').touch()
+    subprocess.run([sys.executable,str(ROOT/'core/tools/compose_round.py'),line.name,'i','0'],
+                   env=env(line),check=True,capture_output=True,timeout=30)
+    assert (line/'in/d2.txt').exists() and not (line/'in/i1.txt').exists()
+
+
+@pytest.mark.parametrize('lane', list(lanes.LANES))
+def test_both_roles_receive_the_same_lane_but_different_experiments(tmp_path, lane):
+    line=candidate(tmp_path,lane)
+    for stage,author,reviewer in [('d1','首轮选题','首轮评审'),('d2','第二轮选题','第二轮评审')]:
+        for role,expected,other in [('author',author,reviewer),('reviewer',reviewer,author)]:
+            text=prompt.compose(line,role,line/'in'/(stage+'.txt'),2)
+            assert expected in text and other not in text
+            assert lanes.LANES[lane][1] in text and '避免' in text
+    staged=profile.render(ROOT/'adapters'/lane)
+    for role,doc in [('author','AUTHOR'),('reviewer','AUDITOR')]:
+        text=prompt.compose(line,role,line/'in/i1.txt',3)
+        assert '普通场景可用的缺陷解' in text
+        assert '冻结前的区分度与公平性' in staged['prompts/implement/'+doc+'.md']
+        assert lanes.LANES[lane][1] in staged['prompts/implement/'+doc+'.md']
+    (line/'in/design-pass').unlink()
+    assert '第二轮选题' not in prompt.compose(line,'author',line/'in/d2.txt',2)
+
+
+def test_user_story_editor_suggests_only():
+    sample = '## Implementation plan\n'+'\n'.join(f'{i}. Must follow test_method_{i}' for i in range(5))
+    result=brief.assess(sample,'02-feature')
+    assert all(any(term in why for why in result['reasons']) for term in ('步骤','清单','测试名称'))
+    assert not brief.assess('Please preserve every row when the client reconnects.','07-migration')['reasons']
+
+
+def test_second_pass_appears_up_front_and_is_not_a_release_gate(tmp_path):
+    line = candidate(tmp_path, '09-test-eng')
+    for role in ('author','reviewer'):
+        msg = prompt.compose(line,role,line/'in/d2.txt',2)
+        assert msg.index('第二轮') < msg.index('## 公开任务写法')
+        assert '每次回放重新分配可写目录' not in msg
+        impl = prompt.compose(line,role,line/'in/i1.txt',3)
+        assert '每次回放重新分配可写目录' in impl
+        assert '只记调用次数' in impl
+        assert '答卷只移交普通文件' in impl
+    (line/'in/design-pass').write_text('legacy')
+    assert '第二轮选题' not in prompt.compose(line,'author',line/'in/d2.txt',2)

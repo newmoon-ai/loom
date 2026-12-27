@@ -88,6 +88,15 @@ def gate_sections(tag, limit=12000):
     return out or ["## 闸门", "", "(本轮没有闸门产物)", ""]
 
 
+# Both normal settlement and recovery of a missing input call this composer.
+# Keep the reviewer's original decision. A real d1 revision already produces d2.
+if (stage == "i" and k == 0 and os.environ.get("LOOM_BATCH") == "P19-checkpoint"
+        and read(os.path.join(L, "in", "design-pass")).strip() == "interaction-v1"
+        and read(os.path.join(L, "ROUND")).strip() == "1"
+        and read(os.path.join(L, "IROUND")).strip() == "0"
+        and not os.path.lexists(os.path.join(L, "in", "i1.txt"))):
+    stage, k = "d", 1
+
 # 上限原先是 20000，而 STANDING 2026-11-28 已经 16882 字节 —— 再加两条规则就**静默截断**，
 # 而截断掉的恰好是最新沉淀的那几条。提到 40000。
 # 静态那一大块（常设规则 + 已修清单 + 判据契约 + 臂库）先拼好，最后按**哈希是否变过**决定
@@ -197,9 +206,11 @@ elif stage == "i" and k == 0:
             doc_section("FORMAT.md", start="# verifier 契约", end="# rollout 契约", limit=14000), "",
             "## 收敛时复核方的意见(review/d%d-findings.md,原文)" % kc, "", read(os.path.join(R, "d%d-findings.md" % kc)), "",
             "## 本线原料(统一输入)", "",
-            "**唯一的输入是一个超集 docker 镜像**。任务镜像由你在这一阶段从它派生出来;交付包的 "
-            "`environment/IMAGE.json` 要记下成品镜像的 id 和 `derived_from`(这个超集的 id)。"
-            "不许引入别的基底镜像,不许在镜像里联网安装。细节见 `$P/code/docs/MATERIAL.md`。", "",
+            ("超级 Docker 用于选材。按当前工作区规则生成最终包，environment/ 仅含 Dockerfile 和 workspace/。"
+             if os.environ.get("LOOM_BATCH") == "P19-checkpoint" else
+             "**唯一的输入是一个超集 docker 镜像**。任务镜像由你在这一阶段从它派生出来;交付包的 "
+             "`environment/IMAGE.json` 要记下成品镜像的 id 和 `derived_from`(这个超集的 id)。"
+             "不许引入别的基底镜像,不许在镜像里联网安装。细节见 `$P/code/docs/MATERIAL.md`。"), "",
             read(os.path.join(L, "BRIEF.md"), 4000), "",
             "## 你收敛的候选(冻结副本 `snap/d%d/`,以它为准)" % kc, "",
             "`%s/work/%s`,同一轮你还交了这些产物:" % (L, ad("artifact.candidate")), "",

@@ -25,7 +25,7 @@ def scope(stage,role):
                 "正常编译和耗时实验留足时间。")
         if role=='author':
             return shared+"把实测与计划分开写。返修先区分本轮必须实测的关键疑点和实施期验收。对变化的关键假设做正反验证，未验项明确留待定稿，不把整套回归提前到每次讨论。有足够依据后提交候选文件和证据，结束本轮。"
-        return shared+("独立验证最可能改变结论的假设。证据足以判断可行且没有重大设计问题就结案，"
+        return shared+("独立验证最可能改变结论的假设。按当前轮次核实可行性、区分度和公平性，"
                        "退回时分开写本轮必须实测的关键疑点和实施期验收。说明什么结果会改变可行性结论，不能以耗时为由忽略重大错误。不要要求作者提前完成实现或替作者再做整套验收。")
     return ("现在进入实施与验题，完成实际可运行的题包。本轮保留完整验收。"
             "下文各场景供按题选用。先看当前阶段还缺哪项决定性证据，不逐段生成自测清单。"
@@ -33,6 +33,34 @@ def scope(stage,role):
             "遇到条件重叠时看两种自然解读是否都会被正确对待。"
             "对会写文件或将输出再次作为输入的功能，核对失败后的文件状态和往返后的实际含义。"
             "把这些对照留在内部记录，不向作答者列出测试。")
+
+
+def design_pass(line, stage, role):
+    """The extra pass is pinned on new P19 lines. Never reopen an old task."""
+    flag = line/'in/design-pass'
+    if not flag.is_file() or flag.read_text().strip() != 'interaction-v1':
+        return ''
+    if stage == 'd1':
+        if role == 'author':
+            return ("首轮选题。基于本仓实际调用方，比较一个直观的小改动和一个需要贯通多个行为的需求。"
+                    "选后者时要说明用户为什么真的会这样用。用一次短实验演示普通流程能完成、换一个条件后却交付错误的同一个朴素方案。"
+                    "把公开依据、输入变化和实测差异记进 CANDIDATE.md。若旧设计只能靠猜测、抄文件或按清单实现，换一个更有价值的场景。")
+        return ("首轮评审。先按用户请求设想最省事的可交付方案，再查起点。若方案本来就正确，不要强造反例。独立找一个能揭示区别的真实操作，"
+                "在 findings 里给出公开依据与观察结果，把下一轮最值得改变的条件写进 request。"
+                "可行时照实判 CONVERGED，调度器仍会发 d2。已有 REVISE 直接用返修轮完成同一工作。")
+    if stage == 'd2':
+        if role == 'author':
+            return ("第二轮选题。复用首轮可行性证据，在同一条业务路径上改变一个此前没验证的条件，"
+                    "实测评审提出的简便做法。把这个场景换一个调用者、数据结构或历史，别只换数字。若它也符合公开需求就接受它，必要时改选更有深度的需求。"
+                    "记录保留或重写的理由、简便做法失效的位置及仍然合法的另一种解法。最后只保留一份连贯的用户请求。")
+        return ("第二轮评审。先只读公开材料，写下你认为正确的结果，再对照作者结论。用不同的输入组合核实一次，"
+                "确认普通做法确有业务损失，另一种合规实现不会被误扣。区分度有证据且无重大问题即可收敛。"
+                "若需继续返修，只列能改变判决的具体差异。")
+    if stage.startswith('d'):
+        return "后续候选只复查有争议的行为与受影响的公开依据。不要反复扩充范围或拿同一结论换一批例子。"
+    return ("实施时复用候选阶段最有信息量的对照。冻结前让同一份判据实际区分参考解、普通场景可用的缺陷解和另一种合法做法。"
+            "对照放在私有目录，在原有 alignment 或 findings 中记录运行结果。答题者无需提交这些材料。"
+            "结果出乎预期时先查条件、环境和判据。模型一次做对照常记分，封存后不得专门针对它的写法补卡点。")
 
 
 def revision_focus(role):
@@ -204,7 +232,7 @@ def compose(line, role, source, n):
 宿主用 probe=$(mktemp -d "$TMPDIR/probe.XXXXXXXX")，容器内路径仅在容器内使用。不要直接写宿主 /tmp，证据保存在本角色目录。p19 run 和 resume-controls 要用站点原始 TMPDIR，不要将 probe 导出为 TMPDIR。宿主路径不会自动映射到容器。请核对夹具路径、属主和读取权限，不要更改宿主私有目录权限。
 宿主机多人共用。只清理自己创建且已核实的单个子进程。禁止按账号、用户名或进程名批量终止进程。判题器的超时清理只在本题隔离容器内复现。
 只查环境是否就绪请用 "$LOOM_PY" -IB "$LOOM_CORE/../tools/p19_author.py" env-status。它仅显示固定工作变量是否已设置。不可列出整份环境再筛选，工具回显会保存在原始记录中。不要打印认证值。""",
-           scope(stage,role),contrast_focus(stage,role),read(f"in/INBOX-{role}.md"),
+           design_pass(line,stage,role),scope(stage,role),contrast_focus(stage,role),read(f"in/INBOX-{role}.md"),
            candidate_focus(line,stage,role),(HERE/"design.md").read_text(),
            f"""本题根目录 $LINE_DIR={line}。作者目录 work/，独立评审目录 review/，只能写入本角色目录。
 仓库 {repo}，起始 Git {info['commit']}，超级 Docker {info.get('upstream_version','')} {info['config_digest']}。
@@ -314,7 +342,7 @@ def compose(line, role, source, n):
                        "再换一个合法输出目录或安静模式，核实实际产物及必要测试执行情况。不同构建要隔离旧缓存，切勿直接清理提交指定的路径。")
     if key in ("08-ci-gates","09-test-eng"):
         msg.append("内部复核只从公开行为推出结论。将影响合法使用的启动位置、可写范围和收集方式写在相应公开入口。"
-                   "不要用隐藏用例、判分流程或测试清单扩充题面。")
+                   "不要用隐藏用例、判分流程或测试清单扩充题面。清单参数允许不同位置时，分开当前目录和清单所在目录验证相对路径。")
         if stage.startswith("i"):
             msg.append("签署前从已有自测核对整套冷构建耗时。每例单独跑得完，也可能合计超时。精简重复编译时保留必要的正反对照，不跨场景复用答题者可改的缓存。")
             msg.append("若要核对结构化输出，按约定的记录边界完整解析。核实多余内容和等价表示分别得到应有结果，区分数值与文本。")
@@ -322,6 +350,8 @@ def compose(line, role, source, n):
         msg.append("以实际被测进程的身份检查程序名、目录参数、工作目录、环境和审计日志路径。都不能透露隐藏样本身份、故障或预期结果。"
                    "用无关的随机路径，报告名也不要沿用按预期分组的固定序号。只在判分程序内对账，保留业务必需的公开路径和文件名。")
         if stage.startswith("i") and key=="09-test-eng":
+            msg.append("每次回放重新分配可写目录，包括 HOME、TMPDIR 与工具缓存。交错安排正常实现和缺陷实现。"
+                       "让只记调用次数、不碰业务的测试走同样流程，不能拿满分。变换顺序后正常答卷的分数应相同。")
             msg.append("若要求双向转换，单独去掉一个方向再测。若要求精确比较，确认只比一部分的测试不能靠其他断言得满分。")
         if key=="08-ci-gates":
             msg.append("按公开要求区分静态规则和必须运行的行为。需要运行时，独立确认每项关键行为确实发生，"
@@ -390,7 +420,7 @@ def compose(line, role, source, n):
         if role == "author":
             msg.append(f"""在 work/out/ 写 CANDIDATE.md 与 candidate.json，证据留本题，文件小而完整。从 intake.json 原样复制 repo 到 repo_id 和 material.repo，commit 到 commit 和 material.commit，config_digest 到 material.superset_id。核对大小写与完整摘要。候选 JSON 按 loom-candidate.v1，verdict=PROPOSE，line_id、repo_id、category、subtype、repository、commit、instance_id、language、judge={kind}、deliverable、judged_on、material.superset_id 给出真实身份与范围。surface 非空数组，逐项给 origin(spec 或 invented) 与 how_observed；branches 数组列 theme、planned_cases、planned_functions；arms 至少说明 solution、empty 的 expected 1/0 及 how；标明确定性、泄漏、误判风险。回归可全部自写。按开头的候选检查器命令自检。最后回复 CANDIDATE REPORT 和结果。""")
         else:
-            msg.append(f"""只读核对 $LINE_DIR/snap/{stage}/、gates/{stage}-schema.txt，独立实测关键假设和判别性，日志写 review/ws。若作者按旧门槛放弃，请明确 REVISE 并给一个能加工该原料的方案。若方案本身成立，忽略已撤销的原仓规模门槛，聚焦设计、真实可行性、覆盖与公平性。写 $LINE_DIR/review/{stage}-findings.md、{stage}-request.md，并在 $LINE_DIR/review/ 创建唯一判决标记 {stage}-CONVERGED 或 {stage}-REVISE。结束前核对标记文件确实存在，结论写在正文里不能代替标记。若因上轮漏写而重试，先核实已有两份意见是否仍然成立，按实际判断补齐标记。不要因不够难或风格不同反复退修；有实质问题要指出可复现证据。""")
+            msg.append(f"""只读核对 $LINE_DIR/snap/{stage}/、gates/{stage}-schema.txt，独立实测关键假设和判别性，日志写 review/ws。若作者按旧门槛放弃，请明确 REVISE 并给一个能加工该原料的方案。若方案本身成立，忽略已撤销的原仓规模门槛，聚焦设计、真实可行性、覆盖与公平性。写 $LINE_DIR/review/{stage}-findings.md、{stage}-request.md，并在 $LINE_DIR/review/ 创建唯一判决标记 {stage}-CONVERGED 或 {stage}-REVISE。结束前核对标记文件确实存在，结论写在正文里不能代替标记。若因上轮漏写而重试，先核实已有两份意见是否仍然成立，按实际判断补齐标记。指出可复现的问题。不要因个人风格、代码行数或猜测模型能做对而反复退修。""")
     else:
         msg += [(HERE/"implementation.md").read_text(),
                 f"以已收敛的 $LINE_DIR/snap/d{read('ROUND').strip()}/ 为起点，阅读对应的 review/d{read('ROUND').strip()}-findings.md。本轮为 {stage}。",

@@ -145,6 +145,26 @@
 [按题型查数据](docs/data/pipelines.csv) · [按语言查数据](docs/data/languages.csv) · [统计口径与限制](docs/STATUS.md)
 
 <details>
+<summary>按题型查适配器配置、出题要求和计分方式</summary>
+
+[工作区配置](tools/workspace/profile.py)从适配器读取题型、子类和计分方式，把下列出题要求加入对应角色的提示词，再接入统一的候选检查和验收流程。
+
+| 适配器 | 源配置 | 出题要求 | 计分 |
+| --- | --- | --- | --- |
+| `01-bugfix` | [ADAPTER.toml](adapters/01-bugfix/ADAPTER.toml) | [缺陷修复](tools/workspace/lanes.json#L2-L5) | `binary` |
+| `02-feature` | [ADAPTER.toml](adapters/02-feature/ADAPTER.toml) | [功能开发](tools/workspace/lanes.json#L6-L9) | `binary` |
+| `03-terminal` | [ADAPTER.toml](adapters/03-terminal/ADAPTER.toml) | [终端任务](tools/workspace/lanes.json#L10-L13) | `binary` |
+| `04-program-rebuild` | [ADAPTER.toml](adapters/04-program-rebuild/ADAPTER.toml) | [程序重建](tools/workspace/lanes.json#L14-L17) | `ratio` |
+| `05-spec-to-repo` | [ADAPTER.toml](adapters/05-spec-to-repo/ADAPTER.toml) | [按规格建仓](tools/workspace/lanes.json#L18-L21) | `ratio` |
+| `06-refactor` | [ADAPTER.toml](adapters/06-refactor/ADAPTER.toml) | [仓库重构](tools/workspace/lanes.json#L22-L25) | `binary` |
+| `07-migration` | [ADAPTER.toml](adapters/07-migration/ADAPTER.toml) | [依赖迁移](tools/workspace/lanes.json#L26-L29) | `binary` |
+| `08-ci-gates` | [ADAPTER.toml](adapters/08-ci-gates/ADAPTER.toml) | [持续集成](tools/workspace/lanes.json#L30-L33) | `binary` |
+| `09-test-eng` | [ADAPTER.toml](adapters/09-test-eng/ADAPTER.toml) | [测试工程](tools/workspace/lanes.json#L34-L37) | `binary` |
+| `10-env-build` | [ADAPTER.toml](adapters/10-env-build/ADAPTER.toml) | [环境与构建](tools/workspace/lanes.json#L38-L41) | `binary` |
+
+</details>
+
+<details>
 <summary>按语言查看题量</summary>
 
 Go 352 题、Ruby 294 题、Python 287 题、Rust 220 题、C 164 题、C++ 152 题、PHP 49 题、JavaScript 40 题、Java 36 题、C# 25 题。另有 1 题标记为 `native`，未归到具体语言。每道题只计一次，详见[原始分组](docs/data/languages.csv)。

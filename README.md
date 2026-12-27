@@ -145,6 +145,26 @@ The second column describes what a verifier should establish. Each task freezes 
 [Results by task type](docs/data/pipelines.csv) · [Results by language](docs/data/languages.csv) · [Methods and limitations](docs/STATUS.md)
 
 <details>
+<summary>Find the adapter, design rules and scoring mode for each task type</summary>
+
+The [workspace profile](tools/workspace/profile.py) reads each adapter's type, subtypes and scoring mode. It incorporates the linked design rules into the role prompts and applies shared candidate and acceptance checks.
+
+| Adapter | Source config | Design rules | Scoring |
+| --- | --- | --- | --- |
+| `01-bugfix` | [ADAPTER.toml](adapters/01-bugfix/ADAPTER.toml) | [Bug fix](tools/workspace/lanes.json#L2-L5) | `binary` |
+| `02-feature` | [ADAPTER.toml](adapters/02-feature/ADAPTER.toml) | [Feature](tools/workspace/lanes.json#L6-L9) | `binary` |
+| `03-terminal` | [ADAPTER.toml](adapters/03-terminal/ADAPTER.toml) | [Terminal](tools/workspace/lanes.json#L10-L13) | `binary` |
+| `04-program-rebuild` | [ADAPTER.toml](adapters/04-program-rebuild/ADAPTER.toml) | [Program reconstruction](tools/workspace/lanes.json#L14-L17) | `ratio` |
+| `05-spec-to-repo` | [ADAPTER.toml](adapters/05-spec-to-repo/ADAPTER.toml) | [Spec to repository](tools/workspace/lanes.json#L18-L21) | `ratio` |
+| `06-refactor` | [ADAPTER.toml](adapters/06-refactor/ADAPTER.toml) | [Refactoring](tools/workspace/lanes.json#L22-L25) | `binary` |
+| `07-migration` | [ADAPTER.toml](adapters/07-migration/ADAPTER.toml) | [Dependency migration](tools/workspace/lanes.json#L26-L29) | `binary` |
+| `08-ci-gates` | [ADAPTER.toml](adapters/08-ci-gates/ADAPTER.toml) | [Continuous integration](tools/workspace/lanes.json#L30-L33) | `binary` |
+| `09-test-eng` | [ADAPTER.toml](adapters/09-test-eng/ADAPTER.toml) | [Test engineering](tools/workspace/lanes.json#L34-L37) | `binary` |
+| `10-env-build` | [ADAPTER.toml](adapters/10-env-build/ADAPTER.toml) | [Environment and build](tools/workspace/lanes.json#L38-L41) | `binary` |
+
+</details>
+
+<details>
 <summary>Browse task counts by language</summary>
 
 Go 352, Ruby 294, Python 287, Rust 220, C 164, C++ 152, PHP 49, JavaScript 40, Java 36 and C# 25. One additional task carries the label `native` without a specific language. The [source groups](docs/data/languages.csv) count each task once.

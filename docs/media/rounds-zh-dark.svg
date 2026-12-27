@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-labelledby="title description" xml:lang="zh-CN" id="still" width="768" height="422" viewBox="0 0 1120 616" font-family="Lato, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', Arial, sans-serif">
+  <title id="title">从仓库到交付的三阶段工作流</title>
+  <desc id="description">实线表示同阶段推进，虚线是退修。作者和评审先就设计达成一致。实现阶段封包、初审、实测和双签，修改题包需要重新验收。接收方核对来源、镜像与三份结果后导出。</desc>
+  <rect width="1120" height="616" fill="#191F3B"/>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      #still:not(:target) .flow { animation: travel 2.8s ease-in-out 2 }
+      @keyframes travel { 0%,100% { opacity:0 } 12%,88% { opacity:1 } 0% { transform:translateX(0) } 100% { transform:translateX(var(--distance)) } }
+    }
+  </style>
+  <g transform="translate(0 0)">
+  <circle cx="37" cy="27" r="16" fill="#A9B7E8"/>
+  <text x="37" y="34" font-size="20" font-weight="700" fill="#191F3B" text-anchor="middle">a</text>
+  <text x="68" y="35" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="start">候选设计</text>
+  <text x="1099" y="34" font-size="21" font-weight="500" fill="#B0BAD1" text-anchor="end">如何在给定环境中区分对错？</text>
+  <rect x="20" y="60" width="243" height="90" rx="8" fill="#232B50" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="141.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">核对来源</text>
+  <text x="141.5" y="130" font-size="20" font-weight="400" fill="#B0BAD1" text-anchor="middle">仓库环境与题型</text>
+  <g><path d="M265 105H291" stroke="#B0BAD1" stroke-width="2.6"/><path d="M286 99l11 6-11 6Z" fill="#B0BAD1"/><circle class="flow" opacity="0" cx="270" cy="105" r="3.9" fill="#A9B7E8" style="--distance:16px"/></g>
+  <rect x="299" y="60" width="243" height="90" rx="8" fill="#232B50" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="420.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">作者提出场景</text>
+  <text x="420.5" y="130" font-size="20" font-weight="400" fill="#B0BAD1" text-anchor="middle">实测关键行为</text>
+  <g><path d="M544 105H570" stroke="#B0BAD1" stroke-width="2.6"/><path d="M565 99l11 6-11 6Z" fill="#B0BAD1"/><circle class="flow" opacity="0" cx="549" cy="105" r="3.9" fill="#A9B7E8" style="--distance:16px"/></g>
+  <rect x="578" y="60" width="243" height="90" rx="8" fill="#232B50" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="699.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">评审找反例</text>
+  <text x="699.5" y="130" font-size="20" font-weight="400" fill="#B0BAD1" text-anchor="middle">独立核实关键假设</text>
+  <g><path d="M823 105H849" stroke="#B0BAD1" stroke-width="2.6"/><path d="M844 99l11 6-11 6Z" fill="#B0BAD1"/><circle class="flow" opacity="0" cx="828" cy="105" r="3.9" fill="#A9B7E8" style="--distance:16px"/></g>
+  <rect x="857" y="60" width="243" height="90" rx="8" fill="#283065" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="978.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">确定设计</text>
+  <text x="978.5" y="130" font-size="19" font-weight="700" fill="#A9B7E8" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" letter-spacing="1">CONVERGED</text>
+  </g>
+  <path d="M699.5 151V185H420.5V160" fill="none" stroke="#B0BAD1" stroke-width="2.2" stroke-dasharray="7 5"/>
+  <path d="M420.5 151l-6 11h12Z" fill="#B0BAD1"/>
+  <rect x="485" y="169" width="150" height="32" fill="#191F3B"/>
+  <text x="560" y="191" font-size="19" font-weight="600" fill="#A9B7E8" text-anchor="middle">退回修改方案</text>
+  <path d="M20 213L1100 213" fill="none" stroke="#364070" stroke-width="2"/>
+  <g transform="translate(0 222)">
+  <circle cx="37" cy="27" r="16" fill="#A9B7E8"/>
+  <text x="37" y="34" font-size="20" font-weight="700" fill="#191F3B" text-anchor="middle">b</text>
+  <text x="68" y="35" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="start">实现与验收</text>
+  <text x="1099" y="34" font-size="21" font-weight="500" fill="#B0BAD1" text-anchor="end">正确答案能通过，错误答案会失分吗？</text>
+  <rect x="20" y="60" width="243" height="90" rx="8" fill="#232B50" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="141.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">作者制作题包</text>
+  <text x="141.5" y="130" font-size="20" font-weight="400" fill="#B0BAD1" text-anchor="middle">封存并重建</text>
+  <g><path d="M265 105H291" stroke="#B0BAD1" stroke-width="2.6"/><path d="M286 99l11 6-11 6Z" fill="#B0BAD1"/><circle class="flow" opacity="0" cx="270" cy="105" r="3.9" fill="#A9B7E8" style="--distance:16px"/></g>
+  <rect x="299" y="60" width="243" height="90" rx="8" fill="#232B50" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="420.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">评审检查题包</text>
+  <text x="420.5" y="130" font-size="20" font-weight="400" fill="#B0BAD1" text-anchor="middle">通过后签发 TRIAL</text>
+  <g><path d="M544 105H570" stroke="#B0BAD1" stroke-width="2.6"/><path d="M565 99l11 6-11 6Z" fill="#B0BAD1"/><circle class="flow" opacity="0" cx="549" cy="105" r="3.9" fill="#A9B7E8" style="--distance:16px"/></g>
+  <rect x="578" y="60" width="243" height="90" rx="8" fill="#343E87" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="699.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">同一题包实测</text>
+  <text x="699.5" y="130" font-size="20" font-weight="400" fill="#F7F7F2" text-anchor="middle">对照、作答、复判</text>
+  <g><path d="M823 105H849" stroke="#B0BAD1" stroke-width="2.6"/><path d="M844 99l11 6-11 6Z" fill="#B0BAD1"/><circle class="flow" opacity="0" cx="828" cy="105" r="3.9" fill="#E4A738" style="--distance:16px"/></g>
+  <rect x="857" y="60" width="243" height="90" rx="8" fill="#283065" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="978.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">双方逐项复核</text>
+  <text x="978.5" y="130" font-size="20" font-weight="400" fill="#B0BAD1" text-anchor="middle">双签后标记 READY</text>
+  </g>
+  <path d="M978.5 373V407H141.5V382M420.5 373V407M699.5 373V407" fill="none" stroke="#B0BAD1" stroke-width="2.2" stroke-dasharray="7 5"/>
+  <path d="M141.5 373l-6 11h12Z" fill="#B0BAD1"/>
+  <rect x="465" y="391" width="190" height="32" fill="#191F3B"/>
+  <text x="560" y="413" font-size="19" font-weight="600" fill="#A9B7E8" text-anchor="middle">改包换版，重新初审</text>
+  <path d="M20 435L1100 435" fill="none" stroke="#364070" stroke-width="2"/>
+  <g transform="translate(0 444)">
+  <circle cx="37" cy="27" r="16" fill="#A9B7E8"/>
+  <text x="37" y="34" font-size="20" font-weight="700" fill="#191F3B" text-anchor="middle">c</text>
+  <text x="68" y="35" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="start">接收与交付</text>
+  <text x="1099" y="34" font-size="21" font-weight="500" fill="#B0BAD1" text-anchor="end">接收方能否重现同样的结果？</text>
+  <rect x="20" y="60" width="243" height="90" rx="8" fill="#232B50" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="141.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">核对签字原件</text>
+  <text x="141.5" y="130" font-size="20" font-weight="400" fill="#B0BAD1" text-anchor="middle">来源与同仓查重</text>
+  <g><path d="M265 105H291" stroke="#B0BAD1" stroke-width="2.6"/><path d="M286 99l11 6-11 6Z" fill="#B0BAD1"/><circle class="flow" opacity="0" cx="270" cy="105" r="3.9" fill="#A9B7E8" style="--distance:16px"/></g>
+  <rect x="299" y="60" width="243" height="90" rx="8" fill="#232B50" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="420.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">验证环境</text>
+  <text x="420.5" y="130" font-size="20" font-weight="400" fill="#B0BAD1" text-anchor="middle">重建与加载</text>
+  <g><path d="M544 105H570" stroke="#B0BAD1" stroke-width="2.6"/><path d="M565 99l11 6-11 6Z" fill="#B0BAD1"/><circle class="flow" opacity="0" cx="549" cy="105" r="3.9" fill="#A9B7E8" style="--distance:16px"/></g>
+  <rect x="578" y="60" width="243" height="90" rx="8" fill="#232B50" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="699.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">复验三组结果</text>
+  <text x="699.5" y="130" font-size="20" font-weight="400" fill="#B0BAD1" text-anchor="middle">参考解、空提交、原答卷</text>
+  <g><path d="M823 105H849" stroke="#B0BAD1" stroke-width="2.6"/><path d="M844 99l11 6-11 6Z" fill="#B0BAD1"/><circle class="flow" opacity="0" cx="828" cy="105" r="3.9" fill="#A9B7E8" style="--distance:16px"/></g>
+  <rect x="857" y="60" width="243" height="90" rx="8" fill="#283065" stroke="#6477AD" stroke-width="1.8"/>
+  <text x="978.5" y="96" font-size="24" font-weight="700" fill="#F7F7F2" text-anchor="middle">导出交付目录</text>
+  <text x="978.5" y="130" font-size="20" font-weight="400" fill="#B0BAD1" text-anchor="middle">题包、镜像与作答</text>
+  </g>
+</svg>

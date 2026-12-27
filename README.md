@@ -1,118 +1,146 @@
-<p align="center">
-<a href="docs/media/overview-en.mp4?raw=true">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/media/hero-en-dark.svg">
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hero-en.svg">
-    <img alt="LOOM. Does the fix hold on the next request? Click for the 28-second film with sound." src="docs/media/overview-en.gif" width="100%">
-  </picture>
+<a href="#shared-infrastructure-and-task-adapters">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-en-dark.svg">
+  <img alt="LOOM · NewMoon AI infrastructure for coding task synthesis and evaluation" src="docs/media/hero-en.svg" width="100%">
+</picture>
 </a>
+
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; <a href="#from-repository-to-task">Workflow</a> · <a href="#ten-task-types">Task types</a> · <a href="#inside-a-task">Delivery layout</a> · <a href="#use-your-own-environment">Setup</a> · <a href="#full-walkthrough">Films</a>
 </p>
 
-<p align="center"><strong>Repo2Env saves environments. LOOM turns repositories into coding tasks you can grade.</strong></p>
+**LOOM provides shared infrastructure for generating coding tasks and evaluating agents.** An author agent designs a task and its tests in a runnable repository. A reviewer agent looks for counterexamples. Ten task types share the same execution workflow, which captures each submission and the evidence needed to grade it again.
+
+Consider three assignments in the same HTTP middleware repository.
+
+| Assignment | Submission | Evidence of success |
+| --- | --- | --- |
+| Fix proxy header handling | A code patch | Replay requests and check client addresses and existing behavior. |
+| Migrate to a new middleware API | The migrated code | Remove the old dependency, rebuild a downstream client and make a request. |
+| Add regression tests | A test suite | Accept valid implementations, including equivalent rewrites, and reject a faulty one. |
+
+In the third assignment, **the tests are the submission**. A suite with no meaningful assertions can pass on a correct implementation. Running it against a faulty implementation reveals what it can detect.
+
+We built [**1,620 tasks**](#ten-task-types) from **542 repositories**. This repository contains the generation and evaluation code, a runnable example and aggregate results.
 
 <p align="center">
   <a href="#try-a-task"><img src="assets/start-en.svg" alt="Try it now" width="136" height="48"></a>&nbsp;
   <a href="#ten-task-types"><img src="assets/data-en.svg" alt="View data" width="136" height="48"></a>
 </p>
 
-<p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; <a href="docs/media/overview-en.mp4?raw=true">Film&nbsp;0:28</a> · <a href="#full-walkthrough">Walkthrough&nbsp;1:36</a> · <a href="docs/media/README.md">Media kit</a>
-</p>
-
-A client refuses gzip. The gateway sends it anyway. An agent fixes the reported request, but the next client sends a slightly different header and hits the same bug. How do you know the fix holds?
-
-LOOM turns the incident into a runnable task. The agent gets the problem and a working copy of the code in an offline environment. After submission, the verifier checks the original code, a reference solution and the agent's changes against the same tests. You can see which behaviors improved and which regressed.
-
-We built [**1,620 tasks**](#ten-task-types) from **542 repositories**, spanning ten kinds of software engineering work. This repository contains the pipeline, a runnable example and aggregate results.
-
 <details id="contents">
 <summary><strong>Contents</strong></summary>
 
 - [Updates](#updates)
-- [Try a task](#try-a-task)
-  - [Inside a task](#inside-a-task)
+- [Shared infrastructure and task adapters](#shared-infrastructure-and-task-adapters)
+- [From repository to task](#from-repository-to-task)
+  - [Adversarial review by two agents](#adversarial-review-by-two-agents)
+  - [Execution and independent replay](#execution-and-independent-replay)
 - [Ten task types](#ten-task-types)
   - [Agent runs and training data](#agent-runs-and-training-data)
-- [From repository to task](#from-repository-to-task)
-  - [Full walkthrough](#full-walkthrough)
+- [Inside a task](#inside-a-task)
 - [Use your own environment](#use-your-own-environment)
+- [Try a task](#try-a-task)
+  - [Full walkthrough](#full-walkthrough)
 - [Citation](#citation)
 - [License](#license)
 
 </details>
 
 <details id="updates">
-<summary><strong>Updates</strong> · Ten task types and an offline example</summary>
+<summary><strong>Updates</strong></summary>
 
-- **2026/12/26**　Watch the [28-second film](docs/media/overview-en.mp4?raw=true), the [workflow animation](#from-repository-to-task) or the [full walkthrough](#full-walkthrough).
-
-- **2026/12/26**　Added a [reproducible compression example](examples/quickstart/README.md) and results by [task type](docs/data/pipelines.csv) and [language](docs/data/languages.csv).
+- **2026/12/27**　New diagrams show [shared infrastructure](#shared-infrastructure-and-task-adapters) and [revision paths](#from-repository-to-task). The [delivery tree](#inside-a-task) now shows the contents of all three archives.
+- **2026/12/26**　Added an [offline example](#try-a-task), [films and posters](docs/media/README.md) and results by [task type](docs/data/pipelines.csv) and [language](docs/data/languages.csv).
 
 </details>
 
-## Try a task
+## Shared infrastructure and task adapters
 
-Use Python 3.11 or later on Linux or macOS. From the repository root, choose a new output directory. This command runs only the three bundled examples. It needs no Docker, network access or model account.
+[Repo2Env](https://github.com/newmoon-ai/repo2env) supplies a repository environment with source code, a toolchain and a handbook. The author can isolate a subsystem, introduce a fault or write new tests and fixtures. A repository with no existing tests can still support a task with observable outcomes.
 
-~~~sh
-python3 -IB examples/quickstart/demo.py runs/encoding
-~~~
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-en-dark.svg">
+  <img alt="A repository environment and a task adapter feed one workflow for authoring, review, isolated execution and replay. It produces a runnable task and a record of each attempt." src="docs/media/system-en.svg" width="100%">
+</picture>
 
-LOOM's [packager](tools/workspace/package.py) builds `task.tar`, unpacks it, checks the contents and runs the [eight behavioral checks](examples/quickstart/checks.py) in the archive.
+- **Shared infrastructure** tracks provenance, role sessions, versions, containers and execution records. Each score is tied to a specific task archive, submission and set of check results.
+- **The adapter** specifies what the solver sees, what it must deliver and how the score is computed. A reconstruction task lets the solver observe a program, then removes it and builds the submitted source. A specification task starts from a public contract and tests the new project through a separate client.
+- **The task verifier** decides what to run and what to observe. In the default template, [`checks.py`](tools/workspace/template/tests/checks.py) defines behavioral checks and [`judge.py`](tools/workspace/template/tests/judge.py) reports their outcomes. The evaluator can validate check names, statuses and scores across programming languages.
 
-| Submission | Checks passed | Reward |
-| --- | ---: | ---: |
-| [Original code](examples/quickstart/starter/choose.py) | 4/8 | 0 |
-| [Fix one literal header](examples/quickstart/partial.py) | 5/8 | 0 |
-| [Reference solution](examples/quickstart/reference.py) | 8/8 | 1 |
+<details>
+<summary>How the runtime gets its task rules</summary>
 
-The narrow fix handles `gzip;q=0`. Give it `gzip;q=0, deflate` and it picks gzip again. The reference skips the refused encoding and finds the next acceptable one.
+[`p19_stage.py`](tools/p19_stage.py) prepares a separate engine directory. [`profile.py`](tools/workspace/profile.py) reads the task type, subtypes and scoring mode from each [`ADAPTER.toml`](adapters). It combines the [shared design policy](tools/workspace/design.md), [task-specific guidance](tools/workspace/lanes.json) and [implementation requirements](tools/workspace/implementation.md) into prompts and checks for each stage. The author may write the entire test suite. There is no minimum number of upstream tests.
 
-See `runs/encoding/results.json` for each outcome. [Replaying in offline containers](examples/quickstart/README.md#replay-in-containers) gave the same three results. This teaching example sits outside the 1,620-task collection.
+The default template calls `checks.evaluate(run, check)`. Each task uses `run` to execute programs as an unprivileged user and `check` to record an observed outcome. The verifier writes the individual results to `ctrf.json` and the score to `reward.txt`. The runner recomputes the score using the task type and checks that both agree.
 
-### Inside a task
+For test engineering, the adapter asks for tests that distinguish good implementations from faulty ones. The author chooses the variants, exercises them and encodes the expected behavior in the verifier. The reviewer challenges those choices. The engine can check consistency between execution records and scores. The two agents still have to establish that the checks measure what the task asks for.
 
-The quickstart produces a task archive and control results. A full delivery also includes a ready-to-load image and actual agent runs.
+</details>
 
-~~~text
-<task-id>/
-├── README.md                 How to run and what to expect
-├── task.json                 Source, version, image and controls
-├── SHA256SUMS                File checksums
-├── task.tar                  Harbor task
-├── image.tar.gz              Starting environment
-└── rollout/
-    └── run-001/              One directory per attempt
-        ├── session.jsonl     Conversation and tool events
-        ├── submission.tar.gz Submitted workspace
-        └── verify.json       Test outcomes and score
-~~~
+## From repository to task
 
-`task.tar` contains a single `pkg/` directory. Its `environment/` holds just `Dockerfile` and `workspace/`. Give the agent only `instruction.md` and the isolated `/workspace`. Keep tests, solutions and past runs outside the solver container. Grade after submission.
+**Start with a repository environment and a task type. The author proposes the actual assignment in the candidate round.** LOOM checks the source revision, image identity, startup record and handbook, then gives the author the repository brief and task requirements. The author and reviewer work in separate sessions throughout design and acceptance. A third, isolated session gives the solver just the instructions and starting environment.
 
-[Package specification](docs/RELEASE.md) · [Generate a bugfix task with Repo2Env](https://github.com/newmoon-ai/repo2env/tree/eea949201dc8b5926367bc07319d11eb9b3fbee7/examples/bugfix/loom01)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/rounds-en-dark.svg">
+  <img alt="Design, implementation and delivery. A rejected design returns to the author. A changed archive needs new approval and measurements. Both agents sign before downstream verification." src="docs/media/rounds-en.svg" width="100%">
+</picture>
+
+### Adversarial review by two agents
+
+**Task design starts in the candidate round.** The author probes a key behavior in the source environment and proposes a task and a way to judge it. The reviewer independently tests the assumption most likely to invalidate the proposal. If evidence is missing, the reviewer explains what to check next. Implementation begins once they agree on the design.
+
+**The verifier also has to pass scrutiny.** The author prepares the instructions, starter, tests and reference solution, then freezes the archive and rebuilds from it. The reviewer derives expected behavior from the public requirements and challenges both the reference and the checks.
+
+Consider a migration that must remove an old dependency. The reviewer can change only the version declaration, leave a call to the old API and check that this incomplete fix loses credit. Then they can try a valid implementation with a different internal structure and check that it earns full credit. These probes test both false acceptance and false rejection.
+
+### Execution and independent replay
+
+1. **Approve one version.** Once the reviewer grants permission, Harbor runs the reference solution and the unchanged starter on the same archive. The reference must score 1 and the unchanged starter must score 0.
+2. **Collect one real attempt.** The solver works in an offline container. LOOM captures the session and submission, then grades **the same submitted files** in a fresh environment without another model call. Every check and the overall score must agree.
+3. **Obtain both signatures.** Each agent connects the observed results to the instructions or public files they name. Every failure needs an individual explanation. A solver mistake is a valid outcome. Unsupported requirements, an incorrect reference, a rejected valid answer or full credit for missing core behavior require revision.
+4. **Verify delivery.** After sign-off, LOOM checks provenance and overlap between related tasks. The receiver verifies the rebuild and image load and rechecks the submission and both controls. The exporter adds the image, instructions for recipients, task card and checksums.
+
+**Where does a revision resume?** A flawed design returns to the candidate round under the same task ID. A change to the instructions, tests or environment requires a new frozen version, approval and measurements. Clarifications to review notes can reuse the recorded run. A broken verifier invalidates the measurement, so the solver receives no score for that run.
+
+<details>
+<summary>Follow the execution path in the code</summary>
+
+| Stage | Entry points and decisions |
+| --- | --- |
+| Intake and scheduling | [`new_line.sh`](core/tools/new_line.sh) calls [`p19_input.py`](core/tools/p19_input.py) to verify inputs and prepares the first prompt. [`loomd.py`](core/tools/loomd.py) dispatches work according to the current round and verdict. |
+| Design iterations | The [author](core/tools/cand_round.sh) proposes a task and the [reviewer](core/tools/review_round.sh) records findings. [Stage-specific prompts](tools/workspace/prompt.py) define what to test each round. [`settle_verdict.sh`](core/tools/settle_verdict.sh) sends `REVISE` back to design and advances `CONVERGED` to implementation. |
+| Freeze and approve | [`p19_author.py`](tools/p19_author.py) calls [`package.prepare`](tools/workspace/package.py) to package, rebuild and record digests. [`workspace_coordinator.py`](tools/workspace_coordinator.py) checks the design and archive. The reviewer's `TRIAL` applies only to this version. |
+| Run and replay | [`trial.run`](tools/workspace/trial.py) performs both controls and calls [`runner.single`](tools/workspace/runner.py) to solve, capture and regrade. `compare` checks the archive and submission identities, individual results and score. |
+| Accept and export | [`evidence.final`](tools/workspace/evidence.py) validates separate sessions, initial approval and both signatures. After `READY`, [`p19_emit.py`](tools/p19_emit.py) stores the signed archive and the three files from the first attempt. [`p19_receive.py`](tools/p19_receive.py) records receiver evidence and [`release.export`](tools/workspace/release.py) builds the v2 delivery. |
+
+The current `P19-checkpoint` path measures the task during implementation. After `READY` the [scheduler](core/tools/loomd.py) skips the legacy Harbor solve stage. [Additional independent attempts](tools/p19_rollout_set.py) are collected separately.
+
+</details>
 
 [↑ Contents](#contents)
 
 ## Ten task types
 
-One environment supports different kinds of work. For `gorilla/handlers`, one task asks the agent to fix client address and compression behavior. Another asks it to migrate gateway middleware. A third asks for tests that catch regressions.
+The second column describes what a verifier should establish. Each task freezes its own checks and data. The counts come from the [2026/12/26 delivery snapshot](docs/STATUS.md).
 
-| Task type | What the agent does | Tasks | Delivered runs | Training sessions |
+| Task type | What the verifier checks | Tasks | Delivered runs | Training sessions |
 | --- | --- | ---: | ---: | ---: |
-| 01 Bug fix | Reproduce and fix a fault while preserving existing behavior | 103 | 491 | 494 |
-| 02 Feature | Add a capability to an existing codebase | 245 | 1,005 | 1,036 |
-| 03 Terminal | Operate tools and leave verifiable results | 244 | 1,056 | 1,081 |
-| 04 Program reconstruction | Observe a program and deliver buildable source | 116 | 420 | 452 |
-| 05 Spec to repository | Build a working project from a public specification | 164 | 724 | 737 |
-| 06 Refactoring | Change module boundaries while preserving behavior | 191 | 823 | 848 |
-| 07 Dependency migration | Replace a dependency and keep callers working | 138 | 598 | 612 |
-| 08 Continuous integration | Block faulty changes and admit valid ones | 130 | 470 | 499 |
-| 09 Test engineering | Write tests that distinguish good and faulty implementations | 174 | 734 | 754 |
-| 10 Environment and build | Make a clean build work and use its output | 115 | 475 | 488 |
+| 01 Bug fix | Reproduce the fault, verify the fix and check for regressions. | 103 | 491 | 494 |
+| 02 Feature | Exercise the public API, error handling and compatibility with existing callers. | 245 | 1,005 | 1,036 |
+| 03 Terminal | Restore the files in a fresh environment and inspect the artifacts and final state. | 244 | 1,056 | 1,081 |
+| 04 Program reconstruction | Remove the original executable, compile the submission and compare its behavior. | 116 | 420 | 452 |
+| 05 Spec to repository | Install, import or link the new implementation from a separate client and exercise the public contract. | 164 | 724 | 737 |
+| 06 Refactoring | Verify the new dependency boundary and confirm existing client behavior. | 191 | 823 | 848 |
+| 07 Dependency migration | Remove the old dependency, rebuild and compare results on the same inputs. | 138 | 598 | 612 |
+| 08 Continuous integration | Run valid and faulty changes through the submitted checks and inspect decisions and reports. | 130 | 470 | 499 |
+| 09 Test engineering | Run the submitted suite against fixed variants to accept equivalent behavior and detect faults. | 174 | 734 | 754 |
+| 10 Environment and build | Build in clean copies and use the resulting artifact from a downstream application. | 115 | 475 | 488 |
 | **Total** | **542 source repositories** | **1,620** | **6,796** | **7,001** |
 
-Program reconstruction and spec-to-repository tasks score the fraction of checks passed. The other eight types award 1 only when all checks pass. See the [scoring rules](tools/workspace/lanes.py).
+**Six passes out of eight can mean two different scores.** Program reconstruction and spec-to-repository tasks award 0.75 for this result. The other eight types require all checks to pass, so six passes earn 0. Both modes retain the individual outcomes. See the [score calculation](tools/workspace/lanes.py) and [result validation](tools/workspace/runner.py).
 
 [Results by task type](docs/data/pipelines.csv) · [Results by language](docs/data/languages.csv) · [Methods and limitations](docs/STATUS.md)
 
@@ -131,31 +159,58 @@ The snapshot retains 6,605 full scores and 396 other outcomes. This describes th
 
 [↑ Contents](#contents)
 
-## From repository to task
+## Inside a task
 
-<a href="docs/media/workflow-en.mp4?raw=true">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-en-dark.svg">
-    <img alt="A Repo2Env environment becomes a frozen task. Run the controls, collect an offline submission, then regrade it independently before delivery." src="docs/media/system-en.svg" width="100%">
-  </picture>
-</a>
+A single-run delivery has **8 files**. A five-run delivery has **20 files** and shares one task archive and one image across attempts. The tree expands the three archives for illustration. They remain files on disk.
 
-[Workflow film · 0:24](docs/media/workflow-en.mp4?raw=true) · [Replay diagram](docs/media/system-en.svg) · [Still diagram](docs/media/system-en.svg#still)
+~~~text
+<task-id>/
+├── README.md                      How to load, rebuild and replay
+├── task.json                      Source, version, image ID and control scores
+├── SHA256SUMS                     Checksums for both archives and every run
+├── task.tar                       Harbor task archive
+│   └── pkg/                       Single archive root
+│       ├── task.toml              Runtime limits, grading settings and image tag
+│       ├── instruction.md         Instructions shown to the solver
+│       ├── environment/           Docker build context
+│       │   ├── Dockerfile         Rebuild from the pinned base
+│       │   └── workspace/         Initial contents of /workspace
+│       ├── tests/                 Private checks used after submission
+│       │   ├── test.sh            Verifier entry point
+│       │   ├── judge.py           Run checks and report results (template)
+│       │   ├── checks.py          Task-specific checks (template)
+│       │   └── hidden/            Private inputs and expectations, if needed
+│       ├── solution/              Reference solution
+│       │   └── solve.sh           Apply the reference solution
+│       └── LICENSE.md             Provenance, attribution and licenses
+├── image.tar.gz                   Starting image for docker load
+│   ├── manifest.json              Docker tags, config and layer list
+│   ├── oci-layout                 OCI layout version
+│   ├── index.json                 OCI index pointing to the image manifest
+│   ├── blobs/                     Content-addressed image data
+│   │   └── sha256/                Manifest, config and filesystem layers
+│   └── repositories               Legacy Docker tag metadata (optional)
+└── rollout/                       One directory per independent attempt
+    ├── run-001/                   First run
+    │   ├── session.jsonl          Conversation and tool events
+    │   ├── submission.tar.gz      Captured submission
+    │   │   ├── manifest.json      Trial ID, task digest and path mapping
+    │   │   └── files/             Numbered entries in the manifest
+    │   │       └── 0/             Snapshot of /workspace at submission
+    │   └── verify.json            Per-check results, score and replay
+    ├── run-002/                   Runs 2–5 only in a five-run delivery
+    ├── run-003/                   Same three files per run
+    ├── run-004/
+    └── run-005/
+~~~
 
-1. **Find a scenario.** The author reproduces a fault or designs a change in a [Repo2Env](https://github.com/newmoon-ai/repo2env) environment. A reviewer checks whether the supplied materials support the task and whether it duplicates existing work.
-2. **Build the task.** The author prepares a starter workspace, instructions, checks and a reference solution. When upstream tests are missing, the author writes tests for the behavior at issue.
-3. **Check the same archive.** Run the reference and the unchanged starter, collect an offline agent attempt and independently regrade its submission. The author and reviewer check the evidence. A changed archive gets a new version and fresh validation.
-4. **Deliver.** Package the verified task with its image, metadata and checksums. A recipient can load the image or rebuild it from the Dockerfile.
+**The starting point and the answer are stored separately.** Use `docker load` on `image.tar.gz` to restore the starting image, or rebuild it from `pkg/environment/` in `task.tar`. For replay, restore the submitted files according to the manifest in `submission.tar.gz`.
 
-[Adapters](adapters) · [Author and reviewer workflow](docs/CONVERGENCE.md) · [Validation steps](docs/P19-WORKSPACE.md)
+**The solver receives only the instructions and the isolated starting workspace.** The evaluator keeps `pkg/tests/`, `pkg/solution/` and previous runs out of reach. The required entry points are `test.sh` and `solve.sh`. Other verifier files can vary by task.
 
-### Full walkthrough
+**Which hash should match?** Export adds a local image tag to `task.toml`. In `task.json`, `signed_task_sha256` identifies the signed original and `task_sha256` identifies the `task.tar` you received.
 
-[![One task, three submissions. Compare each verdict for the compression example.](docs/media/story-poster-en.jpg)](docs/media/story-en.mp4?raw=true)
-
-[One task, three submissions · 1 min 36 s](docs/media/story-en.mp4?raw=true) · [Captions](docs/media/story-en.vtt) · [Poster](docs/media/poster-en.png)
-
-Follow a request through a patch that passes just one more check. Open the package, see what the agent can access, then regrade a saved submission. The last chapter explains how we counted 1,620 tasks.
+[Delivery specification](docs/RELEASE.md) · [Task checks](tools/workspace/package.py) · [Image validation](tools/workspace/release_image.py) · [Submission format](tools/harbor_once.py)
 
 [↑ Contents](#contents)
 
@@ -173,27 +228,41 @@ python -IB tools/p19_stage.py "$campaign/engine"
 
 The command records the source revision and file hashes in `p19-station.json`. It starts no jobs and calls no models. For live synthesis you also need an isolated Docker host, Harbor 0.23.0, a repository environment, model access and local scheduling configuration. See the [setup guide](docs/SETUP.md).
 
-<details>
-<summary>Browse the ten adapters and their checks</summary>
+**To adapt another kind of task, start with an observable result.** Specify the visible materials and deliverable in the [task guidance](tools/workspace/lanes.json), write checks with the [verifier template](tools/workspace/template/tests) and confirm the [scoring mode](tools/workspace/lanes.py) and [package constraints](tools/workspace/package.py). This release supports ten task types. A new category also requires corresponding changes to intake, scheduling and validation.
 
-| Adapter | Task design | Quality checks |
-| --- | --- | --- |
-| `01-bugfix` | [CARD.md](adapters/01-bugfix/CARD.md) | [quality.toml](adapters/01-bugfix/quality.toml) |
-| `02-feature` | [CARD.md](adapters/02-feature/CARD.md) | [quality.toml](adapters/02-feature/quality.toml) |
-| `03-terminal` | [CARD.md](adapters/03-terminal/CARD.md) | [quality.toml](adapters/03-terminal/quality.toml) |
-| `04-program-rebuild` | [CARD.md](adapters/04-program-rebuild/CARD.md) | [quality.toml](adapters/04-program-rebuild/quality.toml) |
-| `05-spec-to-repo` | [CARD.md](adapters/05-spec-to-repo/CARD.md) | [quality.toml](adapters/05-spec-to-repo/quality.toml) |
-| `06-refactor` | [CARD.md](adapters/06-refactor/CARD.md) | [quality.toml](adapters/06-refactor/quality.toml) |
-| `07-migration` | [CARD.md](adapters/07-migration/CARD.md) | [quality.toml](adapters/07-migration/quality.toml) |
-| `08-ci-gates` | [CARD.md](adapters/08-ci-gates/CARD.md) | [quality.toml](adapters/08-ci-gates/quality.toml) |
-| `09-test-eng` | [CARD.md](adapters/09-test-eng/CARD.md) | [quality.toml](adapters/09-test-eng/quality.toml) |
-| `10-env-build` | [CARD.md](adapters/10-env-build/CARD.md) | [quality.toml](adapters/10-env-build/quality.toml) |
+[Deployment and verification](docs/P19-WORKSPACE.md) · [Create a repository task with Repo2Env](https://github.com/newmoon-ai/repo2env/tree/eea949201dc8b5926367bc07319d11eb9b3fbee7/examples/bugfix/loom01)
 
-</details>
+[↑ Contents](#contents)
 
-Give an agent the repository URL and the following starting point.
+## Try a task
 
-> Read the [setup guide](docs/SETUP.md). Reproduce the 4/8, 5/8 and 8/8 outcomes in a new directory. Check the supplied repository environment and task type. Run the reference, unchanged starter and offline agent on the same task. Regrade the saved submission independently and check the [delivery files](docs/RELEASE.md). Report what passed, what failed and what was left untested.
+This example demonstrates **packaging and grading** with three prepared answers to one compression negotiation task. It runs without author, reviewer or solver calls. Use Python 3.11 or later on Linux or macOS. The demo needs neither Docker nor network access. Choose a new output directory from the repository root.
+
+~~~sh
+python3 -IB examples/quickstart/demo.py runs/encoding
+~~~
+
+LOOM's [packager](tools/workspace/package.py) builds `task.tar`, unpacks it, checks the contents and runs the [eight behavioral checks](examples/quickstart/checks.py) in the archive.
+
+| Submission | Checks passed | Reward |
+| --- | ---: | ---: |
+| [Original code](examples/quickstart/starter/choose.py) | 4/8 | 0 |
+| [Fix one literal header](examples/quickstart/partial.py) | 5/8 | 0 |
+| [Reference solution](examples/quickstart/reference.py) | 8/8 | 1 |
+
+The narrow fix handles `gzip;q=0`. Give it `gzip;q=0, deflate` and it picks gzip again. The reference skips the refused encoding and finds the next acceptable one.
+
+See `runs/encoding/results.json` for each outcome. [Replaying in offline containers](examples/quickstart/README.md#replay-in-containers) gave the same three results. This teaching example sits outside the 1,620-task collection.
+
+### Full walkthrough
+
+[Overview · 0:28](docs/media/overview-en.mp4?raw=true) · [Workflow · 0:24](docs/media/workflow-en.mp4?raw=true) · [Media kit in both languages](docs/media/README.md)
+
+[![One task, three submissions. Compare each verdict for the compression example.](docs/media/story-poster-en.jpg)](docs/media/story-en.mp4?raw=true)
+
+[One task, three submissions · 1 min 36 s](docs/media/story-en.mp4?raw=true) · [Captions](docs/media/story-en.vtt) · [Poster](docs/media/poster-en.png)
+
+Follow a request through a patch that passes just one more check. Open the package, see what the agent can access, then regrade a saved submission. The last chapter explains how we counted 1,620 tasks.
 
 [↑ Contents](#contents)
 

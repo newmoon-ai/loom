@@ -151,3 +151,26 @@ def test_second_pass_distinguishes_depth_from_missing_information(tmp_path,lane)
         assert expected in text and '不默认新建说明文件' in text
         impl=prompt.compose(line,role,line/'in/i1.txt',3)
         assert '缺陷解应能通过主要用法' in impl
+
+
+@pytest.mark.parametrize('lane', list(lanes.LANES))
+def test_independent_customer_example_belongs_to_initial_review_only(tmp_path, lane):
+    assert set(prompt.CONSUMER_CHECKS) == set(lanes.LANES)
+    line = candidate(tmp_path, lane)
+    own = prompt.CONSUMER_CHECKS[lane]
+    for stage in ('d1', 'd2', 'd3', 'i1', 'i2'):
+        for role in ('author', 'reviewer'):
+            message = prompt.compose(line, role, line/'in'/(stage+'.txt'), 1)
+            first_review = role == 'reviewer' and stage == 'i1'
+            assert (own in message) == first_review
+            assert ('初审内部对照' in message) == first_review
+            assert not any(v in message for k, v in prompt.CONSUMER_CHECKS.items() if k != lane)
+            if first_review:
+                assert message.index(own) < message.index('## 公开任务写法')
+                assert '再读作者的私测和参考解' in message
+                assert '不按失败条数推断难度' in message
+                assert '同一次作答的 session.jsonl、submission.tar.gz、verify.json' in message
+                assert '三份作答按原始字节' not in message
+                assert '不另加审批、作答或额外轮次' in message
+    (line/'in/design-pass').unlink()
+    assert own not in prompt.compose(line,'reviewer',line/'in/i1.txt',1)

@@ -56,6 +56,35 @@ def direction(line, stage, key):
             "第二轮沿用已经选定的需求，若首轮另选方向不必切回。")
 
 
+# Reviewer prompts only. Keep the public request and scoring policy independent.
+CONSUMER_CHECKS = {
+    '01-bugfix': '修好直观症状后，让同一位用户重试或继续使用已有对象，核对既有状态和正常路径。',
+    '02-feature': '在同一个会话中让不同调用方交替使用新功能，比较数据、预算或错误实际归谁。',
+    '03-terminal': '只带走约定交接的产物，到没有现场残留的接收端使用，再抽一段历史核对能否复原。',
+    '04-program-rebuild': '从公开用法挑两种本来独立的操作，把它们连起来，用原程序确定交给下一步的真实结果。',
+    '05-spec-to-repo': '挑一份已有生产者写出的合法数据，交给新实现，再用独立消费者读取。检查协议允许的不同表示。',
+    '06-refactor': '让另一个公开入口使用同一抽象，核对替换时的不变量，允许不同的合法组织方式。',
+    '07-migration': '在真实宿主已有工作时运行迁移后的调用者，再让它完成、取消或重试，核对其他使用者仍可继续。',
+    '08-ci-gates': '分别改变无关展示和会影响接收者的一项事实，比较实际放行的版本和制品，避免两种变化互相遮蔽。',
+    '09-test-eng': '将两个本来分开验证的操作放进同一段使用历史。比较一次真实回归和只改变呈现的等价行为。',
+    '10-env-build': '拿搬走的包在干净位置运行下游客户端，再试更新失败后使用前一份产物。不能只看编译退出码。',
+}
+
+
+def consumer_check(line, stage, role, key):
+    """Offer one lane-specific counterexample before initial approval, without a new gate."""
+    if role != 'reviewer' or stage != 'i1':
+        return ''
+    flag = line/'in/design-pass'
+    if not flag.is_file() or flag.read_text().strip() != 'interaction-v1':
+        return ''
+    return ('初审内部对照。读完公开起点，先给自己的样例写下预期，再读作者的私测和参考解。'
+            '可沿这个方向选一个真实场景，按本题取舍。'+CONSUMER_CHECKS[key]+
+            '用独立的公开依据核实参考解也做对，别只看它通过自己那套测试。'
+            '只有实现不同而用户结果等价就放行。角色或版本的取舍确实有歧义时，只补决定结果的那句话。'
+            '结论写进已有的 findings，不另加审批、作答或额外轮次。')
+
+
 def design_pass(line, stage, role):
     """The extra pass is pinned on new P19 lines. Never reopen an old task."""
     flag = line/'in/design-pass'
@@ -75,7 +104,7 @@ def design_pass(line, stage, role):
                     "实测评审提出的简便做法。假设已经修掉首轮问题，继续把结果送给真正的下一位使用者，检验首次成功以后还会不会出错。换一个调用者、数据结构或历史，别只换数字。若简便做法已满足需求就接受它，必要时改选更有深度的需求。"
                     "记录保留或重写的理由、简便做法失效的位置及仍然合法的另一种解法。最后只保留一份连贯的用户请求。")
         return ("第二轮评审。先只读公开材料，写下你认为正确的结果，再对照作者结论。用不同的输入组合核实一次，"
-                "尝试只靠题面和新增说明直接解题。若逐条照做就够，优先把题目深入到现有行为的组合，勿仅删掉必要条件。确认普通做法确有业务损失，另一种合规实现不会被误扣。区分度有证据且无重大问题即可收敛。"
+                "尝试只靠题面和新增说明直接解题。若照着说明就能交差，找出需要读现有代码或观察程序才能判断的关键结果。若找不到，改选同类高价值需求，勿仅删掉必要条件。确认普通做法确有业务损失，另一种合规实现不会被误扣。区分度有证据且无重大问题即可收敛。"
                 "若需继续返修，只列能改变判决的具体差异。")
     if stage.startswith('d'):
         return "后续候选只复查有争议的行为与受影响的公开依据。不要反复扩充范围或拿同一结论换一批例子。"
@@ -254,6 +283,7 @@ def compose(line, role, source, n):
 宿主机多人共用。只清理自己创建且已核实的单个子进程。禁止按账号、用户名或进程名批量终止进程。判题器的超时清理只在本题隔离容器内复现。
 只查环境是否就绪请用 "$LOOM_PY" -IB "$LOOM_CORE/../tools/p19_author.py" env-status。它仅显示固定工作变量是否已设置。不可列出整份环境再筛选，工具回显会保存在原始记录中。不要打印认证值。""",
            design_pass(line,stage,role),direction(line,stage,info['pipeline']),
+           consumer_check(line,stage,role,info['pipeline']),
            scope(stage,role),contrast_focus(stage,role),read(f"in/INBOX-{role}.md"),
            candidate_focus(line,stage,role),(HERE/"design.md").read_text(),
            f"""本题根目录 $LINE_DIR={line}。作者目录 work/，独立评审目录 review/，只能写入本角色目录。
@@ -454,7 +484,7 @@ def compose(line, role, source, n):
         else:
             msg.append(f"""在 work/out/{stage}-report.md 说明本轮选择、证据与版本。有同版实跑必须核对并写 work/out/{stage}-alignment.md。最后回复 IMPLEMENT REPORT，说明哪些已实测，不能代评审签字。""")
         msg.append("如同版实跑期间又确认判据或题面有实质问题，记录依据、保留实跑、暂缓签字。评审独立核查后退修，不能以补签原版代替修复。单纯引用或对账文字错误可在原版补正。")
-        msg.append("有失败项时先逐项核对原输入和预期是否满足公开约定。原测与复判一致也可能是正例错误。若一处差异连带多项失败，分开核对直接原因与组级退出码影响。不能直接把整组归成答卷错误。严禁为追求满分改判正确的模型错误。")
+        msg.append("有失败项时先逐项核对原输入和预期是否满足公开约定。编译、加载或安装同一处失败拖累多项时，先查第一个出错的入口，记录共同原因，不按失败条数推断难度。原测与复判一致也可能是正例错误。若一处差异连带多项失败，分开核对直接原因与组级退出码影响。不能直接把整组归成答卷错误。严禁为追求满分改判正确的模型错误。")
         if role=="author":
             msg.append('封包只用这条独立前台命令，N 换实际版本号，不接管道、重定向、分号或其他步骤。\n'
                        'cd "$LINE_DIR/work" && "$LOOM_PY" -IB "$LOOM_CORE/../tools/p19_author.py" prepare vN\n'

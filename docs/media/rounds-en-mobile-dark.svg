@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en" id="still" role="img" aria-labelledby="title description" width="400" height="1180" viewBox="0 0 400 1180" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">From repository to task</title>
+  <desc id="description">A reviewer challenges the author&#x27;s proposal. CONVERGED starts implementation. TRIAL authorizes one frozen package. The reference must score one and the starter zero. Regrade the isolated solver&#x27;s submission, even when wrong. Both roles sign the evidence before READY. A changed task needs a new version and trial. The receiver rechecks the image, controls and submission before export.</desc>
+  <style>
+    text { font-family: Lato, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    @media (prefers-reduced-motion:no-preference) {
+      #still:not(:target) .packet { animation: send 1.25s ease-in-out var(--at) 1 both }
+      @keyframes send { 0% {stroke-dashoffset:1.07;opacity:0} 18%,78% {opacity:1} 100% {stroke-dashoffset:0;opacity:0} }
+    }
+  </style>
+  <defs>
+    <marker id="forward" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto"><path d="M0 0 10 5 0 10z" fill="#F2F4FC"/></marker>
+    <marker id="revise" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto"><path d="M0 0 10 5 0 10z" fill="#B8C7FF"/></marker>
+    <g id="icon-repo" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <path d="M6 15v30l20 8 24-10V13L30 6z" fill="#141A30"/>
+    <path d="M6 15l20 8 24-10M26 23v30M6 36l20 8 24-10" />
+    <path d="M26 44l24-10v9L26 53z" fill="#232D50"/>
+    <path d="M34 23v14m0-6 9-5v-6"/>
+    <g fill="#141A30"><circle cx="34" cy="23" r="2.5"/><circle cx="34" cy="37" r="2.5"/><circle cx="43" cy="20" r="2.5"/></g>
+    <path d="M17 11l20 8" stroke="#B8C7FF"/>
+    </g>
+    <g id="icon-author" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <path d="M8 7h26l9 9v33H8z" fill="#141A30"/>
+    <path d="M34 7v10h9M15 18h10M15 25h15M15 32h8M15 40h7"/>
+    <path d="M28 36l18-18 7 7-18 18-10 3z" fill="#232D50"/>
+    <path d="M28 36l7 7M43 21l7 7M26 42l3 3" stroke="#B8C7FF"/>
+    </g>
+    <g id="icon-review" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <path d="M5 9h35v36H5z" fill="#141A30"/>
+    <path d="M5 17h35M10 13h1m4 0h1M11 25h8m-8 7h5"/>
+    <circle cx="34" cy="31" r="12" fill="#232D50"/>
+    <path d="M43 40l9 10" stroke-width="5"/>
+    <path d="M29 31l3.5 3.5 6.5-7" stroke="#B8C7FF" stroke-width="2.8"/>
+    </g>
+    <g id="icon-solver" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <rect x="5" y="9" width="46" height="37" rx="4" fill="#141A30"/>
+    <path d="M5 19h46M11 14h1m4 0h1m4 0h1M14 26l7 6-7 6m13 0h11" />
+    <path d="M34 46v-6a5 5 0 0 1 10 0v6"/>
+    <rect x="31" y="43" width="16" height="11" rx="2" fill="#232D50"/>
+    <path d="M39 47v3" stroke="#B8C7FF"/>
+    </g>
+    <g id="icon-replay" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <path d="M10 19a20 20 0 1 1 2 23M10 9v11h11"/>
+    <rect x="19" y="19" width="19" height="21" rx="2" fill="#232D50"/>
+    <path d="M24 25h9M24 30h6M24 35h8" stroke="#B8C7FF"/>
+    </g>
+    <g id="icon-seal" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <path d="M10 6h30v40H10z" fill="#232D50"/>
+    <path d="M16 12h30v39H16z" fill="#141A30"/>
+    <path d="M22 20h18M22 25h12M21 34l4 4 6-7M33 34l4 4 6-7M22 44h18"/>
+    </g>
+    <g id="icon-compare" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <path d="M4 16h18l4 5h25v25H4z" fill="#232D50"/>
+    <path d="M11 9h32v28H11z" fill="#141A30"/>
+    <path d="M17 16h20M17 22h14M17 28h11"/>
+    <path d="M4 46l5-15h43l-5 15z" fill="#141A30"/>
+    <circle cx="36" cy="35" r="9" fill="#232D50"/><path d="M43 42l8 8" stroke-width="4"/>
+    </g>
+    <g id="icon-image" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <path d="M6 32l22-9 22 9v9l-22 9-22-9z" fill="#232D50"/>
+    <path d="M6 32l22 9 22-9M28 41v9"/>
+    <path d="M6 15l22-9 22 9v9l-22 9-22-9z" fill="#141A30"/>
+    <path d="M6 15l22 9 22-9M28 24v9M17 11l22 9v6" />
+    </g>
+    <g id="icon-proof" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <rect x="10" y="8" width="36" height="43" rx="3" fill="#141A30"/>
+    <path d="M21 6h14v8H21z" fill="#232D50"/>
+    <path d="M18 21l2 2 4-5M18 31l2 2 4-5M18 41l2 2 4-5" stroke="#B8C7FF"/>
+    <path d="M29 21h10M29 31h10M29 41h10"/>
+    </g>
+    <g id="icon-package" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <path d="M5 17l23-10 23 10v24L28 51 5 41z" fill="#141A30"/>
+    <path d="M5 17l23 10 23-10M28 27v24M16 12l23 10v10M12 35l9 4"/>
+    </g>
+    <g id="icon-runs" stroke="#F2F4FC" stroke-width="2.2" fill="none">
+    <path d="M4 13h19l5 5h22v26H4z" fill="#232D50"/>
+    <path d="M4 44l4-19h45l-4 19z" fill="#141A30"/>
+    <path d="M15 31h19M14 37h13" stroke="#B8C7FF"/>
+    </g>
+  </defs>
+  <rect x="0" y="0" width="400" height="1180" rx="0" fill="#141A30" stroke="none" stroke-width="2"/>
+
+  <!-- 01 · Task design -->
+  <rect x="14" y="14" width="33" height="26" rx="5" fill="#D8E1FF" stroke="none" stroke-width="2"/>
+  <text x="30.5" y="33" text-anchor="middle" font-size="16" font-weight="700" fill="#161F3D" class="mono">01</text>
+  <text x="56" y="35" text-anchor="start" font-size="20" font-weight="700" fill="#F2F4FC">Task design</text>
+  <use xlink:href="#icon-repo" transform="translate(35 63) scale(0.7143)"/>
+  <text x="94" y="80" text-anchor="start" font-size="18" font-weight="700" fill="#F2F4FC">Repository + task type</text>
+  <text x="94" y="102" text-anchor="start" font-size="16" font-weight="400" fill="#C0CBE7">Verify the source and image</text>
+  <path d="M55 106v17" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 106v17" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:0.4s"/>
+  <use xlink:href="#icon-author" transform="translate(35 131) scale(0.7143)"/>
+  <text x="94" y="148" text-anchor="start" font-size="18" font-weight="700" fill="#F2F4FC">Author</text>
+  <text x="94" y="170" text-anchor="start" font-size="16" font-weight="400" fill="#C0CBE7">Propose a task and checks</text>
+  <path d="M55 174v17" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 174v17" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:1.2s"/>
+  <use xlink:href="#icon-review" transform="translate(35 199) scale(0.7143)"/>
+  <text x="94" y="216" text-anchor="start" font-size="18" font-weight="700" fill="#F2F4FC">Reviewer</text>
+  <text x="94" y="238" text-anchor="start" font-size="16" font-weight="400" fill="#C0CBE7">Challenge the assumptions</text>
+  <path d="M30 218H18q-7 0-7-7v-54q0-7 7-7h12" stroke="#B8C7FF" stroke-width="1.8" fill="none" stroke-dasharray="6 6" marker-end="url(#revise)"/>
+  <text x="94" y="262" text-anchor="start" font-size="16" font-weight="700" fill="#B8C7FF">Missing evidence? Revise.</text>
+  <path d="M55 244v21" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 244v21" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:2.1s"/>
+  <rect x="23" y="273" width="165" height="38" rx="7" fill="#D8E1FF" stroke="none" stroke-width="2"/>
+  <path d="M39 292.0l5 5 10-12" stroke="#161F3D" stroke-width="2.6" fill="none"/>
+  <text x="117.5" y="298.12" text-anchor="middle" font-size="18" font-weight="700" fill="#161F3D" class="mono">CONVERGED</text>
+  <text x="201" y="298" text-anchor="start" font-size="16" font-weight="700" fill="#C0CBE7">Approved design</text>
+  <path d="M55 312v19" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 312v19" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:2.9s"/>
+
+  <!-- 02 · Build & evaluate -->
+  <rect x="14" y="344" width="33" height="26" rx="5" fill="#D8E1FF" stroke="none" stroke-width="2"/>
+  <text x="30.5" y="363" text-anchor="middle" font-size="16" font-weight="700" fill="#161F3D" class="mono">02</text>
+  <text x="56" y="365" text-anchor="start" font-size="20" font-weight="700" fill="#F2F4FC">Build &amp; evaluate</text>
+  <use xlink:href="#icon-author" transform="translate(35 394) scale(0.7143)"/>
+  <text x="94" y="411" text-anchor="start" font-size="18" font-weight="700" fill="#F2F4FC">Author</text>
+  <text x="94" y="433" text-anchor="start" font-size="16" font-weight="400" fill="#C0CBE7">Freeze and rebuild task.tar</text>
+  <path d="M55 437v15" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 437v15" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:3.7s"/>
+  <use xlink:href="#icon-review" transform="translate(35 458) scale(0.7143)"/>
+  <text x="94" y="475" text-anchor="start" font-size="18" font-weight="700" fill="#F2F4FC">Reviewer</text>
+  <text x="94" y="497" text-anchor="start" font-size="16" font-weight="400" fill="#C0CBE7">Check verifier and grant TRIAL</text>
+  <path d="M55 501v19" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 501v19" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:4.6s"/>
+  <rect x="34" y="531" width="350" height="188" rx="11" fill="#080D20" stroke="none" stroke-width="2"/>
+  <rect x="30" y="526" width="350" height="188" rx="11" fill="#141A30" stroke="#F2F4FC" stroke-width="2.3"/>
+  <text x="46" y="552" text-anchor="start" font-size="19" font-weight="700" fill="#F2F4FC">Harbor</text>
+  <text x="364" y="552" text-anchor="end" font-size="16" font-weight="400" fill="#C0CBE7">One frozen archive</text>
+  <rect x="43" y="564" width="324" height="34" rx="4" fill="#232D50" stroke="none" stroke-width="2"/>
+  <text x="205" y="587" text-anchor="middle" font-size="16" font-weight="700" fill="#F2F4FC">Reference  1     /     Starter  0</text>
+  <use xlink:href="#icon-solver" transform="translate(50 609) scale(0.6071)"/>
+  <text x="94" y="631" text-anchor="start" font-size="16" font-weight="700" fill="#F2F4FC">Solver submits once offline</text>
+  <use xlink:href="#icon-replay" transform="translate(50 644) scale(0.6071)"/>
+  <text x="94" y="666" text-anchor="start" font-size="16" font-weight="700" fill="#F2F4FC">Regrade the same submission</text>
+  <text x="205" y="696" text-anchor="middle" font-size="16" font-weight="700" fill="#B8C7FF">A wrong answer can still be scored.</text>
+  <g transform="translate(0 28)">
+  <path d="M55 692v10" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 692v10" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:5.6s"/>
+  <use xlink:href="#icon-seal" transform="translate(35 709) scale(0.7143)"/>
+  <text x="94" y="726" text-anchor="start" font-size="18" font-weight="700" fill="#F2F4FC">Author + reviewer</text>
+  <text x="94" y="748" text-anchor="start" font-size="16" font-weight="400" fill="#C0CBE7">Check each result and sign</text>
+  <path d="M30 729H18q-7 0-7-7V393q0-7 7-7h12" stroke="#B8C7FF" stroke-width="1.8" fill="none" stroke-dasharray="6 6" marker-end="url(#revise)"/>
+  <path d="M12 450H30" stroke="#B8C7FF" stroke-width="1.8" fill="none" stroke-dasharray="6 6"/>
+  <text x="94" y="774" text-anchor="start" font-size="16" font-weight="700" fill="#B8C7FF">Task changed? Repeat review</text>
+  <text x="94" y="794" text-anchor="start" font-size="16" font-weight="700" fill="#B8C7FF">and rerun the trial.</text>
+  <path d="M55 754v45" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 754v45" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:6.7s"/>
+  <rect x="23" y="805" width="125" height="38" rx="7" fill="#D8E1FF" stroke="none" stroke-width="2"/>
+  <path d="M39 824.0l5 5 10-12" stroke="#161F3D" stroke-width="2.6" fill="none"/>
+  <text x="97.5" y="830.12" text-anchor="middle" font-size="18" font-weight="700" fill="#161F3D" class="mono">READY</text>
+  <text x="161" y="829" text-anchor="start" font-size="16" font-weight="700" fill="#C0CBE7">Signed task + evidence</text>
+  <path d="M55 844v17" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 844v17" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:7.4s"/>
+
+  <!-- 03 · Verify & deliver -->
+  <rect x="14" y="874" width="33" height="26" rx="5" fill="#D8E1FF" stroke="none" stroke-width="2"/>
+  <text x="30.5" y="893" text-anchor="middle" font-size="16" font-weight="700" fill="#161F3D" class="mono">03</text>
+  <text x="56" y="895" text-anchor="start" font-size="20" font-weight="700" fill="#F2F4FC">Verify &amp; deliver</text>
+  <use xlink:href="#icon-compare" transform="translate(35 919) scale(0.7143)"/>
+  <text x="94" y="936" text-anchor="start" font-size="18" font-weight="700" fill="#F2F4FC">Provenance and overlap</text>
+  <text x="94" y="958" text-anchor="start" font-size="16" font-weight="400" fill="#C0CBE7">Compare related tasks</text>
+  <path d="M55 963v11" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 963v11" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:8.2s"/>
+  <use xlink:href="#icon-proof" transform="translate(35 980) scale(0.7143)"/>
+  <text x="94" y="997" text-anchor="start" font-size="18" font-weight="700" fill="#F2F4FC">Receiver</text>
+  <text x="94" y="1019" text-anchor="start" font-size="16" font-weight="400" fill="#C0CBE7">Rebuild, load and recheck</text>
+  <text x="94" y="1039" text-anchor="start" font-size="16" font-weight="400" fill="#C0CBE7">the answer and both controls</text>
+  <path d="M55 1024v29" stroke="#F2F4FC" stroke-width="1.8" fill="none" marker-end="url(#forward)"/>
+  <path d="M55 1024v29" stroke="#D69C30" stroke-width="4" fill="none" class="packet" pathLength="1" opacity="0" stroke-dasharray=".105 1" style="--at:9s"/>
+  <rect x="18" y="1065" width="369" height="74" rx="11" fill="#080D20" stroke="none" stroke-width="2"/>
+  <rect x="14" y="1060" width="369" height="74" rx="11" fill="#232D50" stroke="#F2F4FC" stroke-width="2.3"/>
+  <use xlink:href="#icon-package" transform="translate(53 1068) scale(0.5714)"/>
+  <text x="69" y="1120" text-anchor="middle" font-size="15" font-weight="700" fill="#F2F4FC" class="mono">task.tar</text>
+  <use xlink:href="#icon-image" transform="translate(183 1068) scale(0.5714)"/>
+  <text x="199" y="1120" text-anchor="middle" font-size="15" font-weight="700" fill="#F2F4FC" class="mono">image.tar.gz</text>
+  <use xlink:href="#icon-runs" transform="translate(315 1068) scale(0.5714)"/>
+  <text x="331" y="1120" text-anchor="middle" font-size="15" font-weight="700" fill="#F2F4FC" class="mono">rollout/</text>
+  </g>
+</svg>

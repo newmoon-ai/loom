@@ -1,49 +1,34 @@
-<a href="#统一基建与题型适配">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-zh-dark.svg">
-  <img alt="LOOM · NewMoon AI 面向编程 Agent 的任务合成与评估基础设施" src="docs/media/hero-zh.svg" width="100%">
-</picture>
-</a>
-
 <p align="center">
-  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; <a href="#从仓库到题目">工作流</a> · <a href="#十类任务">十类任务</a> · <a href="#一道题里有什么">交付结构</a> · <a href="#接入自己的环境">接入</a> · <a href="#完整影片">影片</a>
+  <a href="#试跑一道题">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-zh-dark.svg">
+      <img alt="LOOM · 编程任务合成与评估" src="docs/media/hero-zh.svg" width="520">
+    </picture>
+  </a>
 </p>
 
-**LOOM 让十类编程任务共用一套数据生成与评估基础设施。** 作者 Agent 从可运行的仓库中设计任务和测试，评审 Agent 用反例检验题目。系统记录每次作答，保留可以独立复判的提交和逐项结果。
-
-同一个 HTTP 中间件仓库，可以怎么考？
-
-| 给 Agent 的工作 | 提交什么 | 怎样判断做对了 |
-| --- | --- | --- |
-| 修复代理头处理错误 | 代码补丁 | 重放请求，检查客户端地址是否正确，原有行为是否保持 |
-| 把中间件迁到新接口 | 迁移后的实现 | 移走旧依赖，用下游程序重新编译并发起请求 |
-| 给中间件补回归测试 | 测试代码 | 测试应放行正确实现和等价实现，同时抓住带缺陷的实现 |
-
-第三种任务里，**测试本身就是答卷**。如果只要求在正确实现上全绿，缺少有效断言的测试也能过关。
-
-我们已从 **542 个仓库** 制作 [**1,620 道题**](#十类任务)。这个仓库提供合成与评估代码、可复跑示例和汇总数据。
-
 <p align="center">
-  <a href="#试跑一道题"><img src="assets/start-zh.svg" alt="构建示例" width="136" height="48"></a>&nbsp;
-  <a href="#十类任务"><img src="assets/data-zh.svg" alt="实验数据" width="136" height="48"></a>
+  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; <a href="#从仓库到题目">工作流</a> · <a href="#十类任务">十类任务</a> · <a href="#一道题里有什么">交付结构</a>
 </p>
+
+**LOOM 把能运行的仓库做成可重复判分的编程题。** 作者设计任务，评审用反例检验判据，求解器在隔离环境中交卷。拿到题包、起始镜像和作答记录，就能对同一份答卷独立复判。
+
+- **[试跑示例](#试跑一道题)**　在 Linux 或 macOS 上用 Python 3.11+ 离线打包一道题，给三份现成答卷判分。无需 Docker、网络或密钥。
+- **[用自己的仓库](#接入自己的环境)**　用 Linux、Git、Python 3.11+ 和 PyYAML [准备引擎](#准备引擎)。[生成新题](#生成新题)还需已验证的仓库环境、Docker、Harbor、模型和执行站配置。
+- **[获取数据](#获取数据)**　在浏览器里查 [1,620 道题](https://huggingface.co/datasets/newmoon-ai/loom)。读取训练轨迹的示例只需 Python 3.10+ 和 `huggingface_hub`。
 
 <details id="目录">
 <summary><strong>目录</strong></summary>
 
 - [更新](#更新)
-- [统一基建与题型适配](#统一基建与题型适配)
+- [试跑一道题](#试跑一道题) · [接入自己的环境](#接入自己的环境) · [获取数据](#获取数据)
 - [从仓库到题目](#从仓库到题目)
   - [双 Agent 对抗](#双-agent-对抗)
   - [实测与独立复判](#实测与独立复判)
-- [十类任务](#十类任务)
-  - [作答与训练数据](#作答与训练数据)
-- [一道题里有什么](#一道题里有什么)
-- [接入自己的环境](#接入自己的环境)
-- [试跑一道题](#试跑一道题)
-  - [完整影片](#完整影片)
-- [引用](#引用)
-- [许可](#许可)
+- [统一基建与题型适配](#统一基建与题型适配)
+- [十类任务](#十类任务) · [作答与训练数据](#作答与训练数据)
+- [一道题里有什么](#一道题里有什么) · [完整影片](#完整影片)
+- [引用](#引用) · [许可](#许可)
 
 </details>
 
@@ -55,42 +40,83 @@
 
 </details>
 
-## 统一基建与题型适配
+## 试跑一道题
 
-[Repo2Env](https://github.com/newmoon-ai/repo2env) 提供带源码、工具链和运行手册的仓库环境。作者可以取出子系统、构造缺陷、补写测试和夹具。上游没有现成测试时，也可以围绕真实使用场景自己设计验证办法。
+在仓库根目录用 Python 3.11+ 运行，输出目录必须尚不存在。只用标准库即可将压缩协商题**打包、解包并给三份现成答卷判分**。示例在本机执行仓库自带代码，请勿把陌生答卷交给它。出题和真实求解另见[生成新题](#生成新题)。
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-zh-dark.svg">
-  <img alt="仓库环境与题型适配器共同进入 LOOM。共用流程负责作者和评审协作、隔离运行与复判，产出可复跑的任务和每次作答的记录。" src="docs/media/system-zh.svg" width="100%">
-</picture>
+~~~sh
+python3 -IB examples/quickstart/demo.py runs/encoding
+~~~
 
-- **共用的基建**管理原料来源、角色会话、版本、容器和运行记录。每份答卷都能追溯到它对应的题包、提交内容和逐项判分结果。
-- **题型适配器**规定作答者能看什么、需要交什么、如何计分。例如程序重建题允许观察原程序，判分时移除它，重新编译提交的源码。按规格建仓题从公开协议出发，用独立的下游项目检验成品。
-- **每题的判分器**决定实际运行什么、观察什么。标准模板用 [`checks.py`](tools/workspace/template/tests/checks.py) 写行为检查，由 [`judge.py`](tools/workspace/template/tests/judge.py) 汇总结果。无论答卷是哪种语言，评估端都能核对每项检查的名称、状态和总分。
+**一次试跑有多大？** 在 Linux amd64、Python 3.12.3 上跑了三次，每次约 0.55 秒。题包和结果文件合计约 42 KB，不含源码和解释器。
 
-<details>
-<summary>题型规则如何进入运行环境</summary>
+它调用 LOOM 的[封包器](tools/workspace/package.py)生成 `runs/encoding/task.tar`，重新解包并核对内容，再运行包里的[八项行为检查](examples/quickstart/checks.py)。
 
-[`p19_stage.py`](tools/p19_stage.py) 在独立目录准备引擎。[`profile.py`](tools/workspace/profile.py) 读取各 [`ADAPTER.toml`](adapters) 的题型、子类和评分方式，合并[通用设计规则](tools/workspace/design.md)、[分题型要求](tools/workspace/lanes.json)与[实现要求](tools/workspace/implementation.md)，生成作者和评审各阶段的提示词及检查配置。当前流程允许作者自写全部测试，不设上游测试数量门槛。
+| 答卷 | 通过 | 得分 |
+| --- | ---: | ---: |
+| [原代码](examples/quickstart/starter/choose.py) | 4/8 | 0 |
+| [只处理一种请求](examples/quickstart/partial.py) | 5/8 | 0 |
+| [参考解](examples/quickstart/reference.py) | 8/8 | 1 |
 
-在标准模板中，`checks.evaluate(run, check)` 是每题的评估入口。`run` 用普通用户身份执行程序，`check` 记录一项可观察的结果。判分器写出逐项报告 `ctrf.json` 和得分 `reward.txt`，执行器按题型重算得分，核对两者是否一致。
+最小修复能识别 `gzip;q=0`，遇到 `gzip;q=0, deflate` 又选了 gzip。参考解跳过客户端拒绝的编码，继续寻找可用选项。
 
-以测试工程为例，题型要求测试能识别缺陷。具体用哪个实现作对照、如何运行、哪些行为算正确，仍由作者写进该题的验证程序并交评审核实。引擎负责核对执行记录与计分一致性，检查是否符合题意则由作者和评审分别判断。
+打开 `runs/encoding/results.json` 看每项结果。此前在断网容器中复跑得到相同的三组结果。这个教学例子单独计数，不在 1,620 道题里。
 
-</details>
+**想在隔离环境中复跑？** [容器复跑](examples/quickstart/README.zh-CN.md#在容器里复跑)用 Linux amd64 Docker、BuildKit 和指定的 Python 基础镜像。用 [Harbor 做两项对照](examples/quickstart/README.zh-CN.md#用-harbor-复核)还需 Compose v2 和 Harbor 0.23.0。第一次可能需要联网拉取基座，两种复跑都无需模型账号。
+
+## 接入自己的环境
+
+### 准备引擎
+
+在 Linux 上用 Git 克隆一份干净的 LOOM 源码。需要 Python 3.11+、`venv` 和 `pip`，请在仓库根目录运行。离线演示可以用源码 ZIP，准备引擎还要读取克隆仓库的 Git 索引。可从软件源或本地 wheel 缓存安装 [PyYAML](requirements.txt)。
+
+~~~sh
+campaign="$(mktemp -d)" || exit 1
+python3 -m venv "$campaign/venv"
+. "$campaign/venv/bin/activate"
+python -m pip install -r requirements.txt
+python -IB tools/p19_stage.py "$campaign/engine"
+~~~
+
+查看 `$campaign/engine/p19-station.json` 中的源码提交和文件摘要。此时引擎里已有十个题型适配器，还没有派单或调用模型。一次试跑中，准备引擎用时约 1.1 秒，目录占用约 8.7 MiB，不含虚拟环境和依赖安装。[核对引擎文件](docs/SETUP.zh-CN.md#准备引擎)。
+
+### 生成新题
+
+正式出题前，先完成 [`P19-checkpoint` 执行站配置](docs/SETUP.zh-CN.md#运行真实合成)。
+
+1. **导入可验证环境。** 从 [Repo2Env](https://github.com/newmoon-ai/repo2env) 起步，由执行站的导入程序记录源码版本、对应镜像、Dockerfile、手册、启动和接收证据。仅有 Git 地址或镜像还缺这些记录。
+2. **准备执行环境与角色。** 使用隔离的 Linux amd64 主机、Docker BuildKit、Compose v2、Harbor 0.23.0 和[指定工具链](tools/workspace/toolchains.py)。作者与评审分会话，另配受信任的 CLI 和独立的 [DeepSeek V4.1 Flash 求解器](tools/workspace/runner.py)，将求解器推理强度设为 `max`。运行方配置模型访问、角色隔离、私有存储，每个队列只用一个调度器。
+3. **先选一个[题型](#十类任务)。** [部署参数](docs/P19-WORKSPACE.md#部署)和接收记录就绪后，[`new_line.sh`](core/tools/new_line.sh) 核对原料并生成第一轮提示，[`loomd.py`](core/tools/loomd.py) 调度各轮。沿[实际流程](#从仓库到题目)跟进到[接收复验](docs/RELEASE.md)。
+
+[环境变量模板](core/loom.env.example) · [Repo2Env 缺陷修复接入示例](https://github.com/newmoon-ai/repo2env/tree/eea949201dc8b5926367bc07319d11eb9b3fbee7/examples/bugfix/loom01)
+
+## 获取数据
+
+[Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) · [题目索引](https://huggingface.co/datasets/newmoon-ai/loom/resolve/main/index/tasks.csv) · [作答索引](https://huggingface.co/datasets/newmoon-ai/loom/resolve/main/index/rollouts.csv) · [文件大小与校验值](https://huggingface.co/datasets/newmoon-ai/loom/resolve/main/index/files.csv)
+
+- **复现评分。** 先取 [gorilla/handlers 修复题](https://huggingface.co/datasets/newmoon-ai/loom/tree/main/01-缺陷修复/p19-01-gorilla__handlers)，下载约 323 MB。在装有 Harbor 的隔离 Docker 主机上按[复跑说明](https://huggingface.co/datasets/newmoon-ai/loom#replay-a-bug-fix)操作。请用该题自己的 `image.tar.gz` 和 `task.tar`，LOOM 已根据上游环境制作了新的答题起点。
+- **训练用轨迹。** 可先[读取一个分包](https://huggingface.co/datasets/newmoon-ai/loom#read-one-training-shard)，无需 Docker 或模型。十个压缩分包合计约 **934 MB**，索引另计。[7,001 次作答](#作答与训练数据)与题目目录中的记录重合，每次只取一份。
+
+全部题目目录约 **797.5 GB**，加载 Docker 镜像层或解压归档还需额外空间。复跑时请把参考解、隐藏测试和历史答卷与求解器隔离。
 
 ## 从仓库到题目
 
 **开工时先选仓库环境和题型，具体出什么题由作者在候选轮提出。** LOOM 核对源码版本、镜像标识、启动记录和运行手册，把仓库材料与题型要求一起交给作者。作者和评审使用各自的会话，从设计跟进到验收。作答模型另开隔离会话，只拿到题面和起始环境。
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/media/rounds-zh-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/media/rounds-zh-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/rounds-zh-dark.svg">
-  <img alt="候选设计、实现验收、接收交付三个阶段。设计退回作者修改，冻结后的题包如有改动须升版重验。双签后还要查重、重建和复验。" src="docs/media/rounds-zh.svg" width="100%">
+  <img alt="作者提出方案，评审找反例。设计收敛后封包，评审仅批准本版试跑。对照、隔离作答和同卷复判后双方签字，接收方复验再导出。设计问题回候选轮，改题包须重新封包和实测。" src="docs/media/rounds-zh.svg" width="100%">
 </picture>
+
+[放大查看](docs/media/rounds-zh.svg) · [静态图](docs/media/rounds-zh.svg#still) · [深色版](docs/media/rounds-zh-dark.svg)
+
+**两次交接。** 最后一轮设计评审给出 `CONVERGED` 后，作者按通过的方案实现题目。`READY` 表示双签和实测证据已核验，随后还要导出和接收复验。虚线标出退修位置。求解器答错，也可以得到有效的评分。
 
 ### 双 Agent 对抗
 
-**候选阶段先验证设计。** 作者在原环境中实测一条能区分对错的关键路径，提出任务和验收办法。评审选取最可能推翻方案的假设独立验证。证据不足就把具体问题退回作者，双方确认设计后才进入实现。
+**候选阶段先验证设计。** 作者在原环境中实测一条能区分对错的关键路径，提出任务和验收办法。评审选取最可能推翻方案的假设独立验证。证据不足时，评审把具体问题退回作者。新开的 P19 任务若启用[第二轮设计核验](docs/P19-WORKSPACE.md#候选阶段的第二轮)，即使首轮已达成一致，双方也要再改变一个条件做验证。
 
 **实现阶段还要检验判分器。** 作者写好题面、起始工作区、测试和参考解，封存题包并从包内重建。评审先从公开要求推导预期，再用反例挑战参考解和判据。
 
@@ -98,12 +124,12 @@
 
 ### 实测与独立复判
 
-1. **初审许可。** 评审批准当前版本后，Harbor 在同一题包上分别跑参考解和空提交。参考解必须得 1 分，未修改的起点必须得 0 分。
+1. **初审许可。** 评审签发仅限当前题包的 `TRIAL` 后，Harbor 在同一题包上分别跑参考解和空提交。参考解必须得 1 分，未修改的起点必须得 0 分。
 2. **一次真实作答。** 作答模型在断网容器中操作。系统保存会话和提交快照，再把**同一份提交**放进全新环境复判。这个过程不调用模型，前后两次的逐项结果和总分都要一致。
-3. **逐项双签。** 作者和评审分别为每项结果找到题面或其指定公开材料中的依据。每一项失败都要单独解释。模型解错仍可交付，题面缺依据、参考解错误、误扣合格答案或缺少核心功能仍能满分，都要退修。
+3. **逐项双签。** 作者和评审分别为每项结果找到题面或其指定公开材料中的依据。每一项失败都要单独解释。题面缺依据、参考解错误、误扣合格答案或缺少核心功能仍能满分，都要退修。
 4. **接收复验。** 双签后核对来源与同仓重复情况。接收方验证重建和镜像加载，复验原答卷、参考解和空提交。导出工具再补齐镜像、说明、题卡和校验清单。
 
-**退修回到哪一步？** 方案不成立，保留题号重新设计。题面、判据或环境变了，保留旧版，给新版重新做初审和实测。仅补充对账说明时沿用已有作答。判分程序失效属于无效测量，不能直接给答卷记零分。
+**退修回到哪一步？** 设计阶段的 `REVISE` 会把方案退回作者，保留原题号。题面、判据或环境变了，保留旧版，给新版重新做初审和实测。仅补充对账说明时沿用已有作答。
 
 <details>
 <summary>沿代码读一遍实际执行路径</summary>
@@ -121,6 +147,42 @@
 </details>
 
 [↑ 返回目录](#目录)
+
+## 统一基建与题型适配
+
+[Repo2Env](https://github.com/newmoon-ai/repo2env) 提供带源码、工具链和运行手册的仓库环境。作者可以取出子系统、构造缺陷、补写测试和夹具。上游没有现成测试时，也可以围绕真实使用场景自己设计验证办法。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-zh-dark.svg">
+  <img alt="仓库环境与题型适配器共同进入 LOOM。共用流程负责作者和评审协作、隔离运行与复判，产出可复跑的任务和每次作答的记录。" src="docs/media/system-zh.svg" width="100%">
+</picture>
+
+- **共用的基建**管理原料来源、角色会话、版本、容器和运行记录。每份答卷都能追溯到它对应的题包、提交内容和逐项判分结果。
+- **题型适配器**规定作答者能看什么、需要交什么、如何计分。例如程序重建题允许观察原程序，判分时移除它，重新编译提交的源码。按规格建仓题从公开协议出发，用独立的下游项目检验成品。
+- **每题的判分器**决定实际运行什么、观察什么。标准模板用 [`checks.py`](tools/workspace/template/tests/checks.py) 写行为检查，由 [`judge.py`](tools/workspace/template/tests/judge.py) 汇总结果。无论答卷是哪种语言，评估端都能核对每项检查的名称、状态和总分。
+
+同一个 HTTP 中间件仓库，可以怎么考？
+
+| 给 Agent 的工作 | 提交什么 | 怎样判断做对了 |
+| --- | --- | --- |
+| 修复代理头处理错误 | 代码补丁 | 重放请求，检查客户端地址是否正确，原有行为是否保持 |
+| 把中间件迁到新接口 | 迁移后的实现 | 移走旧依赖，用下游程序重新编译并发起请求 |
+| 给中间件补回归测试 | 测试代码 | 测试应放行正确实现和等价实现，同时抓住带缺陷的实现 |
+
+第三种任务里，**测试本身就是答卷**。如果只要求在正确实现上全绿，缺少有效断言的测试也能过关。
+
+<details>
+<summary>题型规则如何进入运行环境</summary>
+
+[`p19_stage.py`](tools/p19_stage.py) 在独立目录准备引擎。[`profile.py`](tools/workspace/profile.py) 读取各 [`ADAPTER.toml`](adapters) 的题型、子类和评分方式，合并[通用设计规则](tools/workspace/design.md)、[分题型要求](tools/workspace/lanes.json)与[实现要求](tools/workspace/implementation.md)，生成作者和评审各阶段的提示词及检查配置。当前流程允许作者自写全部测试，不设上游测试数量门槛。
+
+在标准模板中，`checks.evaluate(run, check)` 是每题的评估入口。`run` 用普通用户身份执行程序，`check` 记录一项可观察的结果。判分器写出逐项报告 `ctrf.json` 和得分 `reward.txt`，执行器按题型重算得分，核对两者是否一致。
+
+以测试工程为例，题型要求测试能识别缺陷。具体用哪个实现作对照、如何运行、哪些行为算正确，仍由作者写进该题的验证程序并交评审核实。引擎负责核对执行记录与计分一致性，检查是否符合题意则由作者和评审分别判断。
+
+**要接入另一种任务，先确定可观察的结果。** 用[题型规则](tools/workspace/lanes.json)界定可见材料和交付物，用[判分模板](tools/workspace/template/tests)实现对照，再核对[评分方式](tools/workspace/lanes.py)及[题包约束](tools/workspace/package.py)。本版内置十类，新增类别还要同步更新原料接入、调度和验收校验。
+
+</details>
 
 ## 十类任务
 
@@ -175,7 +237,7 @@ Go 352 题、Ruby 294 题、Python 287 题、Rust 220 题、C 164 题、C++ 152 
 
 上表采用 12 月 26 日快照。当时 1,294 道题各有 5 次作答，326 道各有 1 次，合计 **6,796 次**。训练快照还包括 **205 次**复验作答，共 **7,001 次**。两列有重叠。
 
-[原生会话版](docs/NATIVE-SESSIONS.md)已将这 205 次作答补到各题目录。现在全部 7,001 次作答都可以同时查到原始会话、提交和评分。训练分包中的日志与题目目录逐字节一致，取一份即可。
+[公开数据集](https://huggingface.co/datasets/newmoon-ai/loom)已把这 205 次复验作答补到各题目录。每次都有[原生会话](docs/NATIVE-SESSIONS.md)、提交和评分。公开版仅在 13 份会话的工具返回中替换了临时通信令牌并更新校验值。题目目录与训练分包里的同一份会话逐字节一致。
 
 训练快照保留了 6,605 条满分和 396 条未满分的轨迹。这个比例描述已收录的作答，不能用来估算新模型首次作答的成功率。完整镜像、生产题包和训练轨迹由数据仓单独管理。划分训练集和评测集时，把同一来源仓库及其关联变体放在同一侧。
 
@@ -183,7 +245,7 @@ Go 352 题、Ruby 294 题、Python 287 题、Rust 220 题、C 164 题、C++ 152 
 
 ## 一道题里有什么
 
-每题共用一份题包和镜像，每次作答增加三个文件。一次作答共 **8 个文件**，五次共 **20 个文件**。有子代理时另存其原始日志。下图展开题包和答卷，交付时各归档保持完整。
+每题共用一份题包和镜像，每次作答增加三个文件。一次作答共 **8 个文件**，五次共 **20 个文件**。有子代理时另存其会话日志。下图展开题包和答卷，交付时各归档保持完整。
 
 ~~~text
 <task-id>/
@@ -208,7 +270,7 @@ Go 352 题、Ruby 294 题、Python 287 题、Rust 220 题、C 164 题、C++ 152 
 ├── image.tar.gz                   作答前的镜像，可直接 docker load
 └── rollout/                       每次真实作答单独保存
     ├── run-001/                   首次作答
-    │   ├── session.jsonl          Claude Code 主会话原件（原生会话版）
+    │   ├── session.jsonl          Claude Code 主会话（原生 JSONL）
     │   ├── subagents/             有子代理时保留其独立 JSONL
     │   ├── submission.tar.gz      交卷时保存的答卷
     │   │   ├── manifest.json      作答编号、题包摘要和路径映射
@@ -231,47 +293,7 @@ Go 352 题、Ruby 294 题、Python 287 题、Rust 220 题、C 164 题、C++ 152 
 
 [↑ 返回目录](#目录)
 
-## 接入自己的环境
-
-在 Linux 上用一份干净的 Git 检出，先把十个适配器和执行工具准备到独立目录。需要 Git、Python 3.11 及以上版本和 [运行依赖](requirements.txt)。
-
-~~~sh
-campaign="$(mktemp -d)"
-python3 -m venv "$campaign/venv"
-. "$campaign/venv/bin/activate"
-python -m pip install -r requirements.txt
-python -IB tools/p19_stage.py "$campaign/engine"
-~~~
-
-命令会写出 `p19-station.json`，记录所用源码和文件摘要。此时还没有启动模型或提交作业。真实合成还需准备隔离的 Docker、Harbor 0.23.0、仓库环境、模型接入与本地调度配置。详见[接入说明](docs/SETUP.zh-CN.md)。
-
-**要接入另一种任务，先确定可观察的结果。** 用[题型规则](tools/workspace/lanes.json)界定可见材料和交付物，用[判分模板](tools/workspace/template/tests)实现对照，再核对[评分方式](tools/workspace/lanes.py)及[题包约束](tools/workspace/package.py)。本版内置十类，新增类别还要同步更新原料接入、调度和验收校验。
-
-[部署与验收](docs/P19-WORKSPACE.md) · [用 Repo2Env 制作仓库任务](https://github.com/newmoon-ai/repo2env/tree/eea949201dc8b5926367bc07319d11eb9b3fbee7/examples/bugfix/loom01)
-
-[↑ 返回目录](#目录)
-
-## 试跑一道题
-
-下面用一道压缩协商题演示**封包和判分**。它使用三份预先准备的答卷，不启动作者、评审和作答模型。需要 Linux 或 macOS 和 Python 3.11 及以上版本，无需 Docker 或网络。在仓库根目录选择一个尚不存在的输出目录。
-
-~~~sh
-python3 -IB examples/quickstart/demo.py runs/encoding
-~~~
-
-它调用 LOOM 的[封包器](tools/workspace/package.py)生成 `task.tar`，重新解包并核对内容，再运行包里的[八项行为检查](examples/quickstart/checks.py)。
-
-| 答卷 | 通过 | 得分 |
-| --- | ---: | ---: |
-| [原代码](examples/quickstart/starter/choose.py) | 4/8 | 0 |
-| [只处理一种请求](examples/quickstart/partial.py) | 5/8 | 0 |
-| [参考解](examples/quickstart/reference.py) | 8/8 | 1 |
-
-最小修复能识别 `gzip;q=0`，遇到 `gzip;q=0, deflate` 又选了 gzip。参考解跳过客户端拒绝的编码，继续寻找可用选项。
-
-打开 `runs/encoding/results.json` 看每项结果。[断网容器复跑](examples/quickstart/README.zh-CN.md#在容器里复跑)得到相同的三组结果。这个教学例子单独计数，不在 1,620 道题里。
-
-### 完整影片
+## 完整影片
 
 [项目短片 · 0:28](docs/media/overview-zh.mp4?raw=true) · [工作流 · 0:24](docs/media/workflow-zh.mp4?raw=true) · [中英文宣传素材](docs/media/README.md)
 
@@ -298,6 +320,6 @@ python3 -IB examples/quickstart/demo.py runs/encoding
 
 ## 许可
 
-LOOM 代码采用 [Apache 2.0 许可](LICENSE)。上游代码、依赖、镜像以及模型输出分别适用各自的条款。[导航按钮](assets/LICENSE-Repo2Env)沿用 Repo2Env 的 MIT 许可。详见 [NOTICE](NOTICE)。
+LOOM 代码采用 [Apache 2.0 许可](LICENSE)。上游代码、依赖、镜像以及模型输出分别适用各自的条款。[原有按钮素材](assets/LICENSE-Repo2Env)沿用 Repo2Env 的 MIT 许可。详见 [NOTICE](NOTICE)。
 
 [↑ 返回目录](#目录)

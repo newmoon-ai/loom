@@ -9,6 +9,12 @@
 | 仓库环境、题型适配与统一基建 / Shared infrastructure | [浅色](system-zh.svg) · [深色](system-zh-dark.svg) | [Light](system-en.svg) · [Dark](system-en-dark.svg) |
 | 候选、验收、交付与退修 / Review and revision paths | [浅色](rounds-zh.svg) · [深色](rounds-zh-dark.svg) | [Light](rounds-en.svg) · [Dark](rounds-en-dark.svg) |
 
+[手机竖版](rounds-zh-mobile.svg) · [手机深色版](rounds-zh-mobile-dark.svg) · [Mobile](rounds-en-mobile.svg) · [Mobile dark](rounds-en-mobile-dark.svg)
+
+在根目录运行 `python3 assets/render_rounds.py` 可生成流程图并更新校验值。实线表示交接，虚线表示需要修订的路径。静态阅读可打开[中文版](rounds-zh.svg#still)或[英文版](rounds-en.svg#still)。
+
+[Edit the workflow source](../../assets/render_rounds.py) and run `python3 assets/render_rounds.py` from the repository root. Check all eight SVGs and their entries in the manifest with `python3 assets/render_rounds.py --check`. Solid lines show handoffs and dashed lines show revisions. The diagram remains complete with reduced motion enabled.
+
 ## 影片 / Films
 
 | 内容 / Film | 中文 | English | 时长 / Length |
@@ -38,4 +44,4 @@ Each film includes on-screen explanations, chapters and an original instrumental
 - [The example](../../examples/quickstart/README.md) is separate from the [2026-12-26 snapshot](../data/snapshot.json). Counts come from the [task table](../data/pipelines.csv). The 7,001 training sessions include 6,796 delivered attempts and 205 additional reverified submissions.
 - NewMoon AI 提供字标、月面版画、星轨和图标。视觉素材使用组织品牌库的 `4d67a62` 版本。项目名称、标志和品牌图形沿用 NewMoon AI 的使用规则。
 - NewMoon AI artwork and wordmarks retain their brand terms. The films use Tinos, Lato, Noto Sans CJK SC and DejaVu Sans Mono. The diagrams use system font fallbacks. The animations and scores were produced for LOOM. The soundtracks were generated with Sound. No voice recording or production trace is included.
-- [SHA-256](SHA256SUMS) covers the 34 files listed in the media manifest. Use `sha256sum -c SHA256SUMS` from this folder to check a local copy.
+- [SHA-256](SHA256SUMS) covers the 38 files listed in the media manifest. Use `sha256sum -c SHA256SUMS` from this folder to check a local copy.

@@ -43,8 +43,10 @@ def settle(line, n, verdict, batch='P19-checkpoint'):
 
 
 @pytest.mark.parametrize('verdict', ['CONVERGED', 'REVISE'])
-def test_new_checkpoint_revisits_the_design_once(tmp_path, verdict):
+@pytest.mark.parametrize('version', ['interaction-v1','interaction-v2'])
+def test_new_checkpoint_revisits_the_design_once(tmp_path, verdict,version):
     line = candidate(tmp_path)
+    (line/'in/design-pass').write_text(version+'\n')
     settle(line, 1, verdict)
     assert (line/'review'/('d1-'+verdict)).is_file()
     assert len(list((line/'review').glob('d1-[A-Z]*'))) == 1
@@ -194,3 +196,62 @@ def test_reviewer_uses_an_external_compatibility_witness(tmp_path):
     (line/'in/design-pass').unlink()
     assert '不能用它们相互证明' not in render('i1', 'reviewer')
     assert '两种用法放到同一次交接' not in render('d2', 'author')
+
+
+@pytest.mark.parametrize('lane', list(lanes.LANES))
+def test_exploration_lets_new_authors_and_reviewers_choose_independently(tmp_path,lane):
+    line=candidate(tmp_path,lane)
+    old=prompt.compose(line,'author',line/'in/d2.txt',2)
+    marker=line/'in/design-pass'
+    marker.write_text('interaction-v2\n')
+    for role in ('author','reviewer'):
+        for stage in ('d1','d2'):
+            text=prompt.compose(line,role,line/'in'/(stage+'.txt'),int(stage[1]))
+            assert '低于 50%' in text and '高于 60%' in text
+            assert '不得据此给单题打分或退修' in text
+            assert '实际镜像' in text and '## 评审分级' in text
+            assert '两种用法放到同一次交接' not in text
+            assert '选题时可以这样深化' not in text
+            assert prompt.lane_scope(line,lanes.LANES[lane][1]) in text
+        for stage in ('d3','i1','i2'):
+            text=prompt.compose(line,role,line/'in'/(stage+'.txt'),3)
+            assert '低于 50%' not in text and '高于 60%' not in text
+        assert not prompt.direction(line,'d2',lane,role)
+    assert not prompt.direction(line,'d1',lane,'reviewer')
+    assert '独立依据' in prompt.consumer_check(line,'i1','reviewer',lane)
+    assert not prompt.consumer_check(line,'i1','author',lane)
+    assert not prompt.consumer_check(line,'i2','reviewer',lane)
+    marker.write_text('interaction-v1\n')
+    assert old==prompt.compose(line,'author',line/'in/d2.txt',2)
+
+
+@pytest.mark.parametrize('lane', list(lanes.LANES))
+def test_exploration_mixes_unseeded_and_single_optional_examples(tmp_path,lane):
+    options=json.loads((ROOT/'tools/workspace/directions.json').read_text())[lane]
+    examples={x['example'] for x in options}
+    seen=set()
+    for index in range(128):
+        line=tmp_path/('new-'+str(index))
+        (line/'in').mkdir(parents=True)
+        (line/'in/design-pass').write_text('interaction-v2')
+        a=prompt.direction(line,'d1',lane)
+        assert prompt.direction(line,'d1',lane)==a
+        assert not prompt.direction(line,'d1',lane,'reviewer')
+        if not a:
+            seen.add('')
+        else:
+            matched={example for example in examples if example in a}
+            assert len(matched)==1
+            seen.update(matched)
+        if seen==examples|{''}:break
+    assert seen==examples|{''}
+
+
+def test_new_line_pins_open_design_and_unknown_markers_remain_inert(tmp_path):
+    line=candidate(tmp_path)
+    assert 'interaction-v2 > "$L/in/design-pass"' in (ROOT/'core/tools/new_line.sh').read_text()
+    (line/'in/design-pass').write_text('unknown')
+    assert not prompt.design_pass(line,'d1','author')
+    assert not prompt.direction(line,'d1','01-bugfix')
+    settle(line,1,'CONVERGED')
+    assert (line/'in/i1.txt').exists() and not (line/'in/d2.txt').exists()

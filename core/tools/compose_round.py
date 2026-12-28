@@ -91,7 +91,7 @@ def gate_sections(tag, limit=12000):
 # Both normal settlement and recovery of a missing input call this composer.
 # Keep the reviewer's original decision. A real d1 revision already produces d2.
 if (stage == "i" and k == 0 and os.environ.get("LOOM_BATCH") == "P19-checkpoint"
-        and read(os.path.join(L, "in", "design-pass")).strip() == "interaction-v1"
+        and read(os.path.join(L, "in", "design-pass")).strip() in ("interaction-v1", "interaction-v2")
         and read(os.path.join(L, "ROUND")).strip() == "1"
         and read(os.path.join(L, "IROUND")).strip() == "0"
         and not os.path.lexists(os.path.join(L, "in", "i1.txt"))):

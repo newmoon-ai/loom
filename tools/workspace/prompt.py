@@ -11,15 +11,17 @@ HERE = Path(__file__).resolve().parent
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
-def scope(stage,role):
+def scope(stage,role,*,open_design=False):
     if stage.startswith('d'):
+        prior_focus = "" if open_design else (
+                "优先选择需要读懂现有行为才能处理的需求，例如相互影响的操作或真实消费端的兼容问题。"
+                "规模看一个需求贯通了哪些真实调用者、状态、制品或版本。优先让交付结果还要经另一个独立入口使用。")
         shared=("当前只决定这个用户需求能否在指定的真实原料上做成可解、可验的题。"
                 "下文涉及实现与评分的检查是供选题参考的风险提示，不是本轮执行清单。"
                 "实测能区分主要对错的关键路径，核实离线可行性，把仍需验证的条件留给实施阶段。"
                 "不在候选期制作完整判分器、参考解、整套变体或多基座复跑。"
                 "若特定编译或对照决定方案能否成立，做必要的小实验，已有同条件证据可引用。"
-                "优先选择需要读懂现有行为才能处理的需求，例如相互影响的操作或真实消费端的兼容问题。"
-                "规模看一个需求贯通了哪些真实调用者、状态、制品或版本。优先让交付结果还要经另一个独立入口使用。"
+                + prior_focus +
                 "不按改动的文件数、代码量、工具调用次数、试答结果或文档篇幅决定难度。"
                 "朴素解法可从题面推断，难度来自处理实际约束。别用隐藏规则、冗长规格或指定写法增加难度。"
                 "从小样本开始，按需取值，给循环和线程设上限。读标准输入时接好数据源，否则关闭交互输入。"
@@ -37,12 +39,82 @@ def scope(stage,role):
             "把这些对照留在内部记录，不向作答者列出测试。")
 
 
-def direction(line, stage, key):
+def design_version(line):
+    marker = line/'in/design-pass'
+    return marker.read_text().strip() if marker.is_file() else ''
+
+
+# Only the private candidate pair gets the cohort-level aim. Neither the
+# instruction, the verifier nor the decision to accept an answer uses it.
+AIM = ("给前沿编程智能体设计值得深入研究的工程任务。以一批独立首答的满分率低于 50% 为目标，"
+       "高于 60% 就回看选题。即使做对，也希望有 20 到 30 分钟甚至更长的实质调查、实现和验证。"
+       "这是批次目标。候选阶段不调用答题模型，不估报成绩。不得据此给单题打分或退修。")
+
+
+def explore(stage, role):
+    if stage == 'd1':
+        if role == 'author':
+            return AIM + (
+                "从本仓用户真正想完成的工作出发，工种只定交付方向。你可以换切口、扩大范围或跨越模块，"
+                "不必套用示例。想象一位熟悉通用库的开发者只读工单和新增说明，能否一次写完并验证。"
+                "陌生的题材也可能有现成解法。若主要工作已被说明书或一个调用替他做完，再查真实使用方式，"
+                "选择更值得投入的需求。把你发现的工程难点和公开依据写在候选里，给用户的工单只说必要事实。")
+        return AIM + (
+            "先独立研究公开起点，试着从熟悉这类项目的开发者视角找到最省事的正确做法。"
+            "若脱离本仓也能按说明直接交差，指出决定难度的那项工作为何消失，"
+            "给出你在实际工程中找到的更有价值的方向。程序重建和独立建仓可从可观察语义或兼容需求判断。"
+            "不要禁用合理捷径。按实判决，首轮可行也会有第二轮推敲。")
+    if stage == 'd2':
+        if role == 'author':
+            return AIM + (
+                "结合独立评审提供的最简做法，再研究自己最不确定的地方，必要时改变原来的目标。"
+                "若仍需深入工作，就把范围收稳。让关键选择能由用户请求、公开工程或可观察行为推断。"
+                "不能推断的业务取舍由用户说清。保留实测和取舍，题面不写实现路线、测试名或逐项验收表。")
+        return AIM + (
+            "重新看用户能见到的材料，判断哪些困难需要探索，哪些只是缺信息。"
+            "核对作者对最简做法的判断，尝试另一条合理路线。能够区分主要对错就收敛。"
+            "不强求第二种故障、固定交接流程或额外功能，不用删除必要信息来制造难题。")
+    if stage.startswith('d'):
+        return "只追查影响可解性或公平性的争议。允许调整需求，不按轮次加功能。"
+    return ("用已有判据验证真实用户结果。等价实现都应通过，忽略核心需求不能满分。"
+            "先排查环境和判据误差，再归因给答题者。快速解出也照实记分，不得事后针对这份解法设卡。")
+
+
+def working_rules(line):
+    text = (HERE/'design.md').read_text()
+    if design_version(line) != 'interaction-v2':
+        return text
+    # Replace the v1 selection recipe, retaining every shared acceptance rule.
+    before, sep, rest = text.partition('## 候选如何选得更有区分度')
+    _, end, common = rest.partition('## 评审分级')
+    if not sep or not end:
+        raise ValueError('missing candidate or review section in design.md')
+    return before + end + common
+
+
+def lane_scope(line, description):
+    if design_version(line) == 'interaction-v2':
+        return description.partition('\n选题时可以这样深化。')[0]
+    return description
+
+
+def direction(line, stage, key, role='author'):
     """Offer one reproducible exploration and its alternatives, scoped to this lane."""
     if stage not in ('d1','d2'):
         return ''
-    flag = line/'in/design-pass'
-    if not flag.is_file() or flag.read_text().strip() != 'interaction-v1':
+    version = design_version(line)
+    if version == 'interaction-v2':
+        # On average, half the authors explore without an example. Others get
+        # one optional idea, once. No shared hint biases the first reviewer.
+        if role != 'author' or stage != 'd1':
+            return ''
+        seed = int(digest(('explore/'+key+'/'+line.name).encode())[:16], 16)
+        if seed % 2 == 0:
+            return ''
+        choices = json.loads((HERE/'directions.json').read_text())[key]
+        hint = choices[(seed // 2) % len(choices)]['example']
+        return "先按你的判断探索。若一时没有方向，可以想想这个例子，完全可以另选。"+hint
+    if version != 'interaction-v1':
         return ''
     choices = json.loads((HERE/'directions.json').read_text())[key]
     # Stable across author, reviewer, retry and d2. New variants have their own line ID.
@@ -75,8 +147,13 @@ def consumer_check(line, stage, role, key):
     """Offer one lane-specific counterexample before initial approval, without a new gate."""
     if role != 'reviewer' or stage != 'i1':
         return ''
-    flag = line/'in/design-pass'
-    if not flag.is_file() or flag.read_text().strip() != 'interaction-v1':
+    version = design_version(line)
+    if version == 'interaction-v2':
+        return ("初审先独立推断用户看到的结果，再读私测和参考解。"
+                "从公开契约、原程序或真实使用方取得独立依据，避免两套解法重复同一个误解。"
+                "验证过于依赖某种写法的判据，尤其留意配置拼写和等价表示。"
+                "只在现有 findings 中写结论，非核心边界记建议。")
+    if version != 'interaction-v1':
         return ''
     return ('初审内部对照。读完公开起点，先给自己的样例写下预期，再读作者的私测和参考解。'
             '可沿这个方向选一个真实场景，按本题取舍。'+CONSUMER_CHECKS[key]+
@@ -88,8 +165,10 @@ def consumer_check(line, stage, role, key):
 
 def design_pass(line, stage, role):
     """The extra pass is pinned on new P19 lines. Never reopen an old task."""
-    flag = line/'in/design-pass'
-    if not flag.is_file() or flag.read_text().strip() != 'interaction-v1':
+    version = design_version(line)
+    if version == 'interaction-v2':
+        return explore(stage, role)
+    if version != 'interaction-v1':
         return ''
     if stage == 'd1':
         if role == 'author':
@@ -284,10 +363,10 @@ def compose(line, role, source, n):
 宿主用 probe=$(mktemp -d "$TMPDIR/probe.XXXXXXXX")，容器内路径仅在容器内使用。不要直接写宿主 /tmp，证据保存在本角色目录。p19 run 和 resume-controls 要用站点原始 TMPDIR，不要将 probe 导出为 TMPDIR。宿主路径不会自动映射到容器。请核对夹具路径、属主和读取权限，不要更改宿主私有目录权限。
 宿主机多人共用。只清理自己创建且已核实的单个子进程。禁止按账号、用户名或进程名批量终止进程。判题器的超时清理只在本题隔离容器内复现。
 只查环境是否就绪请用 "$LOOM_PY" -IB "$LOOM_CORE/../tools/p19_author.py" env-status。它仅显示固定工作变量是否已设置。不可列出整份环境再筛选，工具回显会保存在原始记录中。不要打印认证值。""",
-           design_pass(line,stage,role),direction(line,stage,info['pipeline']),
+           design_pass(line,stage,role),direction(line,stage,info['pipeline'],role),
            consumer_check(line,stage,role,info['pipeline']),
-           scope(stage,role),contrast_focus(stage,role),read(f"in/INBOX-{role}.md"),
-           candidate_focus(line,stage,role),(HERE/"design.md").read_text(),
+           scope(stage,role,open_design=design_version(line)=="interaction-v2"),contrast_focus(stage,role),read(f"in/INBOX-{role}.md"),
+           candidate_focus(line,stage,role),working_rules(line),
            f"""本题根目录 $LINE_DIR={line}。作者目录 work/，独立评审目录 review/，只能写入本角色目录。
 仓库 {repo}，起始 Git {info['commit']}，超级 Docker {info.get('upstream_version','')} {info['config_digest']}。
 请先读 $LINE_DIR/intake.json 和 $LOOM_ROOT/superset/{repo}/HANDBOOK.md。身份以这些文件为准。不要读其他题或者在本题之外写文件。首次使用实际镜像、核实真实行为。Docker 用 --rm --pull=never --network none --cpus 2 --memory 4g --pids-limit 512，按手册确定工作目录、非 root 身份和缓存。做好工作目录属主预检，保存真实退出码。不得修改共享标签，不要执行旧交付脚本。宿主探针只用本题新建的目录或隔离容器，临时文件用 mktemp 或 tempfile 建在 TMPDIR 内。只调整自己新建的子目录，保留 TMPDIR 本身的权限，不扫描父目录。先校验参数，再枚举输入。自测命令设合理超时，检查每个测试臂的真实退出码和日志。使用 docker exec 时 -u、-e 放在容器名之前。工具运行中不要重复发起。""",
@@ -324,7 +403,7 @@ def compose(line, role, source, n):
                    "详细输出也可能合并名称。原测试数不作选题门槛，任务要自行设计并实跑独立检查。")
     if key not in catalog:raise ValueError('unknown category')
     kind='ratio' if key in ('04-program-rebuild','05-spec-to-repo') else 'binary'
-    msg+=[(HERE/'brief.md').read_text(), '本线任务类型 '+catalog[key][0]+'。'+catalog[key][1]]
+    msg+=[(HERE/'brief.md').read_text(), '本线任务类型 '+catalog[key][0]+'。'+lane_scope(line,catalog[key][1])]
     if key=='04-program-rebuild':
         msg.append((HERE/'observer.md').read_text())
     if key=="10-env-build":

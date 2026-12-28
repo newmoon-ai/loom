@@ -85,7 +85,7 @@ fi
   echo "# 本线 BRIEF"; echo; cat "$L/BRIEF.md"; } > "$L/in/d1.txt"
 # Pin the extra design pass at admission. Existing lines keep their original cadence.
 if [[ "${LOOM_BATCH:-}" == P19-checkpoint && "${LOOM_CAND_ROUND_CAP:-6}" != 1 ]]; then
-  printf '%s\n' interaction-v1 > "$L/in/design-pass"
+  printf '%s\n' interaction-v2 > "$L/in/design-pass"
 fi
 echo 0 > "$L/ROUND"; echo 0 > "$L/IROUND"
 # Publish a complete state file so the schedulers can see the initialized line.

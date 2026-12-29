@@ -11,11 +11,13 @@
   <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; <a href="#from-repository-to-task">Workflow</a> · <a href="#ten-task-types">Task types</a> · <a href="#inside-a-task">Delivery layout</a>
 </p>
 
-**LOOM turns a runnable repository into a coding task you can grade again.** An author designs the task, a reviewer challenges the checks and an isolated solver submits an answer. Keep the package, starting image and run records to reproduce the score.
+**LOOM turns runnable repositories into ten types of coding tasks with a shared grading and replay workflow.** An author agent designs a task. A reviewer agent looks for counterexamples to the design and tests. A solver works in isolation. Evaluators can grade the saved submission again in a fresh environment.
+
+[Code v0.1.0](CHANGELOG.md) · [542 repositories](docs/STATUS.md) · [1,620 tasks](#ten-task-types) · [7,001 attempts](#agent-runs-and-training-data)
 
 - **[Try a task](#try-a-task)** · Package one example and grade three prepared answers offline with Python 3.11+ on Linux or macOS. No Docker, network or API key needed.
 - **[Use your own repository](#use-your-own-environment)** · [Stage the engine](#stage-the-engine) with Linux, Git, Python 3.11+ and PyYAML. [Generation](#generate-a-task) also needs a verified environment, Docker, Harbor, models and a configured station.
-- **[Get the data](#get-the-data)** · Browse [1,620 tasks](https://huggingface.co/datasets/newmoon-ai/loom) online. The training example reads traces with Python 3.10+ and `huggingface_hub`.
+- **[Get the data](#get-the-data)** · Replay one task or read the training traces on [Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom). The training example needs Python 3.10+ and `huggingface_hub`.
 
 <details id="contents">
 <summary><strong>Contents</strong></summary>
@@ -35,12 +37,20 @@
 <details id="updates">
 <summary><strong>Updates</strong></summary>
 
+- **2026/12/29**　[Code v0.1.0](CHANGELOG.md) adds a bilingual first run, mobile diagrams and instructions for [design review](#adversarial-review-by-two-agents), replay and [checking the public indexes](docs/STATUS.md#public-indexes).
 - **2026/12/27**　New diagrams show [shared infrastructure](#shared-infrastructure-and-task-adapters) and [revision paths](#from-repository-to-task). The [delivery tree](#inside-a-task) now shows what is inside the task and submission archives.
 - **2026/12/26**　Added an [offline example](#try-a-task), [films and posters](docs/media/README.md) and results by [task type](docs/data/pipelines.csv) and [language](docs/data/languages.csv).
 
 </details>
 
 ## Try a task
+
+For a first run, get the tagged source. Skip this step if you already have the checkout.
+
+~~~sh
+git clone --branch v0.1.0 --depth 1 https://github.com/newmoon-ai/loom.git
+cd loom
+~~~
 
 Run from the repository root with Python 3.11+ and a new output directory. The demo uses the standard library to **package, unpack and grade three prepared answers** to a compression negotiation task. It executes trusted example code on the host. Keep untrusted submissions out of this demo. See [Generate a task](#generate-a-task) for live authoring and solving.
 
@@ -84,15 +94,15 @@ Check `$campaign/engine/p19-station.json` for the source revision and file hashe
 
 For a new task, configure the [`P19-checkpoint` station](docs/SETUP.md#plan-a-live-run) before opening a line of work.
 
-1. **Import a verified environment.** Start with [Repo2Env](https://github.com/newmoon-ai/repo2env). The station importer must record the source, matching image, Dockerfile, handbook, startup and intake evidence. A Git URL or an image alone lacks these records.
+1. **Import a verified environment.** Start with [Repo2Env](https://huggingface.co/datasets/newmoon-ai/repo2env). The station importer must record the source, matching image, Dockerfile, handbook, startup and intake evidence. A Git URL or an image alone lacks these records.
 2. **Prepare execution and roles.** Use an isolated Linux amd64 host with Docker BuildKit, Compose v2, Harbor 0.23.0 and the [pinned toolchains](tools/workspace/toolchains.py). Configure separate author and reviewer sessions, a trusted CLI and the isolated [DeepSeek V4.1 Flash solver](tools/workspace/runner.py) with reasoning effort set to `max`. The operator supplies model access, role isolation, private storage and a dispatcher per queue.
 3. **Start from one [task type](#ten-task-types).** With the [station configuration](docs/P19-WORKSPACE.md#部署) and intake in place, [`new_line.sh`](core/tools/new_line.sh) validates the input and prepares the first prompt. [`loomd.py`](core/tools/loomd.py) schedules the rounds. Follow the [workflow](#from-repository-to-task) through to [receiver verification](docs/RELEASE.md).
 
-[Environment template](core/loom.env.example) · [Worked bugfix integration in Repo2Env](https://github.com/newmoon-ai/repo2env/tree/eea949201dc8b5926367bc07319d11eb9b3fbee7/examples/bugfix/loom01)
+Follow [gorilla/handlers in Repo2Env](https://huggingface.co/datasets/newmoon-ai/repo2env#try-gorilla-handlers) to its [LOOM task card](https://huggingface.co/datasets/newmoon-ai/loom/blob/main/01-缺陷修复/p19-01-gorilla__handlers/task.json). The card records the source as `upstream_commit` and the solver's starting point as `workspace_commit`. See the [environment template](core/loom.env.example) for station settings.
 
 ## Get the data
 
-[Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) · [Task index](https://huggingface.co/datasets/newmoon-ai/loom/resolve/main/index/tasks.csv) · [Run index](https://huggingface.co/datasets/newmoon-ai/loom/resolve/main/index/rollouts.csv) · [File sizes and checksums](https://huggingface.co/datasets/newmoon-ai/loom/resolve/main/index/files.csv)
+[Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) · [Task index](https://huggingface.co/datasets/newmoon-ai/loom/resolve/03620466c2031df748119e332cb8ea3cbc83cf88/index/tasks.csv) · [Run index](https://huggingface.co/datasets/newmoon-ai/loom/resolve/03620466c2031df748119e332cb8ea3cbc83cf88/index/rollouts.csv) · [File sizes and checksums](https://huggingface.co/datasets/newmoon-ai/loom/resolve/03620466c2031df748119e332cb8ea3cbc83cf88/index/files.csv)
 
 - **Reproduce a score.** Start with [the gorilla/handlers bug fix](https://huggingface.co/datasets/newmoon-ai/loom/tree/main/01-缺陷修复/p19-01-gorilla__handlers) (about 323 MB to download). Follow the [replay instructions](https://huggingface.co/datasets/newmoon-ai/loom#replay-a-bug-fix) on an isolated Docker host with Harbor. Use that task’s `image.tar.gz` and `task.tar`. LOOM prepares a new starting workspace from the upstream environment.
 - **Train on runs.** [Read one shard](https://huggingface.co/datasets/newmoon-ai/loom#read-one-training-shard) without Docker or a model. The ten compressed shards total about **934 MB** before indexes. The [7,001 sessions](#agent-runs-and-training-data) overlap with the task directories. Count each attempt once.
@@ -116,7 +126,9 @@ All task directories together occupy about **797.5 GB** before loading Docker la
 
 ### Adversarial review by two agents
 
-**Task design starts in the candidate round.** The author probes a key behavior in the source environment and proposes a task and a way to judge it. The reviewer independently tests the assumption most likely to invalidate the proposal. If evidence is missing, the reviewer explains what to check next. On new P19 runs with a [second design round](docs/P19-WORKSPACE.md#候选阶段的第二轮), the pair tests one changed condition even if the first review already agreed.
+**When is a design ready?** The author probes a real use case and proposes a task and a way to judge it. The reviewer independently looks for the simplest correct solution. If the starter already does most of the work, the author can choose a more substantial problem. A valid shortcut should earn credit.
+
+New P19 tasks go through at least two design rounds by default. After first-round agreement the pair checks the assumption they are least sure of. If the first review requests changes, the revision counts as round two. Unresolved questions can lead to a third round or more. After six rounds without agreement, the scheduler pauses for an operator decision by default. See the [scheduling rules](docs/P19-WORKSPACE.md#候选阶段的第二轮) and [design examples](docs/P19-DIRECTIONS.zh-CN.md) (in Chinese).
 
 **The verifier also has to pass scrutiny.** The author prepares the instructions, starter, tests and reference solution, then freezes the archive and rebuilds from it. The reviewer derives expected behavior from the public requirements and challenges both the reference and the checks.
 
@@ -137,7 +149,7 @@ Consider a migration that must remove an old dependency. The reviewer can change
 | Stage | Entry points and decisions |
 | --- | --- |
 | Intake and scheduling | [`new_line.sh`](core/tools/new_line.sh) calls [`p19_input.py`](core/tools/p19_input.py) to verify inputs and prepares the first prompt. [`loomd.py`](core/tools/loomd.py) dispatches work according to the current round and verdict. |
-| Design iterations | The [author](core/tools/cand_round.sh) proposes a task and the [reviewer](core/tools/review_round.sh) records findings. [Stage-specific prompts](tools/workspace/prompt.py) define what to test each round. [`settle_verdict.sh`](core/tools/settle_verdict.sh) sends `REVISE` back to design and advances `CONVERGED` to implementation. |
+| Design iterations | The [author](core/tools/cand_round.sh) and [reviewer](core/tools/review_round.sh) get [role-specific prompts](tools/workspace/prompt.py). [Settlement](core/tools/settle_verdict.sh) records the verdict. The [composer](core/tools/compose_round.py) prepares either a follow-up review round or the first implementation round. |
 | Freeze and approve | [`p19_author.py`](tools/p19_author.py) calls [`package.prepare`](tools/workspace/package.py) to package, rebuild and record digests. [`workspace_coordinator.py`](tools/workspace_coordinator.py) checks the design and archive. The reviewer's `TRIAL` applies only to this version. |
 | Run and replay | [`trial.run`](tools/workspace/trial.py) performs both controls and calls [`runner.single`](tools/workspace/runner.py) to solve, capture and regrade. `compare` checks the archive and submission identities, individual results and score. |
 | Accept and export | [`evidence.final`](tools/workspace/evidence.py) validates separate sessions, initial approval and both signatures. After `READY`, [`p19_emit.py`](tools/p19_emit.py) stores the signed archive and the three files from the first attempt. [`p19_receive.py`](tools/p19_receive.py) records receiver evidence and [`release.export`](tools/workspace/release.py) builds the v2 delivery. |
@@ -150,7 +162,7 @@ The current `P19-checkpoint` path measures the task during implementation. After
 
 ## Shared infrastructure and task adapters
 
-[Repo2Env](https://github.com/newmoon-ai/repo2env) supplies a repository environment with source code, a toolchain and a handbook. The author can isolate a subsystem, introduce a fault or write new tests and fixtures. A repository with no existing tests can still support a task with observable outcomes.
+[Repo2Env](https://huggingface.co/datasets/newmoon-ai/repo2env) supplies a repository environment with source code, a toolchain and a handbook. The author can isolate a subsystem, introduce a fault or write new tests and fixtures. A repository with no existing tests can still support a task with observable outcomes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-en-dark.svg">
@@ -186,9 +198,9 @@ For test engineering, the adapter asks for tests that distinguish good implement
 
 ## Ten task types
 
-The second column describes what a verifier should establish. Each task freezes its own checks and data. The counts come from the [2026/12/26 delivery snapshot](docs/STATUS.md).
+Each task freezes its own checks and fixtures. The table preserves the [2026/12/26 delivery snapshot](docs/STATUS.md). The last column matches the [public run index](docs/STATUS.md#public-indexes). The two run counts overlap.
 
-| Task type | What the verifier checks | Tasks | Delivered runs | Training sessions |
+| Task type | What the verifier checks | Tasks | Original runs | Public attempts |
 | --- | --- | ---: | ---: | ---: |
 | 01 Bug fix | Reproduce the fault, verify the fix and check for regressions. | 103 | 491 | 494 |
 | 02 Feature | Exercise the public API, error handling and compatibility with existing callers. | 245 | 1,005 | 1,036 |
@@ -235,9 +247,9 @@ Go 352, Ruby 294, Python 287, Rust 220, C 164, C++ 152, PHP 49, JavaScript 40, J
 
 ### Agent runs and training data
 
-The December 26 snapshot above counted 1,294 tasks with five attempts and 326 with one. Its **6,796 delivered runs** and **205 additional reverified runs** make up the **7,001 training sessions**. The two columns overlap.
+On December 26, the delivery directories held five attempts for 1,294 tasks and one for 326 tasks, totaling **6,796 runs**. Another **205 reverified runs** brought the total to **7,001 sessions**.
 
-The [public dataset](https://huggingface.co/datasets/newmoon-ai/loom) adds those 205 attempts to the task directories. Each run includes a [native session](docs/NATIVE-SESSIONS.md), submission and score. Temporary communication tokens in tool outputs were replaced in 13 sessions and the corresponding checksums updated. Each public session is identical in the task directory and training shard.
+The public release places the extra 205 attempts alongside their tasks. Each task now has one to five attempts. Each run has a [session, submission and score](docs/NATIVE-SESSIONS.md). In 13 public sessions, temporary communication tokens in tool output were replaced and checksums updated. The task directory and training shard contain identical copies of each public session.
 
 The snapshot retains 6,605 full scores and 396 other outcomes. This describes the collected runs and cannot estimate a new model's first-attempt success rate. We store production archives, images and training traces separately. Keep every task from the same source repository and its related variants on one side of a train/evaluation split.
 
@@ -314,6 +326,7 @@ If you use LOOM in your research, please [cite the software](CITATION.cff).
   author = {{NewMoon AI}},
   title  = {{LOOM}},
   year   = {2026},
+  version = {0.1.0},
   url    = {https://github.com/newmoon-ai/loom}
 }
 ~~~

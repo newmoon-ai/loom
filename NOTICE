@@ -10,8 +10,14 @@ Copyright 2026 Zeng Weijun
   Inspect AI (UK AISI)                            评测日志的字段分组与显式状态
   OpenEnv (meta-pytorch / Hugging Face)           奖励住在环境里、terminated 与 truncated 分开
 
-任务包中派生自上游仓库的代码，沿用各上游仓库自己的许可；逐仓的 SPDX 标识记在每道题的
-task.toml 的 [loom].license 字段里。题面与元数据的许可见 docs/RELEASE.md。
+The LOOM software license appears in LICENSE. Each task carries its own
+source notices in pkg/LICENSE.md and any accompanying upstream license files.
+See the relevant dataset release for terms covering images, instructions,
+metadata and recorded model output.
+
+LOOM 工具代码的许可见本仓库 LICENSE。每道题的上游代码和依赖保留各自的许可。
+请查阅题包内的 pkg/LICENSE.md 和随附的上游许可文件。镜像、题面、元数据和
+模型作答的使用条件见对应数据版本的发布说明。
 
 The four navigation buttons assets/start-{en,zh}.svg and assets/data-{en,zh}.svg
 are reproduced from Repo2Env, revision eea949201dc8b5926367bc07319d11eb9b3fbee7.

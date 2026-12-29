@@ -64,6 +64,24 @@ def test_new_checkpoint_revisits_the_design_once(tmp_path, verdict,version):
     assert (line/'review/d1-findings.md').read_text() == 'First pass evidence.\n'
 
 
+def test_revision_after_first_agreement_can_require_a_third_round(tmp_path):
+    line = candidate(tmp_path)
+    (line / 'in/design-pass').write_text('interaction-v2\n')
+    settle(line, 1, 'CONVERGED')
+    assert (line / 'in/d2.txt').exists()
+    (line / 'review/d2-request.md').write_text('Check recovery after a restart.')
+    settle(line, 2, 'REVISE')
+    assert 'Check recovery after a restart.' in (line / 'in/d3.txt').read_text()
+    assert not (line / 'in/i1.txt').exists()
+
+    (line / 'snap/d3').mkdir()
+    (line / 'review/d3-findings.md').write_text('State recovered after restart.')
+    settle(line, 3, 'CONVERGED')
+    message = (line / 'in/i1.txt').read_text()
+    assert 'snap/d3/' in message and 'State recovered after restart.' in message
+    assert not (line / 'in/d4.txt').exists()
+
+
 @pytest.mark.parametrize('batch,new', [('P19-checkpoint', False), ('ordinary', True)])
 def test_prior_and_other_lines_still_advance_directly(tmp_path, batch, new):
     line=candidate(tmp_path,new=new)

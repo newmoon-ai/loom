@@ -1,5 +1,15 @@
 # Changelog · 变更记录
 
+## v0.1.0 · 2026-12-29
+
+The first tagged source release brings ten adapters into one authoring, review and replay workflow. [Try the offline example](examples/quickstart/README.md) with Python 3.11+ or [stage the engine](docs/SETUP.md) from a Git checkout. Production runs require a configured station.
+
+- New P19 tasks use `interaction-v2`. The first revision counts as round two. Review can continue until the design is accepted or the scheduler pauses for an operator.
+- The [bilingual guide](README.md) follows a repository through design, measurement, sign-off and replay. Desktop and mobile workflow diagrams have light and dark versions.
+- The [public indexes](docs/STATUS.md#public-indexes) cover 1,620 tasks and 7,001 attempts. Task archives, images and sessions live in the data repository. Each task carries its own source notices.
+
+首个代码标签包含十类适配器、[离线示例](examples/quickstart/README.zh-CN.md)和[部署指南](docs/SETUP.zh-CN.md)。[中文版首页](README.zh-CN.md)说明候选如何收敛、同一份答卷如何复判，以及公开版作答与早期交付快照的关系。只想试跑示例可以直接解压源码，准备合成引擎需要 Git 克隆。
+
 ## 2026-12-26
 
 This NewMoon AI snapshot brings the ten workspace adapters, the verifier and the delivery tools together on one branch. It includes the [offline quickstart](examples/quickstart/README.md), a [delivery specification](docs/RELEASE.md) and [aggregate results](docs/STATUS.md). The code uses Apache 2.0. Production artifacts stay in separate storage.

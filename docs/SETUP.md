@@ -33,7 +33,7 @@ A production station supplies the inputs below. The repository includes engine c
 
 | Input | What to provide |
 | --- | --- |
-| Repository | A verified [Repo2Env](https://github.com/newmoon-ai/repo2env) environment with source identity, a matching image, Dockerfile and handbook. The station importer records the input and start metadata. |
+| Repository | A verified [Repo2Env](https://huggingface.co/datasets/newmoon-ai/repo2env) environment with source identity, a matching image, Dockerfile and handbook. The station importer records the input and start metadata. |
 | Runtime | An isolated Linux amd64 Docker host with BuildKit, Compose v2 and Harbor 0.23.0. Pin base images and verify offline aliases against the digests in [the toolchain configuration](../tools/workspace/toolchains.py). |
 | Agent roles | An author, a reviewer and a separate solver path. Configure a trusted CLI and a restricted host-side model endpoint. Keep user credentials out of build contexts, agent workspaces and logs. |
 | Scheduling | An external run root, one dispatcher per queue, private evidence storage, a role isolation launcher and resource limits. The staged engine and the run root must be separate. |

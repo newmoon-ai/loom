@@ -30,7 +30,7 @@ PY
 
 | 条件 | 需要准备的内容 |
 | --- | --- |
-| 仓库环境 | 经核对的 [Repo2Env](https://github.com/newmoon-ai/repo2env) 环境，包含对应源码身份、镜像、Dockerfile 和手册。导入程序记录输入与启动元数据。 |
+| 仓库环境 | 经核对的 [Repo2Env](https://huggingface.co/datasets/newmoon-ai/repo2env) 环境，包含对应源码身份、镜像、Dockerfile 和手册。导入程序记录输入与启动元数据。 |
 | 执行环境 | 具备 BuildKit、Compose v2 和 Harbor 0.23.0 的独立 Linux amd64 Docker 主机。离线缓存要对照[工具链配置](../tools/workspace/toolchains.py)核验镜像摘要。 |
 | 模型接入 | 作者与评审各有会话，求解使用独立通道。模型凭据放在宿主机受控服务中。 |
 | 调度 | 独立的运行目录、每队列一个调度器、私有证据目录、角色隔离程序和资源限制。引擎目录与运行目录分开。 |

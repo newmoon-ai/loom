@@ -6,7 +6,7 @@
 
 The task archive has one root directory, `pkg/`. Archive members are ordinary files and directories. The build context is `pkg/environment/`. The image archive stays beside `task.tar`. A recipient can either load the image or build from source.
 
-The diagram shows the contents of the task and submission archives. All archives stay intact on disk. A task with one run has **8 files** outside the archives. Adding four more runs brings the count to **20**, with one shared task and image. The private native release also preserves separate child logs when a run used subagents. See the [annotated Chinese tree](../README.zh-CN.md#一道题里有什么).
+The diagram shows the contents of the task and submission archives. All archives stay intact on disk. A task with one run has **8 files** outside the archives. Adding four more runs brings the count to **20**, with one shared task and image. Both the public and private native releases keep any child sessions in separate files. See the [annotated Chinese tree](../README.zh-CN.md#一道题里有什么).
 
 ~~~text
 <task-id>/
@@ -62,7 +62,7 @@ The source package is frozen before measurement. The v2 exporter adds a local im
 4. Run the unchanged and reference controls. Check the per-test results and reward. An environment failure, timeout or missing verdict is an invalid measurement. Regrade saved submissions on fresh environments.
 5. Check applicable terms for upstream code, dependencies, task-specific materials and model output. Keep publication approval separate from technical validation.
 
-For a private native training run, follow [the native session checks](NATIVE-SESSIONS.md). The original v2 validator expects the signed CLI stream and its three-file layout.
+For the public dataset, use the [file index](STATUS.md#public-indexes) and the README for the selected task. For a private native training run, follow [the native session checks](NATIVE-SESSIONS.md). The original v2 validator expects the signed CLI stream and its three-file layout.
 
 For an authorized single-run v2 delivery, set `TASK` to its directory and run the following from the LOOM checkout. This verifies the content without launching Docker.
 
@@ -74,7 +74,7 @@ The [multi-run tools](../tools/p19_rollout_set.py) bind additional attempts to t
 
 ## 中文说明
 
-[中文目录树](../README.zh-CN.md#一道题里有什么)展开标注了题包和答卷，交付时仍保留原文件。一次作答共八个文件，五次作答共二十个文件。私有原生会话版还会保留独立的子代理日志。`task.tar` 中的 `pkg/environment/` 只包含 `Dockerfile` 和起始 `workspace/`。`image.tar.gz` 是作答前的镜像，可直接用 `docker load` 加载。每次作答的 `submission.tar.gz` 里，`manifest.json` 将 `files/0/` 对应到交卷时的 `/workspace`。判分的 `tests/test.sh` 和参考解的 `solution/solve.sh` 为必需入口，其余私有文件因题而异。
+[中文目录树](../README.zh-CN.md#一道题里有什么)展开标注了题包和答卷，交付时仍保留原文件。一次作答共八个文件，五次作答共二十个文件。公开版和私有原生会话版均单独保存子代理日志，按实际使用情况增加文件。`task.tar` 中的 `pkg/environment/` 只包含 `Dockerfile` 和起始 `workspace/`。`image.tar.gz` 是作答前的镜像，可直接用 `docker load` 加载。每次作答的 `submission.tar.gz` 里，`manifest.json` 将 `files/0/` 对应到交卷时的 `/workspace`。判分的 `tests/test.sh` 和参考解的 `solution/solve.sh` 为必需入口，其余私有文件因题而异。
 
 评测方先按可信清单验文件，再在隔离主机加载或重建镜像。只把题面和起始工作区交给 Agent。模型交卷后再评分。判分程序失效与答错题要分开记录。导出工具在 `task.toml` 中加入 `docker_image`。题卡的 `signed_task_sha256` 对应 `verify.json` 记录的双签原件，`task_sha256` 对应交付的 `task.tar`。移除镜像绑定后必须能逐字节还原双签原件。
 

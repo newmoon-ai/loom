@@ -11,11 +11,13 @@
   <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; <a href="#从仓库到题目">工作流</a> · <a href="#十类任务">十类任务</a> · <a href="#一道题里有什么">交付结构</a>
 </p>
 
-**LOOM 把能运行的仓库做成可重复判分的编程题。** 作者设计任务，评审用反例检验判据，求解器在隔离环境中交卷。拿到题包、起始镜像和作答记录，就能对同一份答卷独立复判。
+**LOOM 让十类编程任务共用一套出题、验证与评估流程。** 给定可运行的仓库和任务类型，作者 Agent 设计题目，评审 Agent 用反例检验方案和测试。求解器在隔离环境中交卷，评测方可以在新环境中复判同一份答卷。
+
+[代码 v0.1.0](CHANGELOG.md) · [542 个仓库](docs/STATUS.md) · [1,620 道题](#十类任务) · [7,001 次作答](#作答与训练数据)
 
 - **[试跑示例](#试跑一道题)**　在 Linux 或 macOS 上用 Python 3.11+ 离线打包一道题，给三份现成答卷判分。无需 Docker、网络或密钥。
 - **[用自己的仓库](#接入自己的环境)**　用 Linux、Git、Python 3.11+ 和 PyYAML [准备引擎](#准备引擎)。[生成新题](#生成新题)还需已验证的仓库环境、Docker、Harbor、模型和执行站配置。
-- **[获取数据](#获取数据)**　在浏览器里查 [1,620 道题](https://huggingface.co/datasets/newmoon-ai/loom)。读取训练轨迹的示例只需 Python 3.10+ 和 `huggingface_hub`。
+- **[获取数据](#获取数据)**　从 [Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) 取一道题复跑，或只读训练轨迹。读取示例需要 Python 3.10+ 和 `huggingface_hub`。
 
 <details id="目录">
 <summary><strong>目录</strong></summary>
@@ -35,12 +37,20 @@
 <details id="更新">
 <summary><strong>更新</strong></summary>
 
+- **2026/12/29**　[代码 v0.1.0](CHANGELOG.md) 加入中英文试跑指南和手机端流程图，说明[候选何时收敛](#双-agent-对抗)、如何复判，以及怎样[核对公开数据](docs/STATUS.md#public-indexes)。
 - **2026/12/27**　画出[共用流程与题型适配](#统一基建与题型适配)、[作者与评审的返修路径](#从仓库到题目)和[交付文件的内部结构](#一道题里有什么)。
 - **2026/12/26**　加入[离线示例](#试跑一道题)、[影片与宣传图](docs/media/README.md)、[十类任务统计](docs/data/pipelines.csv)和[语言分布](docs/data/languages.csv)。
 
 </details>
 
 ## 试跑一道题
+
+已有源码可跳过克隆。第一次使用可以先取这个版本。
+
+~~~sh
+git clone --branch v0.1.0 --depth 1 https://github.com/newmoon-ai/loom.git
+cd loom
+~~~
 
 在仓库根目录用 Python 3.11+ 运行，输出目录必须尚不存在。只用标准库即可将压缩协商题**打包、解包并给三份现成答卷判分**。示例在本机执行仓库自带代码，请勿把陌生答卷交给它。出题和真实求解另见[生成新题](#生成新题)。
 
@@ -84,15 +94,15 @@ python -IB tools/p19_stage.py "$campaign/engine"
 
 正式出题前，先完成 [`P19-checkpoint` 执行站配置](docs/SETUP.zh-CN.md#运行真实合成)。
 
-1. **导入可验证环境。** 从 [Repo2Env](https://github.com/newmoon-ai/repo2env) 起步，由执行站的导入程序记录源码版本、对应镜像、Dockerfile、手册、启动和接收证据。仅有 Git 地址或镜像还缺这些记录。
+1. **导入可验证环境。** 从 [Repo2Env](https://huggingface.co/datasets/newmoon-ai/repo2env) 起步，由执行站的导入程序记录源码版本、对应镜像、Dockerfile、手册、启动和接收证据。仅有 Git 地址或镜像还缺这些记录。
 2. **准备执行环境与角色。** 使用隔离的 Linux amd64 主机、Docker BuildKit、Compose v2、Harbor 0.23.0 和[指定工具链](tools/workspace/toolchains.py)。作者与评审分会话，另配受信任的 CLI 和独立的 [DeepSeek V4.1 Flash 求解器](tools/workspace/runner.py)，将求解器推理强度设为 `max`。运行方配置模型访问、角色隔离、私有存储，每个队列只用一个调度器。
 3. **先选一个[题型](#十类任务)。** [部署参数](docs/P19-WORKSPACE.md#部署)和接收记录就绪后，[`new_line.sh`](core/tools/new_line.sh) 核对原料并生成第一轮提示，[`loomd.py`](core/tools/loomd.py) 调度各轮。沿[实际流程](#从仓库到题目)跟进到[接收复验](docs/RELEASE.md)。
 
-[环境变量模板](core/loom.env.example) · [Repo2Env 缺陷修复接入示例](https://github.com/newmoon-ai/repo2env/tree/eea949201dc8b5926367bc07319d11eb9b3fbee7/examples/bugfix/loom01)
+从 [Repo2Env 的 gorilla/handlers 环境](https://huggingface.co/datasets/newmoon-ai/repo2env#try-gorilla-handlers)到 [LOOM 题卡](https://huggingface.co/datasets/newmoon-ai/loom/blob/main/01-缺陷修复/p19-01-gorilla__handlers/task.json)，可以追踪同一仓库如何变成一道题。`upstream_commit` 记录上游版本，`workspace_commit` 记录作答起点。运行配置见[环境变量模板](core/loom.env.example)。
 
 ## 获取数据
 
-[Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) · [题目索引](https://huggingface.co/datasets/newmoon-ai/loom/resolve/main/index/tasks.csv) · [作答索引](https://huggingface.co/datasets/newmoon-ai/loom/resolve/main/index/rollouts.csv) · [文件大小与校验值](https://huggingface.co/datasets/newmoon-ai/loom/resolve/main/index/files.csv)
+[Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) · [题目索引](https://huggingface.co/datasets/newmoon-ai/loom/resolve/03620466c2031df748119e332cb8ea3cbc83cf88/index/tasks.csv) · [作答索引](https://huggingface.co/datasets/newmoon-ai/loom/resolve/03620466c2031df748119e332cb8ea3cbc83cf88/index/rollouts.csv) · [文件大小与校验值](https://huggingface.co/datasets/newmoon-ai/loom/resolve/03620466c2031df748119e332cb8ea3cbc83cf88/index/files.csv)
 
 - **复现评分。** 先取 [gorilla/handlers 修复题](https://huggingface.co/datasets/newmoon-ai/loom/tree/main/01-缺陷修复/p19-01-gorilla__handlers)，下载约 323 MB。在装有 Harbor 的隔离 Docker 主机上按[复跑说明](https://huggingface.co/datasets/newmoon-ai/loom#replay-a-bug-fix)操作。请用该题自己的 `image.tar.gz` 和 `task.tar`，LOOM 已根据上游环境制作了新的答题起点。
 - **训练用轨迹。** 可先[读取一个分包](https://huggingface.co/datasets/newmoon-ai/loom#read-one-training-shard)，无需 Docker 或模型。十个压缩分包合计约 **934 MB**，索引另计。[7,001 次作答](#作答与训练数据)与题目目录中的记录重合，每次只取一份。
@@ -116,7 +126,9 @@ python -IB tools/p19_stage.py "$campaign/engine"
 
 ### 双 Agent 对抗
 
-**候选阶段先验证设计。** 作者在原环境中实测一条能区分对错的关键路径，提出任务和验收办法。评审选取最可能推翻方案的假设独立验证。证据不足时，评审把具体问题退回作者。新开的 P19 任务若启用[第二轮设计核验](docs/P19-WORKSPACE.md#候选阶段的第二轮)，即使首轮已达成一致，双方也要再改变一个条件做验证。
+**候选怎么收敛？** 作者先在仓库里验证一个真实需求，提出任务和验收办法。评审独立寻找最省事的正确解法。若起始工程已经替求解器做了关键工作，作者可以换一个更值得解决的问题。合理的简便解法也应当得分。
+
+新 P19 任务默认至少做两轮候选评审。首轮通过后，双方再核实最不确定的假设。首轮退修时，返修就算第二轮。第二轮仍有争议，可以继续到第三轮及以后。默认六轮仍未收敛时暂停，交给协调方处理。[候选调度规则](docs/P19-WORKSPACE.md#候选阶段的第二轮) · [十类选题示例](docs/P19-DIRECTIONS.zh-CN.md)
 
 **实现阶段还要检验判分器。** 作者写好题面、起始工作区、测试和参考解，封存题包并从包内重建。评审先从公开要求推导预期，再用反例挑战参考解和判据。
 
@@ -137,7 +149,7 @@ python -IB tools/p19_stage.py "$campaign/engine"
 | 阶段 | 入口与关键条件 |
 | --- | --- |
 | 准备与派单 | [`new_line.sh`](core/tools/new_line.sh) 调用 [`p19_input.py`](core/tools/p19_input.py) 核对原料并生成首轮输入。[`loomd.py`](core/tools/loomd.py) 根据每题的轮次和判决派单。 |
-| 设计迭代 | [作者](core/tools/cand_round.sh)提交候选，[评审](core/tools/review_round.sh)独立验证。[分阶段提示词](tools/workspace/prompt.py)界定本轮要验证什么。[`settle_verdict.sh`](core/tools/settle_verdict.sh) 把 `REVISE` 送回候选轮，`CONVERGED` 转入实现。 |
+| 设计迭代 | [作者](core/tools/cand_round.sh)提出候选，[评审](core/tools/review_round.sh)独立验证。[提示词](tools/workspace/prompt.py)随阶段变化。[判决处理](core/tools/settle_verdict.sh)保留原判，[下一轮输入](core/tools/compose_round.py)决定继续核验还是进入实现。 |
 | 封包与初审 | [`p19_author.py`](tools/p19_author.py) 调用 [`package.prepare`](tools/workspace/package.py) 封包、重建、登记摘要。[`workspace_coordinator.py`](tools/workspace_coordinator.py) 核对候选记录和归档，评审给出的 `TRIAL` 许可只对这一版有效。 |
 | 实测与复判 | [`trial.run`](tools/workspace/trial.py) 先做两组对照，再调用 [`runner.single`](tools/workspace/runner.py)。它依次作答、保存、复判。`compare` 同时核对题包、答卷、用例结果和得分。 |
 | 签收与导出 | [`evidence.final`](tools/workspace/evidence.py) 核验独立会话、初审记录和双签。`READY` 之后，[`p19_emit.py`](tools/p19_emit.py) 保留签字题包和首次作答的三个文件。[`p19_receive.py`](tools/p19_receive.py) 生成接收证据，[`release.export`](tools/workspace/release.py) 生成 v2 交付。 |
@@ -150,7 +162,7 @@ python -IB tools/p19_stage.py "$campaign/engine"
 
 ## 统一基建与题型适配
 
-[Repo2Env](https://github.com/newmoon-ai/repo2env) 提供带源码、工具链和运行手册的仓库环境。作者可以取出子系统、构造缺陷、补写测试和夹具。上游没有现成测试时，也可以围绕真实使用场景自己设计验证办法。
+[Repo2Env](https://huggingface.co/datasets/newmoon-ai/repo2env) 提供带源码、工具链和运行手册的仓库环境。作者可以取出子系统、构造缺陷、补写测试和夹具。上游没有现成测试时，也可以围绕真实使用场景自己设计验证办法。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-zh-dark.svg">
@@ -186,9 +198,9 @@ python -IB tools/p19_stage.py "$campaign/engine"
 
 ## 十类任务
 
-每类题按不同的行为验收，具体检查和数据随题包冻结。题量与作答数来自 [2026/12/26 的交付快照](docs/STATUS.md)。
+具体检查和数据随题包冻结。下表保留[2026/12/26 的交付快照](docs/STATUS.md)，最后一列与[公开索引](docs/STATUS.md#public-indexes)的作答数一致。两列作答有重叠，不能相加。
 
-| 类别 | 判分要验证什么 | 题数 | 交付作答 | 训练轨迹 |
+| 类别 | 判分要验证什么 | 题数 | 原交付作答 | 公开作答 |
 | --- | --- | ---: | ---: | ---: |
 | 01 缺陷修复 | 重放触发故障的操作，检查问题已修复且原有行为仍正常 | 103 | 491 | 494 |
 | 02 功能开发 | 从公开入口调用新功能，核对结果、错误处理和旧接口兼容性 | 245 | 1,005 | 1,036 |
@@ -235,9 +247,9 @@ Go 352 题、Ruby 294 题、Python 287 题、Rust 220 题、C 164 题、C++ 152 
 
 ### 作答与训练数据
 
-上表采用 12 月 26 日快照。当时 1,294 道题各有 5 次作答，326 道各有 1 次，合计 **6,796 次**。训练快照还包括 **205 次**复验作答，共 **7,001 次**。两列有重叠。
+12 月 26 日的交付目录里，1,294 道题各有 5 次作答，326 道各有 1 次，共 **6,796 次**。再加上 **205 次**单独复验的作答，共 **7,001 次**。
 
-[公开数据集](https://huggingface.co/datasets/newmoon-ai/loom)已把这 205 次复验作答补到各题目录。每次都有[原生会话](docs/NATIVE-SESSIONS.md)、提交和评分。公开版仅在 13 份会话的工具返回中替换了临时通信令牌并更新校验值。题目目录与训练分包里的同一份会话逐字节一致。
+公开版把这 205 次复验作答归回各自的题目，每题有 1 到 5 次作答。每次都能找到[会话、提交和评分](docs/NATIVE-SESSIONS.md)。13 份公开会话的工具返回替换了临时通信令牌，校验值随之更新。题目目录和训练分包中的同一份会话逐字节一致。
 
 训练快照保留了 6,605 条满分和 396 条未满分的轨迹。这个比例描述已收录的作答，不能用来估算新模型首次作答的成功率。完整镜像、生产题包和训练轨迹由数据仓单独管理。划分训练集和评测集时，把同一来源仓库及其关联变体放在同一侧。
 
@@ -314,6 +326,7 @@ Go 352 题、Ruby 294 题、Python 287 题、Rust 220 题、C 164 题、C++ 152 
   author = {{NewMoon AI}},
   title  = {{LOOM}},
   year   = {2026},
+  version = {0.1.0},
   url    = {https://github.com/newmoon-ai/loom}
 }
 ~~~

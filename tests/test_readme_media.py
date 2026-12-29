@@ -2,6 +2,8 @@
 import hashlib
 from pathlib import Path
 import re
+import subprocess
+import sys
 from xml.etree import ElementTree as ET
 
 import pytest
@@ -56,8 +58,8 @@ def test_media_in_readme(language):
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     assert (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (1920, 1080)
     for variant in ("", "-dark"):
-        for stem in ("hero", "system"):
-            name = f"{stem}-{language}{variant}.svg"
+        for asset in ("hero-{}", "system-{}", "rounds-{}", "rounds-{}-mobile"):
+            name = f"{asset.format(language)}{variant}.svg"
             assert "docs/media/" + name in text
             svg = (MEDIA / name).read_text()
             assert "prefers-reduced-motion" in svg
@@ -69,3 +71,8 @@ def test_media_in_readme(language):
                 for key, value in el.attrib.items():
                     if key.split("}")[-1] == "href":
                         assert value.startswith("#") and value[1:] in ids
+
+
+def test_workflow_source_matches_shipped_assets():
+    subprocess.run([sys.executable, "-IB", str(ROOT / "assets/render_rounds.py"), "--check"],
+                   cwd=ROOT, check=True)

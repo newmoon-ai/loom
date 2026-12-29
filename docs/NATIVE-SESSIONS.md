@@ -2,6 +2,12 @@
 
 [交付格式](RELEASE.md) · [统计口径](STATUS.md) · [导出与校验工具](../tools/p19_native_sessions.py)
 
+## 公开下载与私有原件 · Public and private copies
+
+[公开版](https://huggingface.co/datasets/newmoon-ai/loom)中 13 份主会话的工具返回替换了临时通信令牌，相关校验值已更新。下载后对照公开版清单核验。公开版的题目目录和训练分包按同一会话提供相同字节。下文的原件逐字节比对只适用于私有采集归档。
+
+The [public release](https://huggingface.co/datasets/newmoon-ai/loom) replaces temporary communication tokens in tool output in 13 primary sessions and updates their checksums. Verify downloads against the public manifest. The same public session has identical bytes in a task folder and in a training shard. Comparisons against the original capture below apply to the private archive.
+
 ## 从一道题找到原始文件
 
 在私有数据仓的一道题下打开 `rollout/run-001/session.jsonl`。这是 Claude Code 在这次作答期间写下的事件日志。主文件只改了文件名，保留了原始字节。其他独立尝试放在同题的 `run-002/` 等目录。

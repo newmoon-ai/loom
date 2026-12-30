@@ -1,10 +1,29 @@
 cff-version: 1.2.0
-message: "If LOOM helped your research, please cite this software."
+message: "If LOOM helped your research, please cite the technical report and software."
 title: "LOOM"
 type: software
 version: "0.1.0"
 date-released: 2026-12-29
 authors:
-  - name: "NewMoon AI"
+  - family-names: "Zeng"
+    given-names: "Weijun"
+    affiliation: "NewMoon AI"
+  - family-names: "Li"
+    given-names: "Jiani"
+    affiliation: "NewMoon AI"
 repository-code: "https://github.com/newmoon-ai/loom"
 license: MIT
+preferred-citation:
+  type: report
+  title: "LOOM: A General-Purpose Data System Design for Pushing Verifiable Environments to the Capability Frontier"
+  authors:
+    - family-names: "Zeng"
+      given-names: "Weijun"
+      affiliation: "NewMoon AI"
+    - family-names: "Li"
+      given-names: "Jiani"
+      affiliation: "NewMoon AI"
+  year: 2026
+  institution:
+    name: "NewMoon AI"
+  url: "https://github.com/newmoon-ai/loom"

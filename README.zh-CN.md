@@ -8,7 +8,7 @@
 <p align="center"><strong>LOOM · 可验证环境中的通用编程任务数据系统</strong></p>
 
 <p align="center">
-  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; 论文（arXiv 即将发布） · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom">ModelScope</a>
+  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; 论文（arXiv 审核中） · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom">ModelScope</a>
 </p>
 
 我们在构建多种 Agent 数据管线时发现，绝大多数流程高度相似且可以复用。构建通用的数据基建与评估适配机制，是推动 Agent 时代数据系统演进的关键：通用数据基建的每次迭代都能同时提升各类数据管线的合成质量，通用的评估适配机制则能够把 Benchmark 的要求或目标能力直接落入数据系统。
@@ -209,15 +209,15 @@ python3 -IB tools/p19_delivery.py export "$SIGNED_DIR" \
 
 ## 引用
 
-如果 LOOM 对你的研究有帮助，欢迎[引用本项目](CITATION.cff)（技术报告 arXiv 链接发布后将同步更新）：
+如果 LOOM 对你的研究有帮助，欢迎引用我们的技术报告（arXiv 编号公开后将同步补全）与[代码项目](CITATION.cff)：
 
 ~~~bibtex
-@misc{newmoonai2026loom,
-  author  = {{NewMoon AI}},
-  title   = {{LOOM}},
-  year    = {2026},
-  version = {0.1.0},
-  url     = {https://github.com/newmoon-ai/loom}
+@misc{zeng2026loom,
+  author = {Weijun Zeng and Jiani Li},
+  title  = {{LOOM}: A General-Purpose Data System Design for Pushing Verifiable Environments to the Capability Frontier},
+  year   = {2026},
+  note   = {NewMoon AI Technical Report; submitted to arXiv},
+  url    = {https://github.com/newmoon-ai/loom}
 }
 ~~~
 

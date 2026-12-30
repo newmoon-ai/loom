@@ -8,7 +8,7 @@
 <p align="center"><strong>LOOM · A general data system for coding tasks in verifiable environments</strong></p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; Paper (arXiv, coming soon) · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom">ModelScope</a>
+  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; Paper (arXiv, submitted) · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom">ModelScope</a>
 </p>
 
 While building multiple Agent data pipelines, we found that most of the workflow is similar and reusable. Building shared data infrastructure and a general evaluation adaptation mechanism is the key to advancing data systems in the Agent era: every improvement to the shared infrastructure lifts synthesis quality across every pipeline at once, and a general adaptation mechanism translates benchmark requirements or target capabilities directly into the data system.
@@ -209,15 +209,15 @@ See [setup instructions](docs/SETUP.md) and [station deployment](docs/P19-WORKSP
 
 ## Citation
 
-If LOOM helps your research, please [cite the project](CITATION.cff) (the technical report arXiv link will be added once published):
+If LOOM helps your research, please cite our technical report (arXiv ID will be added once announced) and [software](CITATION.cff):
 
 ~~~bibtex
-@misc{newmoonai2026loom,
-  author  = {{NewMoon AI}},
-  title   = {{LOOM}},
-  year    = {2026},
-  version = {0.1.0},
-  url     = {https://github.com/newmoon-ai/loom}
+@misc{zeng2026loom,
+  author = {Weijun Zeng and Jiani Li},
+  title  = {{LOOM}: A General-Purpose Data System Design for Pushing Verifiable Environments to the Capability Frontier},
+  year   = {2026},
+  note   = {NewMoon AI Technical Report; submitted to arXiv},
+  url    = {https://github.com/newmoon-ai/loom}
 }
 ~~~
 

@@ -53,6 +53,40 @@ def check_table(text):
     assert snap["snapshot"].replace("-", "/") in text
 
 
+def check_merged_table(text):
+    """Require one visible, ordered 6-column row per lane and a matching total."""
+    lines = visible(text).splitlines()
+    pipelines = rows("pipelines.csv")
+    snap = metrics()
+    table = []
+    pct_sum = 0.0
+    for line in lines:
+        if not re.match(r"^\|\s*\d\d\s", line):
+            continue
+        row = [x.strip() for x in line[1:-1].split("|")]
+        assert line.endswith("|") and len(row) == 6
+        assert row[0][3:].strip()
+        table.append((row[0][:2], row[1], row[2], row[3], row[4], row[5]))
+    assert len(table) == len(pipelines), "The README omits or duplicates a lane"
+    for got, item in zip(table, pipelines):
+        lane, adapter_cell, req_cell, scoring_cell, tasks_cell, pct_cell = got
+        expected_scoring = "`ratio`" if item["pipeline"] in {"04", "05"} else "`binary`"
+        expected_adapter = f"adapters/{item['pipeline']}-{item['category']}/ADAPTER.toml"
+        expected_pct = f"{int(item['tasks']) / snap['tasks'] * 100:.1f}%"
+        assert lane == item["pipeline"]
+        assert expected_adapter in adapter_cell
+        assert "tools/workspace/lanes.json" in req_cell
+        assert scoring_cell == expected_scoring
+        assert tasks_cell == format(int(item["tasks"]), ",")
+        assert pct_cell == expected_pct
+        pct_sum += float(pct_cell[:-1])
+    assert abs(pct_sum - 100.0) < 1e-9, f"Displayed percentages sum to {pct_sum}"
+    total = f"| **{snap['tasks']:,}** | **100.0%** |"
+    assert sum(line.endswith(total) and str(snap["source_repositories"]) in line
+               for line in lines) == 1
+    assert snap["snapshot"].replace("-", "/") in text
+
+
 def test_snapshot_arithmetic_and_coverage():
     snap = metrics()
     pipelines = rows("pipelines.csv")
@@ -83,7 +117,10 @@ def test_snapshot_arithmetic_and_coverage():
 @pytest.mark.parametrize("filename", ["README.md", "README.zh-CN.md"])
 def test_readme_status(filename):
     text = (ROOT / filename).read_text(encoding="utf-8")
-    check_table(text)
+    if filename == "README.zh-CN.md":
+        check_merged_table(text)
+    else:
+        check_table(text)
     anchors = set(re.findall(r'<details id="([^"]+)">', text))
     anchors.update(re.sub(r"\s+", "-", heading.lower())
                    for heading in re.findall(r"^#{2,3} (.+)$", text, flags=re.M))
@@ -109,6 +146,13 @@ def test_readme_status_detects_drift_and_missing_rows():
                 "<details>\n" + line + "\n</details>"):
         with pytest.raises(AssertionError):
             check_table(text.replace(line, bad))
+    zh_text = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
+    zh_line = next(line for line in zh_text.splitlines() if line.startswith("| 04 "))
+    for bad in ("", zh_line + "\n" + zh_line, zh_line.rsplit("|", 2)[0] + "| 0.0% |",
+                "<!-- " + zh_line + " -->", "~~~\n" + zh_line + "\n~~~",
+                "<details>\n" + zh_line + "\n</details>"):
+        with pytest.raises(AssertionError):
+            check_merged_table(zh_text.replace(zh_line, bad))
 
 
 if __name__ == "__main__":

@@ -333,6 +333,6 @@ If you use LOOM in your research, please [cite the software](CITATION.cff).
 
 ## License
 
-LOOM uses the [Apache 2.0 license](LICENSE). Upstream code, dependencies, images and model outputs retain their own terms. The [button artwork](assets/LICENSE-Repo2Env) comes from Repo2Env under the MIT license. See [NOTICE](NOTICE).
+LOOM uses the [MIT license](LICENSE). Upstream code, dependencies, images and model outputs retain their own terms. The [button artwork](assets/LICENSE-Repo2Env) comes from Repo2Env under the MIT license. See [NOTICE](NOTICE).
 
 [↑ Back to contents](#contents)

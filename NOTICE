@@ -1,5 +1,5 @@
 Loom
-Copyright 2026 Zeng Weijun
+Copyright 2026 NewMoon AI
 
 本项目的交付格式与判分契约参照以下公开项目的实际做法（对照与出处见 docs/FORMAT.md）：
   Harbor / Terminal-Bench (harbor-framework)      Harbor 任务目录、separate 判据、reward 文件

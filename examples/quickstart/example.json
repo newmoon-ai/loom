@@ -3,7 +3,7 @@
   "source": "examples/quickstart",
   "included_in_snapshot": false,
   "platform": "linux/amd64",
-  "task_sha256": "149f1161eb4c08208453f48e685e5f6d5895085e8297a860b46d025b5a7dc843",
+  "task_sha256": "98f93efe4d5c5002a3ccd7143fe278fb26c85f1587d836c80dfa819e81f3dd1f",
   "checks": 8,
   "controls": {
     "starter":   { "passed": 4, "reward": 0 },

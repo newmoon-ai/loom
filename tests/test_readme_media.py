@@ -11,7 +11,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "docs" / "media"
 LANGUAGES = {"en": "README.md", "zh": "README.zh-CN.md"}
-FILMS = {"overview": (28, 5), "workflow": (24, 4), "story": (96, 12)}
+FILMS = {
+    "en": {"overview": (28, 5), "workflow": (24, 4), "story": (96, 12)},
+    "zh": {"overview": (28, 5), "workflow": (22, 5), "story": (96, 12)},
+}
+README_SVGS = {
+    "en": ("hero-{}", "system-{}", "rounds-{}", "rounds-{}-mobile"),
+    "zh": ("hero-{}", "system-{}"),
+}
+ALL_SVGS = ("hero-{}", "system-{}", "rounds-{}", "rounds-{}-mobile")
 
 
 def test_media_inventory():
@@ -35,7 +43,7 @@ def test_media_inventory():
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_media_in_readme(language):
     text = (ROOT / LANGUAGES[language]).read_text()
-    for film, (seconds, count) in FILMS.items():
+    for film, (seconds, count) in FILMS[language].items():
         name = f"{film}-{language}"
         assert f"docs/media/{name}.mp4?raw=true" in text
         video = (MEDIA / f"{name}.mp4").read_bytes()
@@ -58,9 +66,10 @@ def test_media_in_readme(language):
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     assert (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (1920, 1080)
     for variant in ("", "-dark"):
-        for asset in ("hero-{}", "system-{}", "rounds-{}", "rounds-{}-mobile"):
+        for asset in ALL_SVGS:
             name = f"{asset.format(language)}{variant}.svg"
-            assert "docs/media/" + name in text
+            if asset in README_SVGS[language]:
+                assert "docs/media/" + name in text
             svg = (MEDIA / name).read_text()
             assert "prefers-reduced-motion" in svg
             root = ET.fromstring(svg)

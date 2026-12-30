@@ -17,15 +17,9 @@
 
 ## 影片 / Films
 
-| 内容 / Film | 中文 | English | 时长 / Length |
-| --- | --- | --- | --- |
-| 通用数据基建与评估适配机制 / Shared infrastructure and adapters | [短片](overview-zh.mp4?raw=true) · [字幕](overview-zh.vtt) · [动图](overview-zh.gif) | [Overview](overview-en.mp4?raw=true) · [Captions](overview-en.vtt) · [GIF](overview-en.gif) | 0:25 |
-| 以 gorilla/handlers 演示全流程 / From repository to task | [流程](workflow-zh.mp4?raw=true) · [字幕](workflow-zh.vtt) | [Workflow](workflow-en.mp4?raw=true) · [Captions](workflow-en.vtt) | 0:22 |
-| 通用基建完整介绍 / LOOM walkthrough | [详解](story-zh.mp4?raw=true) · [字幕](story-zh.vtt) · [封面](story-poster-zh.jpg) | [Walkthrough](story-en.mp4?raw=true) · [Captions](story-en.vtt) · [Cover](story-poster-en.jpg) | 1:16 |
+为保持代码仓库克隆轻量化，完整 H.264 演示影片与动图已移出 Git 主分支；本目录保留全部矢量交互架构图（SVG）与宣传封面。
 
-所有影片均采用 H.264 编码：概览与完整介绍为 1600 × 900、30 帧每秒，工作流动画为 1440 × 756；配原创合成配乐与画面解说，可静音观看。需要外挂字幕时，把同名 WebVTT 文件和 MP4 放在一起。概览短片由 NewMoon AI 品牌镜头（`codestorm`、`thread`、`wordring`、`moon`）填入 LOOM 源码剪辑而成；动图为 720 × 405、5 帧每秒的轻量循环预览。
-
-All films use H.264 encoding: overview and walkthrough are 1600 × 900 at 30 fps, and workflow animations are 1440 × 756. Each includes an original synthesized score and on-screen explanations so it can be watched muted. Keep each WebVTT file beside its matching MP4 for external captions. The overview film is cut from NewMoon AI studio shots (`codestorm`, `thread`, `wordring`, `moon`) fed with LOOM source code; its README GIF is a lightweight 720 × 405, 5 fps looping preview.
+To keep repository clones lightweight, full H.264 demo films and GIFs are archived outside the main Git tree; all animated SVG architecture diagrams and posters remain in this folder.
 
 ## 宣传图 / Posters
 
@@ -42,4 +36,4 @@ All films use H.264 encoding: overview and walkthrough are 1600 × 900 at 30 fps
 
 - NewMoon AI 提供字标、月面版画、星轨和图标。项目名称、标志和品牌图形沿用 NewMoon AI 的使用规则。
 - NewMoon AI artwork and wordmarks retain their brand terms. The films use Tinos, Lato and system CJK/monospace fallbacks. Scores are synthesized with the brand toolkit's `tone.py`. No voice recording or production trace is included.
-- [SHA-256](SHA256SUMS) covers the 36 files listed in the media manifest. Use `sha256sum -c SHA256SUMS` from this folder to check a local copy.
+- [SHA-256](SHA256SUMS) covers the 22 files listed in the media manifest. Use `sha256sum -c SHA256SUMS` from this folder to check a local copy.

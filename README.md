@@ -49,14 +49,12 @@ This project uses [Repo2Env](https://github.com/newmoon-ai/repo2env) for all ver
 
 ### Shared infrastructure design
 
-<a href="docs/media/workflow-en.mp4?raw=true">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-en-dark.svg">
-    <img alt="LOOM 22-second end-to-end workflow animation using gorilla/handlers: a Repo2Env superset environment enters the shared data infrastructure, Author and Reviewer agents run five stages including revision loops, export a standard Harbor package, and adapt upward to ten coding task pipelines." src="docs/media/system-en.svg" width="100%">
-  </picture>
-</a>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-en-dark.svg">
+  <img alt="LOOM 22-second end-to-end workflow animation using gorilla/handlers: a Repo2Env superset environment enters the shared data infrastructure, Author and Reviewer agents run five stages including revision loops, export a standard Harbor package, and adapt upward to ten coding task pipelines." src="docs/media/system-en.svg" width="100%">
+</picture>
 
-[Replay animation](docs/media/system-en.svg) · [Still image](docs/media/system-en.svg#still) · [Dark version](docs/media/system-en-dark.svg) · [Workflow video 0:22](docs/media/workflow-en.mp4?raw=true)
+[Replay animation](docs/media/system-en.svg) · [Still image](docs/media/system-en.svg#still) · [Dark version](docs/media/system-en-dark.svg)
 
 Using the real repository `gorilla/handlers` (`01-bugfix`), the animation walks end to end from a Repo2Env superset image through the two-agent, five-stage shared infrastructure to a standard Harbor task package and upward into the ten coding task pipelines.
 

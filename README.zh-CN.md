@@ -49,14 +49,12 @@
 
 ### 统一基建设计
 
-<a href="docs/media/workflow-zh.mp4?raw=true">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-zh-dark.svg">
-    <img alt="LOOM 20 秒端到端工作流动画：以 gorilla/handlers 为例，展示 Repo2Env 超集环境进入统一数据基建，由 Author 与 Reviewer 推进五个阶段（含退修闭环），产出标准 Harbor 任务包并向上适配扩展 10 类编程任务流水线。" src="docs/media/system-zh.svg" width="100%">
-  </picture>
-</a>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-zh-dark.svg">
+  <img alt="LOOM 20 秒端到端工作流动画：以 gorilla/handlers 为例，展示 Repo2Env 超集环境进入统一数据基建，由 Author 与 Reviewer 推进五个阶段（含退修闭环），产出标准 Harbor 任务包并向上适配扩展 10 类编程任务流水线。" src="docs/media/system-zh.svg" width="100%">
+</picture>
 
-[重看动画](docs/media/system-zh.svg) · [查看静态图](docs/media/system-zh.svg#still) · [深色版](docs/media/system-zh-dark.svg) · [工作流视频 0:22](docs/media/workflow-zh.mp4?raw=true)
+[重看动画](docs/media/system-zh.svg) · [查看静态图](docs/media/system-zh.svg#still) · [深色版](docs/media/system-zh-dark.svg)
 
 以真实仓库 `gorilla/handlers`（`01-bugfix`）为例，动画完整演示一次从 Repo2Env 超集镜像进入双 Agent 五阶段基建、产出标准 Harbor 任务包，再向上适配至 10 类编程任务流水线的全过程。
 

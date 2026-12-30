@@ -31,8 +31,10 @@ def tracked():
 
 
 def stage(dest):
-    dest=dest.absolute()
-    need(dest.resolve()==dest and not dest.exists() and not dest.is_relative_to(ROOT),
+    raw=dest.absolute()
+    need(not raw.is_symlink(),'provide a new engine directory outside the source checkout')
+    dest=raw.resolve()
+    need(not dest.exists() and not dest.is_relative_to(ROOT),
          'provide a new engine directory outside the source checkout')
     dest.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:

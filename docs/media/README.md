@@ -19,11 +19,11 @@
 
 | 内容 / Film | 中文 | English | 时长 / Length |
 | --- | --- | --- | --- |
-| 一次修复经得起第二个请求吗？ / Did the patch hold? | [短片](overview-zh.mp4?raw=true) · [字幕](overview-zh.vtt) · [动图](overview-zh.gif) | [Overview](overview-en.mp4?raw=true) · [Captions](overview-en.vtt) · [GIF](overview-en.gif) | 0:28 |
+| 通用数据基建与评估适配机制 / Did the patch hold? | [短片](overview-zh.mp4?raw=true) · [字幕](overview-zh.vtt) · [动图](overview-zh.gif) | [Overview](overview-en.mp4?raw=true) · [Captions](overview-en.vtt) · [GIF](overview-en.gif) | 0:22 / 0:28 |
 | 以 gorilla/handlers 演示全流程 / From repository to delivery | [流程](workflow-zh.mp4?raw=true) · [字幕](workflow-zh.vtt) | [Workflow](workflow-en.mp4?raw=true) · [Captions](workflow-en.vtt) | 0:22 / 0:24 |
 | 同一题包，三份答卷 / One task, three submissions | [详解](story-zh.mp4?raw=true) · [字幕](story-zh.vtt) · [封面](story-poster-zh.jpg) | [Walkthrough](story-en.mp4?raw=true) · [Captions](story-en.vtt) · [Cover](story-poster-en.jpg) | 1:36 |
 
-视频采用 1600 × 900、24 帧每秒的 H.264，配有原创器乐与画面解说；其中 `workflow-zh.mp4` 为 1440 × 756 工作流动画导出（22 秒）。可以静音观看。需要外挂字幕时，把同名 WebVTT 文件和 MP4 放在一起。
+视频采用 1600 × 900、24 帧每秒的 H.264，配有原创器乐与画面解说；其中 `overview-zh.mp4` 为 1600 × 900、30 fps（22 秒），`workflow-zh.mp4` 为 1440 × 756 工作流动画导出（22 秒）。可以静音观看。需要外挂字幕时，把同名 WebVTT 文件和 MP4 放在一起。
 
 Each film includes on-screen explanations, chapters and an original instrumental score. The MP4 files use H.264 at 1600 × 900 and 24 fps. For separate text captions, keep each WebVTT file beside its matching video.
 

@@ -13,7 +13,7 @@ MEDIA = ROOT / "docs" / "media"
 LANGUAGES = {"en": "README.md", "zh": "README.zh-CN.md"}
 FILMS = {
     "en": {"overview": (28, 5), "workflow": (24, 4), "story": (96, 12)},
-    "zh": {"overview": (28, 5), "workflow": (22, 5), "story": (96, 12)},
+    "zh": {"overview": (22, 4), "workflow": (22, 5), "story": (96, 12)},
 }
 README_SVGS = {
     "en": ("hero-{}", "system-{}", "rounds-{}", "rounds-{}-mobile"),

@@ -3,7 +3,7 @@
   <picture>
     <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/media/hero-zh-dark.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hero-zh.svg">
-    <img alt="LOOM 宣传短片：基于 Repo2Env 可验证环境，双 Agent 沿五阶段统一基建扩展 10 条编程任务数据管线。点击播放有声版。" src="docs/media/overview-zh.gif" width="100%">
+    <img alt="LOOM 22 秒宣传短片：通用数据基建与评估适配机制，基于 Repo2Env 可验证环境低成本扩展 10 条编程任务数据管线。点击播放有声版。" src="docs/media/overview-zh.gif" width="100%">
   </picture>
 </a>
 </p>
@@ -11,7 +11,7 @@
 <p align="center"><strong>LOOM · 可验证环境中的通用编程任务数据系统</strong></p>
 
 <p align="center">
-  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; 论文（arXiv 即将发布） · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · ModelScope（即将同步） · <a href="docs/media/overview-zh.mp4?raw=true" title="播放有声版">短片&nbsp;0:28</a> · <a href="#完整影片">完整影片&nbsp;1:36</a>
+  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; 论文（arXiv 即将发布） · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · ModelScope（即将同步） · <a href="docs/media/overview-zh.mp4?raw=true" title="播放有声版">短片&nbsp;0:22</a> · <a href="#完整影片">完整影片&nbsp;1:36</a>
 </p>
 
 我们在构建多种 Agent 数据管线时发现，绝大多数流程高度相似且可以复用。构建通用的数据基建与评估适配机制，是推动 Agent 时代数据系统演进的关键：通用数据基建的每次迭代都能同时提升各类数据管线的合成质量，通用的评估适配机制则能够把 Benchmark 的要求或目标能力直接落入数据系统。
@@ -41,7 +41,7 @@
 <details id="更新">
 <summary><strong>更新</strong></summary>
 
-- **2026/12/30**　项目代码切换至 MIT 许可，更新统一基建架构动画与工作流演示（以 `gorilla/handlers` 为例），重构中文首页结构。
+- **2026/12/30**　项目代码切换至 MIT 许可，更新顶部 22 秒宣传短片、统一基建架构动画与工作流演示（以 `gorilla/handlers` 为例），重构中文首页结构。
 - **2026/12/29**　[代码 v0.1.0](CHANGELOG.md) 加入中英文试跑指南，说明候选收敛、独立复判与[公开索引核对方法](docs/STATUS.md#public-indexes)。
 - **2026/12/26**　开源 10 条编程任务管线与首批 1,620 道任务，公开[按题型统计](docs/data/pipelines.csv)与[按语言分布](docs/data/languages.csv)。
 
@@ -217,7 +217,7 @@ python3 -IB tools/p19_delivery.py export "$SIGNED_DIR" \
 
 [![LOOM 完整介绍影片：从 Repo2Env 超集环境出发，以 gorilla/handlers 为例拆解双 Agent 五阶段统一基建、十类任务适配与 Harbor 一键复判。](docs/media/story-poster-zh.jpg)](docs/media/story-zh.mp4?raw=true)
 
-[完整影片 · 1 分 36 秒](docs/media/story-zh.mp4?raw=true) · [字幕（VTT）](docs/media/story-zh.vtt) · [28 秒宣传短片](docs/media/overview-zh.mp4?raw=true) · [22 秒工作流动画](docs/media/workflow-zh.mp4?raw=true) · [中英文宣传素材](docs/media/README.md)
+[完整影片 · 1 分 36 秒](docs/media/story-zh.mp4?raw=true) · [字幕（VTT）](docs/media/story-zh.vtt) · [22 秒宣传短片](docs/media/overview-zh.mp4?raw=true) · [22 秒工作流动画](docs/media/workflow-zh.mp4?raw=true) · [中英文宣传素材](docs/media/README.md)
 
 从 Repo2Env 超集镜像与真实仓库 `gorilla/handlers` 出发，依次拆解为什么需要通用基建、双 Agent 如何推进五阶段与退修闭环、统一基建如何通过轻量适配器扩展出十类编程任务，以及 Harbor 任务包如何实现四层隔离与一键复跑。
 

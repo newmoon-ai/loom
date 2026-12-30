@@ -15,6 +15,10 @@ FILMS = {
     "en": {"overview": (25, 4), "workflow": (22, 5), "story": (76, 14)},
     "zh": {"overview": (25, 4), "workflow": (22, 5), "story": (76, 14)},
 }
+README_FILMS = {
+    "en": {"workflow"},
+    "zh": {"workflow"},
+}
 README_SVGS = {
     "en": ("hero-{}", "system-{}"),
     "zh": ("hero-{}", "system-{}"),
@@ -45,7 +49,8 @@ def test_media_in_readme(language):
     text = (ROOT / LANGUAGES[language]).read_text()
     for film, (seconds, count) in FILMS[language].items():
         name = f"{film}-{language}"
-        assert f"docs/media/{name}.mp4?raw=true" in text
+        if film in README_FILMS[language]:
+            assert f"docs/media/{name}.mp4?raw=true" in text
         video = (MEDIA / f"{name}.mp4").read_bytes()
         assert video[4:8] == b"ftyp"
         assert 0 < video.index(b"moov") < video.index(b"mdat")

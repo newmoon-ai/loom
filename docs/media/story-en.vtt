@@ -1,61 +1,69 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:08.000
-Did the patch fix the bug?
-A client refuses gzip. The gateway sends it anyway.
+00:00:00.000 --> 00:00:06.000
+Most Agent data pipelines repeat the same steps.
+Instead of rebuilding them per task type, separate environments, verification and adapters.
 
 2
-00:00:08.000 --> 00:00:16.000
-The client explicitly refuses gzip
-In this task, zero means refused. With no supported option left, the gateway should send plain content.
+00:00:06.000 --> 00:00:12.000
+LOOM builds on open-source Repo2Env for offline verifiable environments.
+Source code, dependencies and toolchains live inside one superset Docker image.
 
 3
-00:00:16.000 --> 00:00:24.000
-One more option exposes the bug
-A patch that matches only the literal request misses this case. The client still accepts deflate.
+00:00:12.000 --> 00:00:17.000
+LOOM checks the environment and adapter configuration and initializes a task line.
+Author and Reviewer agents then work in separate sessions.
 
 4
-00:00:24.000 --> 00:00:32.000
-Check which encodings the client accepts
-The task asks for the first supported entry with a positive weight, in the order received.
+00:00:17.000 --> 00:00:22.000
+In design review, Author proposes a task and Reviewer seeks counterexamples.
+If a flaw is found, the proposal returns for another revision round.
 
 5
-00:00:32.000 --> 00:00:40.000
-One task, three submissions
-Keep the task fixed. Replay any submission against the same tests.
+00:00:22.000 --> 00:00:27.000
+Once agreed, LOOM freezes the instructions, starter code, tests and reference solution.
+Reviewer grants TRIAL only for this frozen archive.
 
 6
-00:00:40.000 --> 00:00:48.000
-What can the agent see?
-The agent sees the task and starting code. A separate verifier runs the tests after submission.
+00:00:27.000 --> 00:00:32.000
+Verification runs reference, empty and cheat-arm gates, then an offline solve.
+The same submission is replayed in a fresh container before both agents sign READY.
 
 7
-00:00:48.000 --> 00:00:56.000
-The literal patch passes one more check
-The same eight checks run on each submission. The starter passes four, the literal fix five and the reference all eight.
+00:00:32.000 --> 00:00:38.000
+All task types share the same scheduler, isolation, gates and replay pipeline.
+Every infrastructure upgrade lifts synthesis quality across every pipeline.
 
 8
-00:00:56.000 --> 00:01:04.000
-This task requires all eight checks
-This bug fix has a binary reward. Reconstruction and building from a spec use fractional credit.
+00:00:38.000 --> 00:00:43.000
+To expand upward, each task type configures its own adapter folder.
+Declare the type, scoring mode and rules without touching the engine.
 
 9
-00:01:04.000 --> 00:01:12.000
-Each run has its own submission
-A delivered run includes the submitted files. Replay them without asking the model to solve the task again.
+00:00:43.000 --> 00:00:48.000
+Ten coding task pipelines are adapted today, from bug fixes to test engineering.
+Two score by ratio of passed checks; the other eight require every check to pass.
 
 10
-00:01:12.000 --> 00:01:20.000
-1,620 tasks from 542 repositories
-Counts use distinct task IDs across ten categories. The teaching example is separate.
+00:00:48.000 --> 00:00:54.000
+Each task ships as a standard Harbor package with starting state and answers kept apart.
+Solvers see only the instructions and starter workspace; tests and solutions stay isolated.
 
 11
-00:01:20.000 --> 00:01:28.000
-A single task can have several runs
-The training snapshot already includes all delivered runs. Do not add the two totals.
+00:00:54.000 --> 00:01:00.000
+Load image.tar.gz and unpack task.tar for one-command Harbor rollout and grading.
+Past attempts live under rollout/ with native sessions, snapshots and verification records.
 
 12
-00:01:28.000 --> 00:01:36.000
-Start with one task
-The README example reproduces all three submissions locally.
+00:01:00.000 --> 00:01:04.000
+Re-verify any saved submission and both controls in fresh containers without calling a model.
+
+13
+00:01:04.000 --> 00:01:10.000
+LOOM code is MIT licensed, and released data is not filtered by pass rate.
+Improve the prompts and checks of any pipeline to synthesize higher-quality tasks.
+
+14
+00:01:10.000 --> 00:01:16.000
+Visit github.com/newmoon-ai/loom for code and docs, or email hello@newmoonai.org.

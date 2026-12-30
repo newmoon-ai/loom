@@ -2,25 +2,20 @@ WEBVTT
 
 1
 00:00:00.000 --> 00:00:05.000
-Did the patch fix the bug?
-A client refuses gzip. The gateway sends it anyway.
+One shared data infrastructure for every pipeline
+Most Agent data pipelines repeat the same steps. LOOM turns them into one data system for verifiable environments.
 
 2
-00:00:05.000 --> 00:00:10.000
-The client explicitly refuses gzip
-In this task, zero means refused. With no supported option left, the gateway should send plain content.
+00:00:05.000 --> 00:00:11.000
+Shared data infrastructure: improve once, every pipeline gains
+Built on Repo2Env environments (median 0.04 USD per repository recipe), two agents run a five-stage loop of design, packaging, offline solving and replay.
 
 3
-00:00:10.000 --> 00:00:16.000
-One more option exposes the bug
-A patch that matches only the literal request misses this case. The client still accepts deflate.
+00:00:11.000 --> 00:00:17.000
+Shared evaluation adapters: turn benchmark requirements into data
+A small adapter follows paradigms such as DeepSWE and ProgramBench. Ten coding pipelines so far, median 1.16 USD per task.
 
 4
-00:00:16.000 --> 00:00:23.000
-The literal patch passes one more check
-The same eight checks run on each submission. The starter passes four, the literal fix five and the reference all eight.
-
-5
-00:00:23.000 --> 00:00:28.000
-Start with one task
-The collection spans 1,620 tasks from 542 repositories across ten types of work.
+00:00:17.000 --> 00:00:22.000
+MIT code, data not filtered by pass rate
+DeepSeek-synthesized data is on Hugging Face and ModelScope. Improve the prompts and checks of any pipeline to synthesize better tasks.

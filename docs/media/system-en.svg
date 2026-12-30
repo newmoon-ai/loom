@@ -1,44 +1,484 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-labelledby="title description" xml:lang="en" id="still" width="768" height="235" viewBox="0 0 1120 342" font-family="Lato, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', Arial, sans-serif">
-  <title id="title">Shared infrastructure for ten task types</title>
-  <desc id="description">A repository environment and a task adapter feed a common workflow. LOOM coordinates the author and reviewer, runs the task in isolation and regrades the saved submission. The outputs are a runnable task and a record for each attempt.</desc>
-  <rect width="1120" height="342" fill="#F7F7F2"/>
-  <style>
-    @media (prefers-reduced-motion:no-preference) {
-      #still:not(:target) .flow { animation: travel 2.8s ease-in-out 2 }
-      @keyframes travel { 0%,100% { opacity:0 } 12%,88% { opacity:1 } 0% { transform:translateX(0) } 100% { transform:translateX(var(--distance)) } }
+<svg id="still" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" xml:lang="en" width="1800" height="944" viewBox="0 0 1800 944" stroke-linecap="round" stroke-linejoin="round">
+<title id="title">LOOM shared data infrastructure and ten coding task pipelines (gorilla/handlers walkthrough)</title>
+<desc id="desc">Walkthrough using gorilla/handlers: from a Repo2Env superset Docker image into LOOM shared data infrastructure, where Author and Reviewer agents run five stages (Intake, Design review with REVISE, Package, Verify, Sign off) to export a standard Harbor package and extend upward to ten coding task pipelines through one adapter interface.</desc>
+<style>
+  text {
+    font-family: Lato, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .mono {
+    font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  /* Static (#still and prefers-reduced-motion) defaults */
+  .anim-only { opacity: 0; }
+  .static-show { opacity: 1; }
+  .st-active { opacity: 0; }
+  .st-active-default { opacity: 1; }
+  .st-idle-default { opacity: 0; }
+  .cap { opacity: 0; }
+  .cap-default { opacity: 1; }
+  .st-prog { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+  .st-done-dot { opacity: 0; }
+  .hl-ring { opacity: 0; }
+  .hl-chip { opacity: 0; }
+  .hl-loop { opacity: 0; }
+  .pkt { opacity: 0; }
+  .tile-hl { opacity: 0; }
+  .tile-hl-01 { opacity: 0; }
+  .bus-glow { opacity: 0; }
+  .cta-glow { opacity: 0; }
+  .star-pop { transform-box: fill-box; transform-origin: center; transform: scale(1); opacity: 1; }
+  .cube-hi-pulse { transform-box: fill-box; transform-origin: center; }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* Reset static defaults when animating */
+    #still:not(:target) .static-show { opacity: 0; }
+    #still:not(:target) .anim-only { opacity: 1; }
+    #still:not(:target) .st-active-default { opacity: 0; }
+    #still:not(:target) .st-idle-default { opacity: 1; }
+    #still:not(:target) .cap-default { opacity: 0; }
+
+    /* Live header captions (20s once, holds final caption) */
+    #still:not(:target) .cap-1 { animation: c1 20s steps(1, end) 1 both; }
+    #still:not(:target) .cap-2 { animation: c2 20s steps(1, end) 1 both; }
+    #still:not(:target) .cap-3 { animation: c3 20s steps(1, end) 1 both; }
+    #still:not(:target) .cap-4 { animation: c4 20s steps(1, end) 1 both; }
+    #still:not(:target) .cap-5 { animation: c5 20s steps(1, end) 1 both; }
+    #still:not(:target) .cap-6 { animation: c6 20s steps(1, end) 1 both; }
+    #still:not(:target) .cap-7 { animation: c7 20s steps(1, end) 1 both; }
+    #still:not(:target) .cap-8 { animation: c8 20s steps(1, end) 1 both; }
+    @keyframes c1 { 0%, 10.99% { opacity: 1; } 11%, 100% { opacity: 0; } }
+    @keyframes c2 { 0%, 10.99% { opacity: 0; } 11%, 21.99% { opacity: 1; } 22%, 100% { opacity: 0; } }
+    @keyframes c3 { 0%, 21.99% { opacity: 0; } 22%, 39.99% { opacity: 1; } 40%, 100% { opacity: 0; } }
+    @keyframes c4 { 0%, 39.99% { opacity: 0; } 40%, 52.99% { opacity: 1; } 53%, 100% { opacity: 0; } }
+    @keyframes c5 { 0%, 52.99% { opacity: 0; } 53%, 68.99% { opacity: 1; } 69%, 100% { opacity: 0; } }
+    @keyframes c6 { 0%, 68.99% { opacity: 0; } 69%, 78.99% { opacity: 1; } 79%, 100% { opacity: 0; } }
+    @keyframes c7 { 0%, 78.99% { opacity: 0; } 79%, 89.99% { opacity: 1; } 90%, 100% { opacity: 0; } }
+    @keyframes c8 { 0%, 89.99% { opacity: 0; } 90%, 100% { opacity: 1; } }
+
+    /* Beat 1 (0%-11%): Repo2Env input highlight + chips + cube pulse + packet to Center */
+    #still:not(:target) .hl-repo { animation: b1-ring 20s ease-in-out 1 both; }
+    @keyframes b1-ring { 0% { opacity: 0; } 1.5%, 10% { opacity: 1; } 12%, 100% { opacity: 0; } }
+    #still:not(:target) .cube-hi-pulse { animation: b1-cube 20s ease-in-out 1 both; }
+    @keyframes b1-cube {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      3.5% { transform: translateY(-4px) scale(1.09); }
+      7.0% { transform: translateY(0px) scale(1); }
+      9.0% { transform: translateY(-2px) scale(1.05); }
+      12.0% { transform: translateY(0px) scale(1); }
     }
-  </style>
-  <rect x="18" y="18" width="304" height="141" rx="8" fill="#FFFFFF" stroke="#343E87" stroke-width="1.8"/>
-  <g transform="translate(38 37) scale(1.1250)" fill="none" stroke="#343E87" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6H10l2.5 3h10v10h-21ZM1.5 10.5h21"/></g>
-  <text x="76" y="59" font-size="22" font-weight="700" fill="#191F3B" text-anchor="start">Repository</text>
-  <text x="39" y="100" font-size="19" font-weight="400" fill="#505C75" text-anchor="start">Source revision, toolchain</text>
-  <text x="39" y="131" font-size="19" font-weight="400" fill="#505C75" text-anchor="start">Dependencies and handbook</text>
-  <rect x="18" y="183" width="304" height="141" rx="8" fill="#FFFFFF" stroke="#343E87" stroke-width="1.8"/>
-  <g transform="translate(38 202) scale(1.1250)" fill="none" stroke="#343E87" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5h15v19h-15ZM8 8h8M8 12h8M8 16h4.5"/></g>
-  <text x="76" y="224" font-size="22" font-weight="700" fill="#191F3B" text-anchor="start">Task adapter</text>
-  <text x="39" y="265" font-size="19" font-weight="400" fill="#505C75" text-anchor="start">What the solver can see</text>
-  <text x="39" y="296" font-size="19" font-weight="400" fill="#505C75" text-anchor="start">Deliverable and scoring rule</text>
-  <rect x="798" y="18" width="304" height="141" rx="8" fill="#E8EBF5" stroke="#343E87" stroke-width="1.8"/>
-  <g transform="translate(818 37) scale(1.1250)" fill="none" stroke="#343E87" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.5 22.5 7v11L12 23 1.5 18V7ZM1.5 7 12 12l10.5-5M12 12v11"/></g>
-  <text x="856" y="59" font-size="22" font-weight="700" fill="#191F3B" text-anchor="start">Runnable task</text>
-  <text x="819" y="100" font-size="19" font-weight="400" fill="#505C75" text-anchor="start">Instructions, starter, image</text>
-  <text x="819" y="131" font-size="19" font-weight="400" fill="#505C75" text-anchor="start">Private tests and solution</text>
-  <rect x="798" y="183" width="304" height="141" rx="8" fill="#E8EBF5" stroke="#343E87" stroke-width="1.8"/>
-  <g transform="translate(818 202) scale(1.1250)" fill="none" stroke="#343E87" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16a2.75 2.75 0 1 0 .01 0ZM19 2.5a2.75 2.75 0 1 0 .01 0ZM7.75 18.75H12a3.5 3.5 0 0 0 3.5-3.5V8.75a3.5 3.5 0 0 1 .95-2.4"/></g>
-  <text x="856" y="224" font-size="22" font-weight="700" fill="#191F3B" text-anchor="start">Run record</text>
-  <text x="819" y="265" font-size="19" font-weight="400" fill="#505C75" text-anchor="start">Trace and submitted files</text>
-  <text x="819" y="296" font-size="19" font-weight="400" fill="#505C75" text-anchor="start">Per-check results and replay</text>
-  <rect x="382" y="18" width="356" height="306" rx="8" fill="#343E87" stroke="#343E87" stroke-width="1.8"/>
-  <text x="560" y="70" font-size="26" font-weight="700" fill="#F7F7F2" text-anchor="middle">Shared LOOM workflow</text>
-  <path d="M411 96L709 96" fill="none" stroke="#6477AD" stroke-width="1.7"/>
-  <g transform="translate(412 126) scale(1.1250)" fill="none" stroke="#F7F7F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6l-6 6 6 6M15.5 6l6 6-6 6M13.5 4l-3 16"/></g>
-  <text x="454" y="148" font-size="21" font-weight="500" fill="#F7F7F2" text-anchor="start">Authoring and review</text>
-  <g transform="translate(412 192) scale(1.1250)" fill="none" stroke="#F7F7F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.5 22.5 7v11L12 23 1.5 18V7ZM1.5 7 12 12l10.5-5M12 12v11"/></g>
-  <text x="454" y="214" font-size="21" font-weight="500" fill="#F7F7F2" text-anchor="start">Isolated task execution</text>
-  <g transform="translate(412 258) scale(1.1250)" fill="none" stroke="#F7F7F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 .05 0ZM7 12l3.5 3.5 7-7"/></g>
-  <text x="454" y="280" font-size="21" font-weight="500" fill="#F7F7F2" text-anchor="start">Replay and verification</text>
-  <g><path d="M324 88.5H374" stroke="#505C75" stroke-width="2.6"/><path d="M369 82.5l11 6-11 6Z" fill="#505C75"/><circle class="flow" opacity="0" cx="329" cy="88.5" r="3.9" fill="#343E87" style="--distance:40px"/></g>
-  <g><path d="M740 88.5H790" stroke="#505C75" stroke-width="2.6"/><path d="M785 82.5l11 6-11 6Z" fill="#505C75"/><circle class="flow" opacity="0" cx="745" cy="88.5" r="3.9" fill="#E4A738" style="--distance:40px"/></g>
-  <g><path d="M324 253.5H374" stroke="#505C75" stroke-width="2.6"/><path d="M369 247.5l11 6-11 6Z" fill="#505C75"/><circle class="flow" opacity="0" cx="329" cy="253.5" r="3.9" fill="#343E87" style="--distance:40px"/></g>
-  <g><path d="M740 253.5H790" stroke="#505C75" stroke-width="2.6"/><path d="M785 247.5l11 6-11 6Z" fill="#505C75"/><circle class="flow" opacity="0" cx="745" cy="253.5" r="3.9" fill="#E4A738" style="--distance:40px"/></g>
+    #still:not(:target) .hl-lchip-0 { animation: lchip0 20s ease-out 1 both; }
+    #still:not(:target) .hl-lchip-1 { animation: lchip1 20s ease-out 1 both; }
+    #still:not(:target) .hl-lchip-2 { animation: lchip2 20s ease-out 1 both; }
+    @keyframes lchip0 { 0%, 0.5% { opacity: 0; } 1.5%, 4.2% { opacity: 1; } 5.5%, 100% { opacity: 0; } }
+    @keyframes lchip1 { 0%, 3.2% { opacity: 0; } 4.2%, 7.0% { opacity: 1; } 8.2%, 100% { opacity: 0; } }
+    @keyframes lchip2 { 0%, 6.2% { opacity: 0; } 7.2%, 10.0% { opacity: 1; } 11.2%, 100% { opacity: 0; } }
+    #still:not(:target) .pkt-in { animation: pkt-in 20s ease-in-out 1 both; }
+    @keyframes pkt-in {
+      0%, 7.8% { opacity: 0; transform: translateX(0px); }
+      8.4% { opacity: 1; transform: translateX(0px); }
+      10.8% { opacity: 1; transform: translateX(35px); }
+      11.3%, 100% { opacity: 0; transform: translateX(35px); }
+    }
+
+    /* Beats 2-6 (11%-79%): 5 stages invert sequentially + progress bar sweeps + completed dot latches */
+    #still:not(:target) .st-0 { animation: st0 20s steps(1, end) 1 both; }
+    #still:not(:target) .st-1 { animation: st1 20s steps(1, end) 1 both; }
+    #still:not(:target) .st-2 { animation: st2 20s steps(1, end) 1 both; }
+    #still:not(:target) .st-3 { animation: st3 20s steps(1, end) 1 both; }
+    #still:not(:target) .st-4 { animation: st4 20s steps(1, end) 1 both; }
+    @keyframes st0 { 0%, 10.99% { opacity: 0; } 11%, 21.99% { opacity: 1; } 22%, 100% { opacity: 0; } }
+    @keyframes st1 { 0%, 21.99% { opacity: 0; } 22%, 39.99% { opacity: 1; } 40%, 100% { opacity: 0; } }
+    @keyframes st2 { 0%, 39.99% { opacity: 0; } 40%, 52.99% { opacity: 1; } 53%, 100% { opacity: 0; } }
+    @keyframes st3 { 0%, 52.99% { opacity: 0; } 53%, 68.99% { opacity: 1; } 69%, 100% { opacity: 0; } }
+    @keyframes st4 { 0%, 68.99% { opacity: 0; } 69%, 78.99% { opacity: 1; } 79%, 100% { opacity: 0; } }
+
+    #still:not(:target) .sp-0 { animation: sp0 20s linear 1 both; }
+    #still:not(:target) .sp-1 { animation: sp1 20s linear 1 both; }
+    #still:not(:target) .sp-2 { animation: sp2 20s linear 1 both; }
+    #still:not(:target) .sp-3 { animation: sp3 20s linear 1 both; }
+    #still:not(:target) .sp-4 { animation: sp4 20s linear 1 both; }
+    @keyframes sp0 { 0%, 11% { transform: scaleX(0); } 21.5%, 100% { transform: scaleX(1); } }
+    @keyframes sp1 { 0%, 22% { transform: scaleX(0); } 39.5%, 100% { transform: scaleX(1); } }
+    @keyframes sp2 { 0%, 40% { transform: scaleX(0); } 52.5%, 100% { transform: scaleX(1); } }
+    @keyframes sp3 { 0%, 53% { transform: scaleX(0); } 68.5%, 100% { transform: scaleX(1); } }
+    @keyframes sp4 { 0%, 69% { transform: scaleX(0); } 78.5%, 100% { transform: scaleX(1); } }
+
+    #still:not(:target) .sd-0 { animation: sd0 20s steps(1, end) 1 both; }
+    #still:not(:target) .sd-1 { animation: sd1 20s steps(1, end) 1 both; }
+    #still:not(:target) .sd-2 { animation: sd2 20s steps(1, end) 1 both; }
+    #still:not(:target) .sd-3 { animation: sd3 20s steps(1, end) 1 both; }
+    #still:not(:target) .sd-4 { animation: sd4 20s steps(1, end) 1 both; }
+    @keyframes sd0 { 0%, 21.99% { opacity: 0; } 22%, 100% { opacity: 1; } }
+    @keyframes sd1 { 0%, 39.99% { opacity: 0; } 40%, 100% { opacity: 1; } }
+    @keyframes sd2 { 0%, 52.99% { opacity: 0; } 53%, 100% { opacity: 1; } }
+    @keyframes sd3 { 0%, 68.99% { opacity: 0; } 69%, 100% { opacity: 1; } }
+    @keyframes sd4 { 0%, 78.99% { opacity: 0; } 79%, 100% { opacity: 1; } }
+
+    /* Dual Agent highlights across Beats 3, 4, 6 */
+    #still:not(:target) .hl-author { animation: hl-auth 20s ease-in-out 1 both; }
+    @keyframes hl-auth {
+      0%, 21.5% { opacity: 0; }
+      22.5%, 28.0% { opacity: 1; }
+      29.0%, 33.5% { opacity: 0; }
+      34.5%, 46.0% { opacity: 1; }
+      47.0%, 68.0% { opacity: 0; }
+      69.5%, 78.2% { opacity: 1; }
+      79.5%, 100% { opacity: 0; }
+    }
+    #still:not(:target) .hl-reviewer { animation: hl-rev 20s ease-in-out 1 both; }
+    @keyframes hl-rev {
+      0%, 27.5% { opacity: 0; }
+      28.5%, 39.5% { opacity: 1; }
+      40.5%, 45.8% { opacity: 0; }
+      46.8%, 52.5% { opacity: 1; }
+      53.5%, 68.0% { opacity: 0; }
+      69.5%, 78.2% { opacity: 1; }
+      79.5%, 100% { opacity: 0; }
+    }
+
+    /* Packets between Author and Reviewer during Beat 3 (submit right, REVISE left, converge right) */
+    #still:not(:target) .pkt-submit { animation: pkt-sub 20s ease-in-out 1 both; }
+    @keyframes pkt-sub {
+      0%, 23.0% { opacity: 0; transform: translateX(0px); }
+      23.5% { opacity: 1; transform: translateX(0px); }
+      27.5% { opacity: 1; transform: translateX(180px); }
+      28.1%, 35.0% { opacity: 0; transform: translateX(0px); }
+      35.5% { opacity: 1; transform: translateX(0px); }
+      39.0% { opacity: 1; transform: translateX(180px); }
+      39.6%, 100% { opacity: 0; transform: translateX(180px); }
+    }
+    #still:not(:target) .pkt-revise { animation: pkt-rev 20s ease-in-out 1 both; }
+    @keyframes pkt-rev {
+      0%, 29.0% { opacity: 0; transform: translateX(0px); }
+      29.5% { opacity: 1; transform: translateX(0px); }
+      33.5% { opacity: 1; transform: translateX(-180px); }
+      34.1%, 100% { opacity: 0; transform: translateX(-180px); }
+    }
+    /* Brief accent flash on bottom dashed revision loop during Beat 3 REVISE */
+    #still:not(:target) .hl-loop { animation: hl-loop 20s ease-in-out 1 both; }
+    @keyframes hl-loop {
+      0%, 28.5% { opacity: 0; }
+      30%, 34% { opacity: 1; }
+      35.5%, 100% { opacity: 0; }
+    }
+
+    /* Shared underlying infra highlights across Beats 4, 5, 6 */
+    #still:not(:target) .hl-inf-0 { animation: inf0 20s ease-in-out 1 both; }
+    #still:not(:target) .hl-inf-1 { animation: inf1 20s ease-in-out 1 both; }
+    #still:not(:target) .hl-inf-2 { animation: inf2 20s ease-in-out 1 both; }
+    #still:not(:target) .hl-inf-3 { animation: inf3 20s ease-in-out 1 both; }
+    @keyframes inf0 { 0%, 39.5% { opacity: 0; } 41%, 52% { opacity: 1; } 53.5%, 100% { opacity: 0; } }
+    @keyframes inf1 { 0%, 39.5% { opacity: 0; } 41%, 68% { opacity: 1; } 69.5%, 100% { opacity: 0; } }
+    @keyframes inf2 { 0%, 52.5% { opacity: 0; } 54%, 68% { opacity: 1; } 69.5%, 100% { opacity: 0; } }
+    @keyframes inf3 { 0%, 68.5% { opacity: 0; } 70%, 78.5% { opacity: 1; } 80%, 100% { opacity: 0; } }
+
+    /* Packet Center -> Right (end of Beat 6 into Harbor) */
+    #still:not(:target) .pkt-out { animation: pkt-out 20s ease-in-out 1 both; }
+    @keyframes pkt-out {
+      0%, 75.8% { opacity: 0; transform: translateX(0px); }
+      76.3% { opacity: 1; transform: translateX(0px); }
+      78.8% { opacity: 1; transform: translateX(35px); }
+      79.3%, 100% { opacity: 0; transform: translateX(35px); }
+    }
+
+    /* Beat 7 (79%-90%): Harbor output ring + 4 artifact cascade + gold star pop */
+    #still:not(:target) .hl-harbor { animation: b7-ring 20s ease-in-out 1 both; }
+    @keyframes b7-ring { 0%, 78.5% { opacity: 0; } 80%, 89.5% { opacity: 1; } 91.5%, 100% { opacity: 0; } }
+    #still:not(:target) .hl-art-0 { animation: art0 20s ease-out 1 both; }
+    #still:not(:target) .hl-art-1 { animation: art1 20s ease-out 1 both; }
+    #still:not(:target) .hl-art-2 { animation: art2 20s ease-out 1 both; }
+    #still:not(:target) .hl-art-3 { animation: art3 20s ease-out 1 both; }
+    @keyframes art0 { 0%, 79.0% { opacity: 0; } 80.0%, 83.2% { opacity: 1; } 84.5%, 100% { opacity: 0; } }
+    @keyframes art1 { 0%, 81.0% { opacity: 0; } 82.0%, 85.2% { opacity: 1; } 86.5%, 100% { opacity: 0; } }
+    @keyframes art2 { 0%, 83.0% { opacity: 0; } 84.0%, 87.2% { opacity: 1; } 88.5%, 100% { opacity: 0; } }
+    @keyframes art3 { 0%, 85.0% { opacity: 0; } 86.0%, 89.2% { opacity: 1; } 90.5%, 100% { opacity: 0; } }
+    #still:not(:target) .cta-glow { animation: cta-g 20s ease-out 1 both; }
+    @keyframes cta-g { 0%, 86.5% { opacity: 0; } 87.5%, 90.5% { opacity: 1; } 92%, 100% { opacity: 0; } }
+    #still:not(:target) .star-pop {
+      animation: star-pop 20s cubic-bezier(.34, 1.8, .5, 1) 1 both;
+    }
+    @keyframes star-pop {
+      0%, 83.5% { opacity: 0.25; transform: scale(0.55); }
+      86.0% { opacity: 1; transform: scale(1.24); }
+      88.0%, 100% { opacity: 1; transform: scale(1.0); }
+    }
+
+    /* Beat 8 (90%-100%): Upward adapter bus + 5 vertical pulses + 01-bugfix + ripple 02..10 */
+    #still:not(:target) .bus-glow { animation: bus-g 20s ease-in-out 1 both; }
+    @keyframes bus-g {
+      0%, 89.5% { opacity: 0; }
+      90.8%, 96.5% { opacity: 1; }
+      98.5%, 100% { opacity: 0; }
+    }
+    #still:not(:target) .pkt-up { animation: pkt-up 20s ease-out 1 both; }
+    @keyframes pkt-up {
+      0%, 89.8% { opacity: 0; transform: translateY(0px); }
+      90.4% { opacity: 1; transform: translateY(0px); }
+      93.2% { opacity: 1; transform: translateY(-34px); }
+      93.9%, 100% { opacity: 0; transform: translateY(-34px); }
+    }
+    #still:not(:target) .tile-hl-01 { animation: thl01 20s ease-out 1 both; }
+    @keyframes thl01 {
+      0%, 91.0% { opacity: 0; }
+      92.0%, 96.0% { opacity: 1; }
+      97.5%, 100% { opacity: 0.72; }
+    }
+
+    #still:not(:target) .tile-hl-01 { animation: thl01 20s ease-out 1 both; }
+    @keyframes thl01 { 0%, 92.35% { opacity: 0; } 92.85%, 93.95% { opacity: 1; } 94.75%, 100% { opacity: 0; } }
+    #still:not(:target) .tile-hl-02 { animation: thl02 20s ease-out 1 both; }
+    @keyframes thl02 { 0%, 92.90% { opacity: 0; } 93.40%, 94.50% { opacity: 1; } 95.30%, 100% { opacity: 0; } }
+    #still:not(:target) .tile-hl-03 { animation: thl03 20s ease-out 1 both; }
+    @keyframes thl03 { 0%, 93.45% { opacity: 0; } 93.95%, 95.05% { opacity: 1; } 95.85%, 100% { opacity: 0; } }
+    #still:not(:target) .tile-hl-04 { animation: thl04 20s ease-out 1 both; }
+    @keyframes thl04 { 0%, 94.00% { opacity: 0; } 94.50%, 95.60% { opacity: 1; } 96.40%, 100% { opacity: 0; } }
+    #still:not(:target) .tile-hl-05 { animation: thl05 20s ease-out 1 both; }
+    @keyframes thl05 { 0%, 94.55% { opacity: 0; } 95.05%, 96.15% { opacity: 1; } 96.95%, 100% { opacity: 0; } }
+    #still:not(:target) .tile-hl-06 { animation: thl06 20s ease-out 1 both; }
+    @keyframes thl06 { 0%, 95.10% { opacity: 0; } 95.60%, 96.70% { opacity: 1; } 97.50%, 100% { opacity: 0; } }
+    #still:not(:target) .tile-hl-07 { animation: thl07 20s ease-out 1 both; }
+    @keyframes thl07 { 0%, 95.65% { opacity: 0; } 96.15%, 97.25% { opacity: 1; } 98.05%, 100% { opacity: 0; } }
+    #still:not(:target) .tile-hl-08 { animation: thl08 20s ease-out 1 both; }
+    @keyframes thl08 { 0%, 96.20% { opacity: 0; } 96.70%, 97.80% { opacity: 1; } 98.60%, 100% { opacity: 0; } }
+    #still:not(:target) .tile-hl-09 { animation: thl09 20s ease-out 1 both; }
+    @keyframes thl09 { 0%, 96.75% { opacity: 0; } 97.25%, 98.35% { opacity: 1; } 99.15%, 100% { opacity: 0; } }
+  }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L9 5 L0 9 Z" fill="#191F3B"/>
+  </marker>
+  <marker id="arr-acc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L9 5 L0 9 Z" fill="#343E87"/>
+  </marker>
+  <marker id="arr-mut" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+    <path d="M0 1 L9 5 L0 9 Z" fill="#505C75"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1800" height="944" fill="#FFFFFF"/>
+<g><rect x="36.0" y="28.0" width="1736.0" height="236.0" rx="12" fill="#191F3B"/><rect x="32.0" y="24.0" width="1736.0" height="236.0" rx="12" fill="#FFFFFF" stroke="#191F3B" stroke-width="2.2"/></g>
+<text x="60" y="65" font-size="27" font-weight="700" fill="#191F3B">Task adapter layer · 10 coding task pipelines</text>
+<text x="1740" y="64" font-size="18" font-weight="400" fill="#505C75" text-anchor="end">Add new task types via adapters without changing the shared engine</text>
+<g><rect x="61.8" y="89.8" width="320.0" height="64.0" rx="8" fill="#191F3B"/><rect x="60.0" y="88.0" width="320.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.6"/></g>
+<rect x="72" y="103" width="34" height="24" rx="5" fill="#E8EBF5"/><text x="89" y="120" font-size="14" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">01</text>
+<text x="116" y="120" font-size="19.5" font-weight="700" fill="#191F3B">Bug fix</text><text x="116" y="140" font-size="13.5" fill="#505C75" class="mono">01-bugfix</text>
+<rect x="306" y="106" width="60" height="24" rx="5" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.2"/><text x="336" y="122.5" font-size="12.5" font-weight="700" fill="#505C75" text-anchor="middle" class="mono">binary</text>
+<rect class="tile-hl-01" x="60.0" y="88.0" width="320" height="64" rx="8" fill="#E8EBF5" fill-opacity="0.35" stroke="#343E87" stroke-width="3.0"/>
+<g><rect x="401.8" y="89.8" width="320.0" height="64.0" rx="8" fill="#191F3B"/><rect x="400.0" y="88.0" width="320.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.6"/></g>
+<rect x="412" y="103" width="34" height="24" rx="5" fill="#E8EBF5"/><text x="429" y="120" font-size="14" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">02</text>
+<text x="456" y="120" font-size="19.5" font-weight="700" fill="#191F3B">Feature</text><text x="456" y="140" font-size="13.5" fill="#505C75" class="mono">02-feature</text>
+<rect x="646" y="106" width="60" height="24" rx="5" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.2"/><text x="676" y="122.5" font-size="12.5" font-weight="700" fill="#505C75" text-anchor="middle" class="mono">binary</text>
+<rect class="tile-hl tile-hl-01" x="400.0" y="88.0" width="320" height="64" rx="8" fill="#E8EBF5" fill-opacity="0.35" stroke="#343E87" stroke-width="3.0"/>
+<g><rect x="741.8" y="89.8" width="320.0" height="64.0" rx="8" fill="#191F3B"/><rect x="740.0" y="88.0" width="320.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.6"/></g>
+<rect x="752" y="103" width="34" height="24" rx="5" fill="#E8EBF5"/><text x="769" y="120" font-size="14" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">03</text>
+<text x="796" y="120" font-size="19.5" font-weight="700" fill="#191F3B">Terminal</text><text x="796" y="140" font-size="13.5" fill="#505C75" class="mono">03-terminal</text>
+<rect x="986" y="106" width="60" height="24" rx="5" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.2"/><text x="1016" y="122.5" font-size="12.5" font-weight="700" fill="#505C75" text-anchor="middle" class="mono">binary</text>
+<rect class="tile-hl tile-hl-02" x="740.0" y="88.0" width="320" height="64" rx="8" fill="#E8EBF5" fill-opacity="0.35" stroke="#343E87" stroke-width="3.0"/>
+<g><rect x="1081.8" y="89.8" width="320.0" height="64.0" rx="8" fill="#191F3B"/><rect x="1080.0" y="88.0" width="320.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.6"/></g>
+<rect x="1092" y="103" width="34" height="24" rx="5" fill="#E8EBF5"/><text x="1109" y="120" font-size="14" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">04</text>
+<text x="1136" y="120" font-size="19.5" font-weight="700" fill="#191F3B">Program rebuild</text><text x="1136" y="140" font-size="13.5" fill="#505C75" class="mono">04-program-rebuild</text>
+<rect x="1326" y="106" width="60" height="24" rx="5" fill="#E8EBF5" stroke="#343E87" stroke-width="1.2"/><text x="1356" y="122.5" font-size="12.5" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">ratio</text>
+<rect class="tile-hl tile-hl-03" x="1080.0" y="88.0" width="320" height="64" rx="8" fill="#E8EBF5" fill-opacity="0.35" stroke="#343E87" stroke-width="3.0"/>
+<g><rect x="1421.8" y="89.8" width="320.0" height="64.0" rx="8" fill="#191F3B"/><rect x="1420.0" y="88.0" width="320.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.6"/></g>
+<rect x="1432" y="103" width="34" height="24" rx="5" fill="#E8EBF5"/><text x="1449" y="120" font-size="14" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">05</text>
+<text x="1476" y="120" font-size="19.5" font-weight="700" fill="#191F3B">Spec to repo</text><text x="1476" y="140" font-size="13.5" fill="#505C75" class="mono">05-spec-to-repo</text>
+<rect x="1666" y="106" width="60" height="24" rx="5" fill="#E8EBF5" stroke="#343E87" stroke-width="1.2"/><text x="1696" y="122.5" font-size="12.5" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">ratio</text>
+<rect class="tile-hl tile-hl-04" x="1420.0" y="88.0" width="320" height="64" rx="8" fill="#E8EBF5" fill-opacity="0.35" stroke="#343E87" stroke-width="3.0"/>
+<g><rect x="61.8" y="169.8" width="320.0" height="64.0" rx="8" fill="#191F3B"/><rect x="60.0" y="168.0" width="320.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.6"/></g>
+<rect x="72" y="183" width="34" height="24" rx="5" fill="#E8EBF5"/><text x="89" y="200" font-size="14" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">06</text>
+<text x="116" y="200" font-size="19.5" font-weight="700" fill="#191F3B">Refactoring</text><text x="116" y="220" font-size="13.5" fill="#505C75" class="mono">06-refactor</text>
+<rect x="306" y="186" width="60" height="24" rx="5" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.2"/><text x="336" y="202.5" font-size="12.5" font-weight="700" fill="#505C75" text-anchor="middle" class="mono">binary</text>
+<rect class="tile-hl tile-hl-05" x="60.0" y="168.0" width="320" height="64" rx="8" fill="#E8EBF5" fill-opacity="0.35" stroke="#343E87" stroke-width="3.0"/>
+<g><rect x="401.8" y="169.8" width="320.0" height="64.0" rx="8" fill="#191F3B"/><rect x="400.0" y="168.0" width="320.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.6"/></g>
+<rect x="412" y="183" width="34" height="24" rx="5" fill="#E8EBF5"/><text x="429" y="200" font-size="14" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">07</text>
+<text x="456" y="200" font-size="19.5" font-weight="700" fill="#191F3B">Migration</text><text x="456" y="220" font-size="13.5" fill="#505C75" class="mono">07-migration</text>
+<rect x="646" y="186" width="60" height="24" rx="5" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.2"/><text x="676" y="202.5" font-size="12.5" font-weight="700" fill="#505C75" text-anchor="middle" class="mono">binary</text>
+<rect class="tile-hl tile-hl-06" x="400.0" y="168.0" width="320" height="64" rx="8" fill="#E8EBF5" fill-opacity="0.35" stroke="#343E87" stroke-width="3.0"/>
+<g><rect x="741.8" y="169.8" width="320.0" height="64.0" rx="8" fill="#191F3B"/><rect x="740.0" y="168.0" width="320.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.6"/></g>
+<rect x="752" y="183" width="34" height="24" rx="5" fill="#E8EBF5"/><text x="769" y="200" font-size="14" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">08</text>
+<text x="796" y="200" font-size="19.5" font-weight="700" fill="#191F3B">CI gates</text><text x="796" y="220" font-size="13.5" fill="#505C75" class="mono">08-ci-gates</text>
+<rect x="986" y="186" width="60" height="24" rx="5" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.2"/><text x="1016" y="202.5" font-size="12.5" font-weight="700" fill="#505C75" text-anchor="middle" class="mono">binary</text>
+<rect class="tile-hl tile-hl-07" x="740.0" y="168.0" width="320" height="64" rx="8" fill="#E8EBF5" fill-opacity="0.35" stroke="#343E87" stroke-width="3.0"/>
+<g><rect x="1081.8" y="169.8" width="320.0" height="64.0" rx="8" fill="#191F3B"/><rect x="1080.0" y="168.0" width="320.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.6"/></g>
+<rect x="1092" y="183" width="34" height="24" rx="5" fill="#E8EBF5"/><text x="1109" y="200" font-size="14" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">09</text>
+<text x="1136" y="200" font-size="19.5" font-weight="700" fill="#191F3B">Test engineering</text><text x="1136" y="220" font-size="13.5" fill="#505C75" class="mono">09-test-eng</text>
+<rect x="1326" y="186" width="60" height="24" rx="5" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.2"/><text x="1356" y="202.5" font-size="12.5" font-weight="700" fill="#505C75" text-anchor="middle" class="mono">binary</text>
+<rect class="tile-hl tile-hl-08" x="1080.0" y="168.0" width="320" height="64" rx="8" fill="#E8EBF5" fill-opacity="0.35" stroke="#343E87" stroke-width="3.0"/>
+<g><rect x="1421.8" y="169.8" width="320.0" height="64.0" rx="8" fill="#191F3B"/><rect x="1420.0" y="168.0" width="320.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.6"/></g>
+<rect x="1432" y="183" width="34" height="24" rx="5" fill="#E8EBF5"/><text x="1449" y="200" font-size="14" font-weight="700" fill="#343E87" text-anchor="middle" class="mono">10</text>
+<text x="1476" y="200" font-size="19.5" font-weight="700" fill="#191F3B">Env and build</text><text x="1476" y="220" font-size="13.5" fill="#505C75" class="mono">10-env-build</text>
+<rect x="1666" y="186" width="60" height="24" rx="5" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.2"/><text x="1696" y="202.5" font-size="12.5" font-weight="700" fill="#505C75" text-anchor="middle" class="mono">binary</text>
+<rect class="tile-hl tile-hl-09" x="1420.0" y="168.0" width="320" height="64" rx="8" fill="#E8EBF5" fill-opacity="0.35" stroke="#343E87" stroke-width="3.0"/>
+<line x1="220" y1="299" x2="1580" y2="299" stroke="#343E87" stroke-width="2.1" stroke-dasharray="7 5"/>
+<line class="bus-glow" x1="220" y1="299" x2="1580" y2="299" stroke="#343E87" stroke-width="4.2"/>
+<circle cx="220.0" cy="299" r="3.5" fill="#343E87"/><line x1="220.0" y1="299" x2="220.0" y2="266" stroke="#343E87" stroke-width="2.2" marker-end="url(#arr-acc)"/>
+<circle class="pkt pkt-up" cx="220.0" cy="299" r="5.0" fill="#343E87"/>
+<circle cx="560.0" cy="299" r="3.5" fill="#343E87"/><line x1="560.0" y1="299" x2="560.0" y2="266" stroke="#343E87" stroke-width="2.2" marker-end="url(#arr-acc)"/>
+<circle class="pkt pkt-up" cx="560.0" cy="299" r="5.0" fill="#343E87"/>
+<line x1="900.0" y1="281" x2="900.0" y2="266" stroke="#343E87" stroke-width="2.2" marker-end="url(#arr-acc)"/>
+<circle class="pkt pkt-up" cx="900.0" cy="296" r="5.0" fill="#343E87"/>
+<circle cx="1240.0" cy="299" r="3.5" fill="#343E87"/><line x1="1240.0" y1="299" x2="1240.0" y2="266" stroke="#343E87" stroke-width="2.2" marker-end="url(#arr-acc)"/>
+<circle class="pkt pkt-up" cx="1240.0" cy="299" r="5.0" fill="#343E87"/>
+<circle cx="1580.0" cy="299" r="3.5" fill="#343E87"/><line x1="1580.0" y1="299" x2="1580.0" y2="266" stroke="#343E87" stroke-width="2.2" marker-end="url(#arr-acc)"/>
+<circle class="pkt pkt-up" cx="1580.0" cy="299" r="5.0" fill="#343E87"/>
+<line x1="560" y1="336" x2="560" y2="299" stroke="#343E87" stroke-width="2.2"/>
+<line class="bus-glow" x1="560" y1="336" x2="560" y2="299" stroke="#343E87" stroke-width="4.0"/>
+<circle cx="560" cy="299" r="3.5" fill="#343E87"/>
+<line x1="900" y1="336" x2="900" y2="317" stroke="#343E87" stroke-width="2.2"/>
+<line class="bus-glow" x1="900" y1="336" x2="900" y2="317" stroke="#343E87" stroke-width="4.0"/>
+<line x1="1240" y1="336" x2="1240" y2="299" stroke="#343E87" stroke-width="2.2"/>
+<line class="bus-glow" x1="1240" y1="336" x2="1240" y2="299" stroke="#343E87" stroke-width="4.0"/>
+<circle cx="1240" cy="299" r="3.5" fill="#343E87"/>
+<rect x="555.0" y="281.0" width="690" height="36" rx="6" fill="#FFFFFF" stroke="#343E87" stroke-width="1.8"/><rect class="bus-glow" x="555.0" y="281.0" width="690" height="36" rx="6" fill="#E8EBF5" fill-opacity="0.45" stroke="#343E87" stroke-width="2.8"/><text x="900" y="304.5" font-size="15.5" font-weight="700" fill="#343E87" text-anchor="middle">Evaluation adapter interface · <tspan class="mono">ADAPTER.toml / lanes.json / quality.toml / arms/</tspan></text>
+<g><rect x="36.0" y="340.0" width="232.0" height="580.0" rx="12" fill="#191F3B"/><rect x="32.0" y="336.0" width="232.0" height="580.0" rx="12" fill="#FFFFFF" stroke="#191F3B" stroke-width="2.2"/></g>
+<rect class="hl-ring hl-repo" x="32.0" y="336.0" width="232" height="580" rx="12" fill="none" stroke="#343E87" stroke-width="3.6"/>
+<rect x="52" y="358" width="66" height="24" rx="5" fill="#E8EBF5"/><text x="85" y="375" font-size="12.5" font-weight="700" fill="#343E87" text-anchor="middle">INPUT</text><text x="52" y="414" font-size="26" font-weight="700" fill="#191F3B">Repo2Env</text><text x="52" y="440" font-size="16.5" fill="#505C75">Verifiable repo env</text>
+<polygon points="84.7,492.0 102.0,502.0 102.0,522.0 84.7,512.0" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.5"/><polygon points="102.0,502.0 119.3,492.0 119.3,512.0 102.0,522.0" fill="#CFD5EC" stroke="#191F3B" stroke-width="1.5"/><line x1="106.8" y1="500.7" x2="106.8" y2="517.7" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><line x1="111.0" y1="498.3" x2="111.0" y2="515.3" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><line x1="115.2" y1="495.9" x2="115.2" y2="512.9" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><polygon points="102.0,482.0 119.3,492.0 102.0,502.0 84.7,492.0" fill="#E8EBF5" stroke="#191F3B" stroke-width="1.5"/>
+<polygon points="130.7,478.0 148.0,488.0 148.0,508.0 130.7,498.0" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.5"/><polygon points="148.0,488.0 165.3,478.0 165.3,498.0 148.0,508.0" fill="#CFD5EC" stroke="#191F3B" stroke-width="1.5"/><line x1="152.8" y1="486.7" x2="152.8" y2="503.7" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><line x1="157.0" y1="484.3" x2="157.0" y2="501.3" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><line x1="161.2" y1="481.9" x2="161.2" y2="498.9" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><polygon points="148.0,468.0 165.3,478.0 148.0,488.0 130.7,478.0" fill="#E8EBF5" stroke="#191F3B" stroke-width="1.5"/>
+<polygon points="176.7,492.0 194.0,502.0 194.0,522.0 176.7,512.0" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.5"/><polygon points="194.0,502.0 211.3,492.0 211.3,512.0 194.0,522.0" fill="#CFD5EC" stroke="#191F3B" stroke-width="1.5"/><line x1="198.8" y1="500.7" x2="198.8" y2="517.7" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><line x1="203.0" y1="498.3" x2="203.0" y2="515.3" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><line x1="207.2" y1="495.9" x2="207.2" y2="512.9" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><polygon points="194.0,482.0 211.3,492.0 194.0,502.0 176.7,492.0" fill="#E8EBF5" stroke="#191F3B" stroke-width="1.5"/>
+<g class="cube-hi-pulse"><polygon points="84.7,530.0 102.0,540.0 102.0,560.0 84.7,550.0" fill="#191F3B" stroke="#191F3B" stroke-width="1.7"/><polygon points="102.0,540.0 119.3,530.0 119.3,550.0 102.0,560.0" fill="#283065" stroke="#191F3B" stroke-width="1.7"/><line x1="106.8" y1="538.7" x2="106.8" y2="555.7" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="111.0" y1="536.3" x2="111.0" y2="553.3" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="115.2" y1="533.9" x2="115.2" y2="550.9" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><polygon points="102.0,520.0 119.3,530.0 102.0,540.0 84.7,530.0" fill="#343E87" stroke="#191F3B" stroke-width="1.7"/><path d="M96.5 529.5 l3.8 3.6 l7.4 -6.8" fill="none" stroke="#FFFFFF" stroke-width="2.1"/></g>
+<polygon points="130.7,544.0 148.0,554.0 148.0,574.0 130.7,564.0" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.5"/><polygon points="148.0,554.0 165.3,544.0 165.3,564.0 148.0,574.0" fill="#CFD5EC" stroke="#191F3B" stroke-width="1.5"/><line x1="152.8" y1="552.7" x2="152.8" y2="569.7" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><line x1="157.0" y1="550.3" x2="157.0" y2="567.3" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><line x1="161.2" y1="547.9" x2="161.2" y2="564.9" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><polygon points="148.0,534.0 165.3,544.0 148.0,554.0 130.7,544.0" fill="#E8EBF5" stroke="#191F3B" stroke-width="1.5"/>
+<polygon points="176.7,530.0 194.0,540.0 194.0,560.0 176.7,550.0" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.5"/><polygon points="194.0,540.0 211.3,530.0 211.3,550.0 194.0,560.0" fill="#CFD5EC" stroke="#191F3B" stroke-width="1.5"/><line x1="198.8" y1="538.7" x2="198.8" y2="555.7" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><line x1="203.0" y1="536.3" x2="203.0" y2="553.3" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><line x1="207.2" y1="533.9" x2="207.2" y2="550.9" stroke="#505C75" stroke-width="1.0" opacity="0.45"/><polygon points="194.0,520.0 211.3,530.0 194.0,540.0 176.7,530.0" fill="#E8EBF5" stroke="#191F3B" stroke-width="1.5"/>
+<text x="148.0" y="600" font-size="16.5" font-weight="700" fill="#191F3B" text-anchor="middle">Superset Docker image</text>
+<rect x="50" y="626" width="196" height="44" rx="6" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.4"/><rect class="hl-chip hl-lchip-0" x="50" y="626" width="196" height="44" rx="6" fill="#E8EBF5" fill-opacity="0.55" stroke="#343E87" stroke-width="2.2"/><text x="148.0" y="653.5" font-size="15.5" font-weight="600" fill="#191F3B" text-anchor="middle">Source &amp; git history</text>
+<rect x="50" y="684" width="196" height="44" rx="6" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.4"/><rect class="hl-chip hl-lchip-1" x="50" y="684" width="196" height="44" rx="6" fill="#E8EBF5" fill-opacity="0.55" stroke="#343E87" stroke-width="2.2"/><text x="148.0" y="711.5" font-size="15.5" font-weight="600" fill="#191F3B" text-anchor="middle">Offline deps &amp; tools</text>
+<rect x="50" y="742" width="196" height="44" rx="6" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.4"/><rect class="hl-chip hl-lchip-2" x="50" y="742" width="196" height="44" rx="6" fill="#E8EBF5" fill-opacity="0.55" stroke="#343E87" stroke-width="2.2"/><text x="148.0" y="769.5" font-size="15.5" font-weight="600" fill="#191F3B" text-anchor="middle">Dockerfile &amp; handbook</text>
+<line x1="52" y1="820" x2="244" y2="820" stroke="#D9DCE6" stroke-width="1.4"/><text x="148.0" y="854" font-size="15" fill="#505C75" text-anchor="middle">Offline reproducible start</text><text x="148.0" y="878" font-size="15" fill="#505C75" text-anchor="middle">Shared base for 10 types</text>
+<line x1="268" y1="613" x2="303" y2="613" stroke="#191F3B" stroke-width="2.4" marker-end="url(#arr)"/><circle class="pkt pkt-in" cx="268" cy="613" r="5.5" fill="#343E87"/>
+<g><rect x="314.0" y="340.0" width="1164.0" height="580.0" rx="12" fill="#191F3B"/><rect x="310.0" y="336.0" width="1164.0" height="580.0" rx="12" fill="#FFFFFF" stroke="#191F3B" stroke-width="2.2"/></g>
+<text x="338" y="378" font-size="27" font-weight="700" fill="#191F3B">LOOM shared data infrastructure</text>
+<text class="static-show" x="1446" y="377" font-size="14.5" fill="#505C75" text-anchor="end">Two agents in own sessions run 5 stages on one stack</text>
+<g class="anim-only"><rect x="804" y="356" width="642" height="29" rx="6" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.3"/><circle cx="822" cy="370.5" r="4.0" fill="#343E87"/>
+<text class="cap cap-1" x="836" y="376" font-size="14.5" font-weight="600" fill="#191F3B">Example gorilla/handlers · load the Repo2Env superset image</text>
+<text class="cap cap-2" x="836" y="376" font-size="14.5" font-weight="600" fill="#191F3B">01 Intake · verify image and 01-bugfix adapter, open a line</text>
+<text class="cap cap-3" x="836" y="376" font-size="14.5" font-weight="600" fill="#191F3B">02 Design review · author proposes ⇄ reviewer REVISE → CONVERGED</text>
+<text class="cap cap-4" x="836" y="376" font-size="14.5" font-weight="600" fill="#191F3B">03 Package · spec, tests, solution · freeze task.tar and TRIAL</text>
+<text class="cap cap-5" x="836" y="376" font-size="14.5" font-weight="600" fill="#191F3B">04 Verify · reference = 1 / empty = 0 · offline solve and replay</text>
+<text class="cap cap-6" x="836" y="376" font-size="14.5" font-weight="600" fill="#191F3B">05 Sign off · both agents sign READY · dedup and receiver check</text>
+<text class="cap cap-7" x="836" y="376" font-size="14.5" font-weight="600" fill="#191F3B">Output Harbor package · one-command rollout and independent replay</text>
+<text class="cap cap-8 cap-default" x="836" y="376" font-size="14.5" font-weight="600" fill="#191F3B">Two agents, five stages, one shared stack for ten coding task types</text>
+</g>
+<g><rect x="341.0" y="401.0" width="456.0" height="82.0" rx="8" fill="#191F3B"/><rect x="338.0" y="398.0" width="456.0" height="82.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect class="hl-ring hl-author" x="338.0" y="398.0" width="456" height="82" rx="8" fill="#E8EBF5" fill-opacity="0.28" stroke="#343E87" stroke-width="3.2"/>
+<rect x="354" y="415" width="48" height="48" rx="6" fill="#E8EBF5" stroke="#191F3B" stroke-width="1.5"/><g fill="none" stroke="#191F3B" stroke-width="1.8"><path d="M367 429 h14 l6 6 v18 h-20 z"/><path d="M372 438 h10 M372 444 h7"/></g><text x="416" y="435" font-size="20" font-weight="700" fill="#191F3B">Author Agent <tspan font-size="14" font-weight="500" fill="#505C75">author</tspan></text><text x="416" y="460" font-size="13" fill="#505C75">Explore repo · propose task · build spec, tests, solution</text>
+<g><rect x="993.0" y="401.0" width="456.0" height="82.0" rx="8" fill="#191F3B"/><rect x="990.0" y="398.0" width="456.0" height="82.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect class="hl-ring hl-reviewer" x="990.0" y="398.0" width="456" height="82" rx="8" fill="#E8EBF5" fill-opacity="0.28" stroke="#343E87" stroke-width="3.2"/>
+<rect x="1006" y="415" width="48" height="48" rx="6" fill="#E8EBF5" stroke="#191F3B" stroke-width="1.5"/><g fill="none" stroke="#191F3B" stroke-width="1.8"><circle cx="1028" cy="437" r="11"/><path d="M1036 445 l6 6"/><path d="M1023.5 437 l3 3 l6 -6" stroke="#343E87" stroke-width="2.0"/></g><text x="1068" y="435" font-size="20" font-weight="700" fill="#191F3B">Reviewer Agent <tspan font-size="14" font-weight="500" fill="#505C75">reviewer</tspan></text><text x="1068" y="460" font-size="13" fill="#505C75">Seek counterexamples · check grading · approve &amp; sign</text>
+<line x1="800" y1="426" x2="980" y2="426" stroke="#191F3B" stroke-width="2.0" marker-end="url(#arr)"/><text x="892.0" y="418" font-size="12.5" font-weight="600" fill="#191F3B" text-anchor="middle">Submit plan / pkg</text><circle class="pkt pkt-submit" cx="800" cy="426" r="5.0" fill="#191F3B"/><line x1="984" y1="454" x2="804" y2="454" stroke="#343E87" stroke-width="2.0" stroke-dasharray="6 4" marker-end="url(#arr-acc)"/><text x="892.0" y="472" font-size="12.5" font-weight="700" fill="#343E87" text-anchor="middle">REVISE</text><circle class="pkt pkt-revise" cx="984" cy="454" r="5.0" fill="#343E87"/>
+<line x1="566.0" y1="483" x2="566.0" y2="506" stroke="#505C75" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="1218.0" y1="483" x2="1218.0" y2="506" stroke="#505C75" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="566.0" y1="506" x2="1348.0" y2="506" stroke="#505C75" stroke-width="1.6" stroke-dasharray="5 4"/>
+<circle cx="664.0" cy="506" r="3.0" fill="#505C75"/><line x1="664.0" y1="506" x2="664.0" y2="526" stroke="#505C75" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-mut)"/>
+<circle cx="892.0" cy="506" r="3.0" fill="#505C75"/><line x1="892.0" y1="506" x2="892.0" y2="526" stroke="#505C75" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-mut)"/>
+<circle cx="1120.0" cy="506" r="3.0" fill="#505C75"/><line x1="1120.0" y1="506" x2="1120.0" y2="526" stroke="#505C75" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-mut)"/>
+<circle cx="1348.0" cy="506" r="3.0" fill="#505C75"/><line x1="1348.0" y1="506" x2="1348.0" y2="526" stroke="#505C75" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-mut)"/>
+<text x="436.0" y="512" font-size="12" fill="#505C75" text-anchor="middle">Auto intake check</text><line x1="436.0" y1="517" x2="436.0" y2="526" stroke="#D9DCE6" stroke-width="1.5" marker-end="url(#arr-mut)"/>
+<rect x="784.0" y="495" width="216" height="22" rx="4" fill="#FFFFFF"/><text x="892.0" y="511" font-size="12.5" fill="#505C75" text-anchor="middle">Own sessions drive 02–05</text>
+<g class="">
+<g><rect x="341.0" y="533.0" width="196.0" height="166.0" rx="8" fill="#191F3B"/><rect x="338.0" y="530.0" width="196.0" height="166.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect x="518" y="541" width="6" height="6" rx="1" fill="#191F3B"/>
+<rect class="st-done-dot sd-0" x="518" y="541" width="6" height="6" rx="1" fill="#343E87"/>
+<text x="436.0" y="564" font-size="16.5" font-weight="700" fill="#191F3B" text-anchor="middle"><tspan class="mono" font-size="15" fill="#505C75">01 </tspan>Intake</text>
+<g fill="none" stroke="#191F3B" stroke-width="2.0"><path d="M436.0 590 l22 10 v24 l-22 10 l-22 -10 v-24 z"/><path d="M414.0 600 l22 10 l22 -10 M436.0 610 v24"/><circle cx="452.0" cy="625" r="10" fill="#FFFFFF" stroke="#191F3B" stroke-width="2.0"/><path d="M447.5 625 l3.2 3.2 l6.2 -6.4" stroke="#191F3B" stroke-width="2.1"/></g>
+<text x="436.0" y="666" font-size="11.5" fill="#505C75" text-anchor="middle">Check superset &amp; adapter</text><text x="436.0" y="685" font-size="11.5" fill="#505C75" text-anchor="middle">Open the task line</text>
+</g>
+<g class="st-active st-0">
+<g><rect x="341.0" y="533.0" width="196.0" height="166.0" rx="8" fill="#191F3B"/><rect x="338.0" y="530.0" width="196.0" height="166.0" rx="8" fill="#191F3B" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect x="518" y="541" width="6" height="6" rx="1" fill="#FFFFFF"/>
+<text x="436.0" y="564" font-size="16.5" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan class="mono" font-size="13.5" fill="#CFD5EC">01 </tspan>Intake</text>
+<g fill="none" stroke="#FFFFFF" stroke-width="2.0"><path d="M436.0 590 l22 10 v24 l-22 10 l-22 -10 v-24 z"/><path d="M414.0 600 l22 10 l22 -10 M436.0 610 v24"/><circle cx="452.0" cy="625" r="10" fill="#191F3B" stroke="#FFFFFF" stroke-width="2.0"/><path d="M447.5 625 l3.2 3.2 l6.2 -6.4" stroke="#FFFFFF" stroke-width="2.1"/></g>
+<text x="436.0" y="666" font-size="11.5" fill="#CFD5EC" text-anchor="middle">Check superset &amp; adapter</text><text x="436.0" y="685" font-size="11.5" fill="#CFD5EC" text-anchor="middle">Open the task line</text>
+<rect class="st-prog sp-0" x="354" y="690" width="164" height="3" rx="1.5" fill="#FFFFFF"/>
+</g>
+<line x1="539" y1="613.0" x2="561" y2="613.0" stroke="#191F3B" stroke-width="2.1" marker-end="url(#arr)"/>
+<g class="">
+<g><rect x="569.0" y="533.0" width="196.0" height="166.0" rx="8" fill="#191F3B"/><rect x="566.0" y="530.0" width="196.0" height="166.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect x="746" y="541" width="6" height="6" rx="1" fill="#191F3B"/>
+<rect class="st-done-dot sd-1" x="746" y="541" width="6" height="6" rx="1" fill="#343E87"/>
+<text x="664.0" y="564" font-size="16.5" font-weight="700" fill="#191F3B" text-anchor="middle"><tspan class="mono" font-size="15" fill="#505C75">02 </tspan>Design review</text>
+<g fill="none" stroke="#191F3B" stroke-width="2.0"><rect x="638.0" y="590" width="22" height="22" rx="4"/><path d="M643.0 598 h12 M643.0 604 h8"/><rect x="668.0" y="612" width="22" height="22" rx="4"/><path d="M673.0 620 h12 M673.0 626 h8"/><path d="M663.0 597 h14 v11"/><path d="M673.0 604 l4 4 l4 -4"/><path d="M665.0 627 h-14 v-11" stroke-dasharray="4 3"/><path d="M647.0 620 l4 -4 l4 4"/></g>
+<text x="664.0" y="666" font-size="11.5" fill="#505C75" text-anchor="middle">Two-agent counterexamples</text><text x="664.0" y="685" font-size="11.5" fill="#505C75" text-anchor="middle">CONVERGED</text>
+</g>
+<g class="st-active st-1">
+<g><rect x="569.0" y="533.0" width="196.0" height="166.0" rx="8" fill="#191F3B"/><rect x="566.0" y="530.0" width="196.0" height="166.0" rx="8" fill="#191F3B" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect x="746" y="541" width="6" height="6" rx="1" fill="#FFFFFF"/>
+<text x="664.0" y="564" font-size="16.5" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan class="mono" font-size="13.5" fill="#CFD5EC">02 </tspan>Design review</text>
+<g fill="none" stroke="#FFFFFF" stroke-width="2.0"><rect x="638.0" y="590" width="22" height="22" rx="4"/><path d="M643.0 598 h12 M643.0 604 h8"/><rect x="668.0" y="612" width="22" height="22" rx="4"/><path d="M673.0 620 h12 M673.0 626 h8"/><path d="M663.0 597 h14 v11"/><path d="M673.0 604 l4 4 l4 -4"/><path d="M665.0 627 h-14 v-11" stroke-dasharray="4 3"/><path d="M647.0 620 l4 -4 l4 4"/></g>
+<text x="664.0" y="666" font-size="11.5" fill="#CFD5EC" text-anchor="middle">Two-agent counterexamples</text><text x="664.0" y="685" font-size="11.5" fill="#CFD5EC" text-anchor="middle">CONVERGED</text>
+<rect class="st-prog sp-1" x="582" y="690" width="164" height="3" rx="1.5" fill="#FFFFFF"/>
+</g>
+<line x1="767" y1="613.0" x2="789" y2="613.0" stroke="#191F3B" stroke-width="2.1" marker-end="url(#arr)"/>
+<g class="">
+<g><rect x="797.0" y="533.0" width="196.0" height="166.0" rx="8" fill="#191F3B"/><rect x="794.0" y="530.0" width="196.0" height="166.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect x="974" y="541" width="6" height="6" rx="1" fill="#191F3B"/>
+<rect class="st-done-dot sd-2" x="974" y="541" width="6" height="6" rx="1" fill="#343E87"/>
+<text x="892.0" y="564" font-size="16.5" font-weight="700" fill="#191F3B" text-anchor="middle"><tspan class="mono" font-size="15" fill="#505C75">03 </tspan>Package</text>
+<g fill="none" stroke="#191F3B" stroke-width="2.0"><rect x="870.0" y="592" width="44" height="36" rx="5"/><path d="M870.0 602 h44 M879.0 610 h13 M879.0 617 h9"/><rect x="897.0" y="614" width="18" height="16" rx="3" fill="#FFFFFF" stroke="#191F3B"/><path d="M901.0 614 v-4 a5 5 0 0 1 10 0 v4"/><path d="M906.0 620 v4"/></g>
+<text x="892.0" y="666" font-size="11.5" fill="#505C75" text-anchor="middle">Spec, tests, solution</text><text x="892.0" y="685" font-size="11.5" fill="#505C75" text-anchor="middle">Freeze · TRIAL</text>
+</g>
+<g class="st-active st-2">
+<g><rect x="797.0" y="533.0" width="196.0" height="166.0" rx="8" fill="#191F3B"/><rect x="794.0" y="530.0" width="196.0" height="166.0" rx="8" fill="#191F3B" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect x="974" y="541" width="6" height="6" rx="1" fill="#FFFFFF"/>
+<text x="892.0" y="564" font-size="16.5" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan class="mono" font-size="13.5" fill="#CFD5EC">03 </tspan>Package</text>
+<g fill="none" stroke="#FFFFFF" stroke-width="2.0"><rect x="870.0" y="592" width="44" height="36" rx="5"/><path d="M870.0 602 h44 M879.0 610 h13 M879.0 617 h9"/><rect x="897.0" y="614" width="18" height="16" rx="3" fill="#191F3B" stroke="#FFFFFF"/><path d="M901.0 614 v-4 a5 5 0 0 1 10 0 v4"/><path d="M906.0 620 v4"/></g>
+<text x="892.0" y="666" font-size="11.5" fill="#CFD5EC" text-anchor="middle">Spec, tests, solution</text><text x="892.0" y="685" font-size="11.5" fill="#CFD5EC" text-anchor="middle">Freeze · TRIAL</text>
+<rect class="st-prog sp-2" x="810" y="690" width="164" height="3" rx="1.5" fill="#FFFFFF"/>
+</g>
+<line x1="995" y1="613.0" x2="1017" y2="613.0" stroke="#191F3B" stroke-width="2.1" marker-end="url(#arr)"/>
+<g class="st-idle-default">
+<g><rect x="1025.0" y="533.0" width="196.0" height="166.0" rx="8" fill="#191F3B"/><rect x="1022.0" y="530.0" width="196.0" height="166.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect x="1202" y="541" width="6" height="6" rx="1" fill="#ADB7DD"/>
+<rect class="st-done-dot sd-3" x="1202" y="541" width="6" height="6" rx="1" fill="#343E87"/>
+<text x="1120.0" y="564" font-size="16.5" font-weight="700" fill="#191F3B" text-anchor="middle"><tspan class="mono" font-size="15" fill="#505C75">04 </tspan>Verify</text>
+<g fill="none" stroke="#191F3B" stroke-width="2.0"><rect x="1095.0" y="591" width="40" height="32" rx="4"/><path d="M1095.0 600 h40"/><circle cx="1101.0" cy="595.5" r="1.2" fill="#191F3B"/><circle cx="1106.0" cy="595.5" r="1.2" fill="#191F3B"/><path d="M1103.0 607 l5 4 l-5 4 M1112.0 615 h10"/><circle cx="1134.0" cy="622" r="11" fill="#FFFFFF" stroke="#191F3B"/><path d="M1129.0 622 a5.5 5.5 0 1 1 1.5 3.8"/><path d="M1127.0 619 v4 h4"/></g>
+<text x="1120.0" y="666" font-size="11.5" fill="#505C75" text-anchor="middle">Controls 1/0 · cheat arms</text><text x="1120.0" y="685" font-size="11.5" fill="#505C75" text-anchor="middle">Offline solve + replay</text>
+</g>
+<g class="st-active st-3 st-active-default">
+<g><rect x="1025.0" y="533.0" width="196.0" height="166.0" rx="8" fill="#191F3B"/><rect x="1022.0" y="530.0" width="196.0" height="166.0" rx="8" fill="#191F3B" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect x="1202" y="541" width="6" height="6" rx="1" fill="#FFFFFF"/>
+<text x="1120.0" y="564" font-size="16.5" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan class="mono" font-size="13.5" fill="#CFD5EC">04 </tspan>Verify</text>
+<g fill="none" stroke="#FFFFFF" stroke-width="2.0"><rect x="1095.0" y="591" width="40" height="32" rx="4"/><path d="M1095.0 600 h40"/><circle cx="1101.0" cy="595.5" r="1.2" fill="#FFFFFF"/><circle cx="1106.0" cy="595.5" r="1.2" fill="#FFFFFF"/><path d="M1103.0 607 l5 4 l-5 4 M1112.0 615 h10"/><circle cx="1134.0" cy="622" r="11" fill="#191F3B" stroke="#FFFFFF"/><path d="M1129.0 622 a5.5 5.5 0 1 1 1.5 3.8"/><path d="M1127.0 619 v4 h4"/></g>
+<text x="1120.0" y="666" font-size="11.5" fill="#CFD5EC" text-anchor="middle">Controls 1/0 · cheat arms</text><text x="1120.0" y="685" font-size="11.5" fill="#CFD5EC" text-anchor="middle">Offline solve + replay</text>
+<rect class="st-prog sp-3" x="1038" y="690" width="164" height="3" rx="1.5" fill="#FFFFFF"/>
+</g>
+<line x1="1223" y1="613.0" x2="1245" y2="613.0" stroke="#191F3B" stroke-width="2.1" marker-end="url(#arr)"/>
+<g class="">
+<g><rect x="1253.0" y="533.0" width="196.0" height="166.0" rx="8" fill="#191F3B"/><rect x="1250.0" y="530.0" width="196.0" height="166.0" rx="8" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect x="1430" y="541" width="6" height="6" rx="1" fill="#ADB7DD"/>
+<rect class="st-done-dot sd-4" x="1430" y="541" width="6" height="6" rx="1" fill="#343E87"/>
+<text x="1348.0" y="564" font-size="16.5" font-weight="700" fill="#191F3B" text-anchor="middle"><tspan class="mono" font-size="15" fill="#505C75">05 </tspan>Sign off</text>
+<g fill="none" stroke="#191F3B" stroke-width="2.0"><path d="M1330.0 590 h26 l10 10 v34 h-36 z"/><path d="M1356.0 590 v10 h10"/><path d="M1337.0 607 l3 3 l6 -6 M1349.0 607 h10"/><path d="M1337.0 617 l3 3 l6 -6 M1349.0 617 h10"/><path d="M1337.0 627 h22"/></g>
+<text x="1348.0" y="666" font-size="11.5" fill="#505C75" text-anchor="middle">Both sign READY</text><text x="1348.0" y="685" font-size="11.5" fill="#505C75" text-anchor="middle">Dedup &amp; receiver check</text>
+</g>
+<g class="st-active st-4">
+<g><rect x="1253.0" y="533.0" width="196.0" height="166.0" rx="8" fill="#191F3B"/><rect x="1250.0" y="530.0" width="196.0" height="166.0" rx="8" fill="#191F3B" stroke="#191F3B" stroke-width="1.9"/></g>
+<rect x="1430" y="541" width="6" height="6" rx="1" fill="#FFFFFF"/>
+<text x="1348.0" y="564" font-size="16.5" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan class="mono" font-size="13.5" fill="#CFD5EC">05 </tspan>Sign off</text>
+<g fill="none" stroke="#FFFFFF" stroke-width="2.0"><path d="M1330.0 590 h26 l10 10 v34 h-36 z"/><path d="M1356.0 590 v10 h10"/><path d="M1337.0 607 l3 3 l6 -6 M1349.0 607 h10"/><path d="M1337.0 617 l3 3 l6 -6 M1349.0 617 h10"/><path d="M1337.0 627 h22"/></g>
+<text x="1348.0" y="666" font-size="11.5" fill="#CFD5EC" text-anchor="middle">Both sign READY</text><text x="1348.0" y="685" font-size="11.5" fill="#CFD5EC" text-anchor="middle">Dedup &amp; receiver check</text>
+<rect class="st-prog sp-4" x="1266" y="690" width="164" height="3" rx="1.5" fill="#FFFFFF"/>
+</g>
+<path d="M1348.0 699 V722 H664.0 V703" fill="none" stroke="#343E87" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arr-acc)"/><path class="hl-loop" d="M664.0 703 V722 H892.0" fill="none" stroke="#343E87" stroke-width="3.6"/><line x1="1120.0" y1="699" x2="1120.0" y2="722" stroke="#343E87" stroke-width="1.8" stroke-dasharray="6 4"/><circle cx="1120.0" cy="722" r="3.2" fill="#343E87"/><line x1="892.0" y1="722" x2="892.0" y2="703" stroke="#343E87" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arr-acc)"/><circle cx="892.0" cy="722" r="3.2" fill="#343E87"/><rect x="710.0" y="711" width="136" height="22" rx="4" fill="#FFFFFF"/><text x="778.0" y="727" font-size="12" font-weight="600" fill="#343E87" text-anchor="middle">Revise design</text><rect x="948.0" y="711" width="116" height="22" rx="4" fill="#FFFFFF"/><text x="1006.0" y="727" font-size="12" font-weight="600" fill="#343E87" text-anchor="middle">Re-freeze &amp; retest</text>
+<rect x="338" y="746" width="1108" height="142" rx="8" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.6"/><text x="360" y="778" font-size="18.5" font-weight="700" fill="#191F3B">Shared infrastructure</text><text x="1424" y="777" font-size="14.5" fill="#505C75" text-anchor="end">One upgrade improves all ten pipelines at once</text>
+<g><rect x="361.5" y="795.5" width="252.0" height="74.0" rx="6" fill="#191F3B"/><rect x="360.0" y="794.0" width="252.0" height="74.0" rx="6" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.5"/></g>
+<rect class="hl-ring hl-inf-0" x="360.0" y="794.0" width="252" height="74" rx="6" fill="#E8EBF5" fill-opacity="0.38" stroke="#343E87" stroke-width="2.6"/>
+<text x="376" y="825" font-size="15.5" font-weight="700" fill="#191F3B">Scheduler &amp; state</text><text x="376" y="849" font-size="12.5" fill="#505C75">loomd scheduling · resumable</text>
+<g><rect x="631.5" y="795.5" width="252.0" height="74.0" rx="6" fill="#191F3B"/><rect x="630.0" y="794.0" width="252.0" height="74.0" rx="6" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.5"/></g>
+<rect class="hl-ring hl-inf-1" x="630.0" y="794.0" width="252" height="74" rx="6" fill="#E8EBF5" fill-opacity="0.38" stroke="#343E87" stroke-width="2.6"/>
+<text x="646" y="825" font-size="15.5" font-weight="700" fill="#191F3B">Role &amp; container isolation</text><text x="646" y="849" font-size="12.5" fill="#505C75">Own sessions · offline, non-root</text>
+<g><rect x="901.5" y="795.5" width="252.0" height="74.0" rx="6" fill="#191F3B"/><rect x="900.0" y="794.0" width="252.0" height="74.0" rx="6" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.5"/></g>
+<rect class="hl-ring hl-inf-2" x="900.0" y="794.0" width="252" height="74" rx="6" fill="#E8EBF5" fill-opacity="0.38" stroke="#343E87" stroke-width="2.6"/>
+<text x="916" y="825" font-size="15.5" font-weight="700" fill="#191F3B">Harbor gates</text><text x="916" y="849" font-size="12.5" fill="#505C75">Reference 1 / empty 0 · cheat</text>
+<g><rect x="1171.5" y="795.5" width="252.0" height="74.0" rx="6" fill="#191F3B"/><rect x="1170.0" y="794.0" width="252.0" height="74.0" rx="6" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.5"/></g>
+<rect class="hl-ring hl-inf-3" x="1170.0" y="794.0" width="252" height="74" rx="6" fill="#E8EBF5" fill-opacity="0.38" stroke="#343E87" stroke-width="2.6"/>
+<text x="1186" y="825" font-size="15.5" font-weight="700" fill="#191F3B">Checks &amp; dedup</text><text x="1186" y="849" font-size="12.5" fill="#505C75">Repo dedup · SHA-256 recheck</text>
+<line x1="1479" y1="613" x2="1513" y2="613" stroke="#191F3B" stroke-width="2.4" marker-end="url(#arr)"/><circle class="pkt pkt-out" cx="1479" cy="613" r="5.5" fill="#343E87"/>
+<g><rect x="1524.0" y="340.0" width="248.0" height="580.0" rx="12" fill="#191F3B"/><rect x="1520.0" y="336.0" width="248.0" height="580.0" rx="12" fill="#FFFFFF" stroke="#191F3B" stroke-width="2.2"/></g>
+<rect class="hl-ring hl-harbor" x="1520.0" y="336.0" width="248" height="580" rx="12" fill="none" stroke="#343E87" stroke-width="3.6"/>
+<g class="star-pop"><g transform="translate(1722.00 356.00) scale(1.1667)"><path d="M12 2c1 6.3 3.7 9 10 10-6.3 1-9 3.7-10 10-1-6.3-3.7-9-10-10 6.3-1 9-3.7 10-10Z" fill="#E4A738"/></g></g>
+<rect x="1540" y="358" width="74" height="24" rx="5" fill="#E8EBF5"/><text x="1577" y="375" font-size="12.5" font-weight="700" fill="#343E87" text-anchor="middle">OUTPUT</text><text x="1540" y="414" font-size="22" font-weight="700" fill="#191F3B">Harbor package</text><text x="1540" y="440" font-size="14.5" fill="#505C75">Reproducible delivery</text>
+<polygon points="1572.0,546 1644.0,569 1644.0,577 1572.0,554" fill="#191F3B" stroke="#191F3B" stroke-width="1.4"/><polygon points="1644.0,569 1716.0,546 1716.0,554 1644.0,577" fill="#505C75" stroke="#191F3B" stroke-width="1.4"/><line x1="1654.1" y1="566.8" x2="1654.1" y2="572.8" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1664.2" y1="563.6" x2="1664.2" y2="569.6" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1674.2" y1="560.3" x2="1674.2" y2="566.3" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1684.3" y1="557.1" x2="1684.3" y2="563.1" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1694.4" y1="553.9" x2="1694.4" y2="559.9" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1704.5" y1="550.7" x2="1704.5" y2="556.7" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><polygon points="1644.0,523 1716.0,546 1644.0,569 1572.0,546" fill="#E8EBF5" stroke="#191F3B" stroke-width="1.8"/><line x1="1613.8" y1="552.4" x2="1649.8" y2="563.9" stroke="#505C75" stroke-width="1.1" opacity="0.4"/><polygon points="1572.0,524 1644.0,547 1644.0,555 1572.0,532" fill="#191F3B" stroke="#191F3B" stroke-width="1.4"/><polygon points="1644.0,547 1716.0,524 1716.0,532 1644.0,555" fill="#505C75" stroke="#191F3B" stroke-width="1.4"/><line x1="1654.1" y1="544.8" x2="1654.1" y2="550.8" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1664.2" y1="541.6" x2="1664.2" y2="547.6" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1674.2" y1="538.3" x2="1674.2" y2="544.3" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1684.3" y1="535.1" x2="1684.3" y2="541.1" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1694.4" y1="531.9" x2="1694.4" y2="537.9" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1704.5" y1="528.7" x2="1704.5" y2="534.7" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><polygon points="1644.0,501 1716.0,524 1644.0,547 1572.0,524" fill="#F3F5FA" stroke="#191F3B" stroke-width="1.8"/><line x1="1613.8" y1="530.4" x2="1649.8" y2="541.9" stroke="#505C75" stroke-width="1.1" opacity="0.4"/><polygon points="1572.0,502 1644.0,525 1644.0,533 1572.0,510" fill="#191F3B" stroke="#191F3B" stroke-width="1.4"/><polygon points="1644.0,525 1716.0,502 1716.0,510 1644.0,533" fill="#505C75" stroke="#191F3B" stroke-width="1.4"/><line x1="1654.1" y1="522.8" x2="1654.1" y2="528.8" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1664.2" y1="519.6" x2="1664.2" y2="525.6" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1674.2" y1="516.3" x2="1674.2" y2="522.3" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1684.3" y1="513.1" x2="1684.3" y2="519.1" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1694.4" y1="509.9" x2="1694.4" y2="515.9" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1704.5" y1="506.7" x2="1704.5" y2="512.7" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><polygon points="1644.0,479 1716.0,502 1644.0,525 1572.0,502" fill="#FFFFFF" stroke="#191F3B" stroke-width="1.8"/><line x1="1613.8" y1="508.4" x2="1649.8" y2="519.9" stroke="#505C75" stroke-width="1.1" opacity="0.4"/><polygon points="1572.0,480 1644.0,503 1644.0,511 1572.0,488" fill="#191F3B" stroke="#191F3B" stroke-width="1.4"/><polygon points="1644.0,503 1716.0,480 1716.0,488 1644.0,511" fill="#283065" stroke="#191F3B" stroke-width="1.4"/><line x1="1654.1" y1="500.8" x2="1654.1" y2="506.8" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1664.2" y1="497.6" x2="1664.2" y2="503.6" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1674.2" y1="494.3" x2="1674.2" y2="500.3" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1684.3" y1="491.1" x2="1684.3" y2="497.1" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1694.4" y1="487.9" x2="1694.4" y2="493.9" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><line x1="1704.5" y1="484.7" x2="1704.5" y2="490.7" stroke="#CFD5EC" stroke-width="1.0" opacity="0.45"/><polygon points="1644.0,457 1716.0,480 1644.0,503 1572.0,480" fill="#343E87" stroke="#191F3B" stroke-width="1.8"/><line x1="1576.0" y1="486" x2="1576.0" y2="546" stroke="#505C75" stroke-width="1.3" stroke-dasharray="3 3"/><line x1="1712.0" y1="486" x2="1712.0" y2="546" stroke="#505C75" stroke-width="1.3" stroke-dasharray="3 3"/><path d="M1627.0 478 l6 5 l14 -12" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>
+<rect x="1538" y="602" width="212" height="50" rx="6" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.4"/><rect class="hl-chip hl-art-0" x="1538" y="602" width="212" height="50" rx="6" fill="#E8EBF5" fill-opacity="0.55" stroke="#343E87" stroke-width="2.2"/><text x="1550" y="624" font-size="14.5" font-weight="700" fill="#191F3B" class="mono">task.tar</text><text x="1550" y="643" font-size="13" fill="#505C75">Spec · start · tests · solution</text>
+<rect x="1538" y="662" width="212" height="50" rx="6" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.4"/><rect class="hl-chip hl-art-1" x="1538" y="662" width="212" height="50" rx="6" fill="#E8EBF5" fill-opacity="0.55" stroke="#343E87" stroke-width="2.2"/><text x="1550" y="684" font-size="14.5" font-weight="700" fill="#191F3B" class="mono">image.tar.gz</text><text x="1550" y="703" font-size="13" fill="#505C75">Offline starting image</text>
+<rect x="1538" y="722" width="212" height="50" rx="6" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.4"/><rect class="hl-chip hl-art-2" x="1538" y="722" width="212" height="50" rx="6" fill="#E8EBF5" fill-opacity="0.55" stroke="#343E87" stroke-width="2.2"/><text x="1550" y="744" font-size="14.5" font-weight="700" fill="#191F3B" class="mono">rollout/</text><text x="1550" y="763" font-size="13" fill="#505C75">Sessions · submissions · replay</text>
+<rect x="1538" y="782" width="212" height="50" rx="6" fill="#F3F5FA" stroke="#D9DCE6" stroke-width="1.4"/><rect class="hl-chip hl-art-3" x="1538" y="782" width="212" height="50" rx="6" fill="#E8EBF5" fill-opacity="0.55" stroke="#343E87" stroke-width="2.2"/><text x="1550" y="804" font-size="14.5" font-weight="700" fill="#191F3B" class="mono">SHA256SUMS</text><text x="1550" y="823" font-size="13" fill="#505C75">Checksums for task, image, runs</text>
+<rect x="1538" y="850" width="212" height="44" rx="6" fill="#191F3B"/><rect class="cta-glow" x="1535" y="847" width="218" height="50" rx="8" fill="none" stroke="#343E87" stroke-width="2.6"/><text x="1644.0" y="877" font-size="13.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Harbor rollout &amp; verifier</text>
 </svg>

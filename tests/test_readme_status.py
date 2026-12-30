@@ -28,31 +28,6 @@ def visible(text):
     return re.sub(r"^(~~~|\x60\x60\x60).*?^\1\s*$", "", text, flags=re.M | re.S)
 
 
-def check_table(text):
-    """Require exactly one visible, ordered row per lane and a matching total."""
-    lines = visible(text).splitlines()
-    table = []
-    for line in lines:
-        if not re.match(r"^\|\s*\d\d\s", line):
-            continue
-        row = [x.strip() for x in line[1:-1].split("|")]
-        assert line.endswith("|") and len(row) == 5
-        assert row[0][3:].strip() and row[1]
-        table.append((row[0][:2], *row[2:]))
-    expected = [(item["pipeline"], *(format(int(item[k]), ",") for k in COUNTS))
-                for item in rows("pipelines.csv")]
-    assert table == expected, "The README mixes task counts and run counts, or omits a lane"
-    snap = metrics()
-    total = "| " + " | ".join(f"**{snap[k]:,}**" for k in COUNTS) + " |"
-    assert sum(line.endswith(total) and str(snap["source_repositories"]) in line
-               for line in lines) == 1
-    for key in ("five_run_tasks", "one_run_tasks", "additional_reverified_sessions",
-                "full_score_sessions"):
-        assert f"{snap[key]:,}" in visible(text)
-    assert f"{snap['training_sessions'] - snap['full_score_sessions']:,}" in visible(text)
-    assert snap["snapshot"].replace("-", "/") in text
-
-
 def check_merged_table(text):
     """Require one visible, ordered 6-column row per lane and a matching total."""
     lines = visible(text).splitlines()
@@ -117,10 +92,7 @@ def test_snapshot_arithmetic_and_coverage():
 @pytest.mark.parametrize("filename", ["README.md", "README.zh-CN.md"])
 def test_readme_status(filename):
     text = (ROOT / filename).read_text(encoding="utf-8")
-    if filename == "README.zh-CN.md":
-        check_merged_table(text)
-    else:
-        check_table(text)
+    check_merged_table(text)
     anchors = set(re.findall(r'<details id="([^"]+)">', text))
     anchors.update(re.sub(r"\s+", "-", heading.lower())
                    for heading in re.findall(r"^#{2,3} (.+)$", text, flags=re.M))
@@ -139,20 +111,14 @@ def test_readme_status(filename):
 
 
 def test_readme_status_detects_drift_and_missing_rows():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    line = next(line for line in text.splitlines() if line.startswith("| 04 "))
-    for bad in ("", line + "\n" + line, line.rsplit("|", 2)[0] + "| 0 |",
-                "<!-- " + line + " -->", "~~~\n" + line + "\n~~~",
-                "<details>\n" + line + "\n</details>"):
-        with pytest.raises(AssertionError):
-            check_table(text.replace(line, bad))
-    zh_text = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
-    zh_line = next(line for line in zh_text.splitlines() if line.startswith("| 04 "))
-    for bad in ("", zh_line + "\n" + zh_line, zh_line.rsplit("|", 2)[0] + "| 0.0% |",
-                "<!-- " + zh_line + " -->", "~~~\n" + zh_line + "\n~~~",
-                "<details>\n" + zh_line + "\n</details>"):
-        with pytest.raises(AssertionError):
-            check_merged_table(zh_text.replace(zh_line, bad))
+    for filename in ("README.md", "README.zh-CN.md"):
+        text = (ROOT / filename).read_text(encoding="utf-8")
+        line = next(line for line in text.splitlines() if line.startswith("| 04 "))
+        for bad in ("", line + "\n" + line, line.rsplit("|", 2)[0] + "| 0.0% |",
+                    "<!-- " + line + " -->", "~~~\n" + line + "\n~~~",
+                    "<details>\n" + line + "\n</details>"):
+            with pytest.raises(AssertionError):
+                check_merged_table(text.replace(line, bad))
 
 
 if __name__ == "__main__":

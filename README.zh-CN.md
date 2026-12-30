@@ -11,7 +11,7 @@
 <p align="center"><strong>LOOM · 可验证环境中的通用编程任务数据系统</strong></p>
 
 <p align="center">
-  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; 论文（arXiv 即将发布） · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · ModelScope（即将同步） · <a href="docs/media/overview-zh.mp4?raw=true" title="播放有声版">短片&nbsp;0:22</a> · <a href="#完整影片">完整影片&nbsp;1:36</a>
+  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; 论文（arXiv 即将发布） · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom">ModelScope</a> · <a href="docs/media/overview-zh.mp4?raw=true" title="播放有声版">短片&nbsp;0:22</a> · <a href="#完整影片">完整影片&nbsp;1:16</a>
 </p>
 
 我们在构建多种 Agent 数据管线时发现，绝大多数流程高度相似且可以复用。构建通用的数据基建与评估适配机制，是推动 Agent 时代数据系统演进的关键：通用数据基建的每次迭代都能同时提升各类数据管线的合成质量，通用的评估适配机制则能够把 Benchmark 的要求或目标能力直接落入数据系统。
@@ -20,7 +20,7 @@
 
 依托开源环境构建项目 [Repo2Env](https://github.com/newmoon-ai/repo2env)，我们以极低成本构建了覆盖多种编程语言的 Docker 镜像，单仓库构建配方的模型调用费用中位数为 **0.04 美元**。在统一基建上，我们完成了缺陷修复、功能开发、仓库重构、依赖与平台迁移、测试工程、终端任务等 **10 条数据管线**的适配，可参照 DeepSWE、ProgramBench 等基准的任务范式合成同类编程任务，单题合成的模型调用费用中位数为 **1.16 美元**。
 
-我们由 DeepSeek 合成的部分任务与轨迹已开源至 [Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) 与 ModelScope（即将同步）（当前首批开源 **542 个仓库**、**1,620 道题**）。**我们未按模型通过率筛选题目**，鼓励社区针对具体管线优化适配器提示词与判据，进一步合成更高质量的任务。
+我们由 DeepSeek 合成的部分任务与轨迹已开源至 [Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) 与 [ModelScope](https://www.modelscope.cn/datasets/newmoonai/loom)。**我们未按模型通过率筛选题目**，鼓励社区针对具体管线优化适配器提示词与判据，进一步合成更高质量的任务。
 
 <details id="目录">
 <summary><strong>目录</strong></summary>
@@ -41,15 +41,15 @@
 <details id="更新">
 <summary><strong>更新</strong></summary>
 
-- **2026/12/30**　项目代码切换至 MIT 许可，更新顶部 22 秒宣传短片、统一基建架构动画与工作流演示（以 `gorilla/handlers` 为例），重构中文首页结构。
+- **2026/12/30**　项目代码切换至 MIT 许可，更新顶部 22 秒宣传短片、统一基建架构动画与工作流演示（以 `gorilla/handlers` 为例），重构中文首页结构，数据同步至 ModelScope。
 - **2026/12/29**　[代码 v0.1.0](CHANGELOG.md) 加入中英文试跑指南，说明候选收敛、独立复判与[公开索引核对方法](docs/STATUS.md#public-indexes)。
-- **2026/12/26**　开源 10 条编程任务管线与首批 1,620 道任务，公开[按题型统计](docs/data/pipelines.csv)与[按语言分布](docs/data/languages.csv)。
+- **2026/12/26**　开源 10 条编程任务管线与首批任务数据，公开[按题型统计](docs/data/pipelines.csv)与[按语言分布](docs/data/languages.csv)。
 
 </details>
 
 ## 统一基建与题型适配
 
-本项目全部基于 [Repo2Env](https://github.com/newmoon-ai/repo2env) 提供可验证环境。你可以在 [Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) 或 [ModelScope](https://www.modelscope.cn/datasets/Wksznl/repo2env) 获取对应的开源超集 Docker 环境。
+本项目全部基于 [Repo2Env](https://github.com/newmoon-ai/repo2env) 提供可验证环境。你可以在 [Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) 或 [ModelScope](https://www.modelscope.cn/datasets/newmoonai/repo2env) 获取对应的开源超集 Docker 环境。
 
 ### 统一基建设计
 
@@ -163,7 +163,7 @@ python3 -IB tools/p19_receive.py <task-id>/task.tar --public --roundtrip --verif
 
 ### 1. 获取 Repo2Env 开源超集环境
 
-从 [Repo2Env · Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) 或 [Repo2Env · ModelScope](https://www.modelscope.cn/datasets/Wksznl/repo2env) 下载目标仓库的五件套环境包（含 `image.tar.gz`、`Dockerfile`、`HANDBOOK.md` 等），导入执行站目录 `$LOOM_ROOT/superset/<repo_id>/` 并按站方流程登记原料元数据。
+从 [Repo2Env · Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) 或 [Repo2Env · ModelScope](https://www.modelscope.cn/datasets/newmoonai/repo2env) 下载目标仓库的五件套环境包（含 `image.tar.gz`、`Dockerfile`、`HANDBOOK.md` 等），导入执行站目录 `$LOOM_ROOT/superset/<repo_id>/` 并按站方流程登记原料元数据。
 
 ### 2. 准备引擎并配置合成 Agent API
 
@@ -217,7 +217,7 @@ python3 -IB tools/p19_delivery.py export "$SIGNED_DIR" \
 
 [![LOOM 完整介绍影片：从 Repo2Env 超集环境出发，以 gorilla/handlers 为例拆解双 Agent 五阶段统一基建、十类任务适配与 Harbor 一键复判。](docs/media/story-poster-zh.jpg)](docs/media/story-zh.mp4?raw=true)
 
-[完整影片 · 1 分 36 秒](docs/media/story-zh.mp4?raw=true) · [字幕（VTT）](docs/media/story-zh.vtt) · [22 秒宣传短片](docs/media/overview-zh.mp4?raw=true) · [22 秒工作流动画](docs/media/workflow-zh.mp4?raw=true) · [中英文宣传素材](docs/media/README.md)
+[完整影片 · 1 分 16 秒](docs/media/story-zh.mp4?raw=true) · [字幕（VTT）](docs/media/story-zh.vtt) · [22 秒宣传短片](docs/media/overview-zh.mp4?raw=true) · [22 秒工作流动画](docs/media/workflow-zh.mp4?raw=true) · [中英文宣传素材](docs/media/README.md)
 
 从 Repo2Env 超集镜像与真实仓库 `gorilla/handlers` 出发，依次拆解为什么需要通用基建、双 Agent 如何推进五阶段与退修闭环、统一基建如何通过轻量适配器扩展出十类编程任务，以及 Harbor 任务包如何实现四层隔离与一键复跑。
 

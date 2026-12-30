@@ -2,20 +2,20 @@ WEBVTT
 
 1
 00:00:00.000 --> 00:00:05.000
-One shared data infrastructure for every pipeline
-Most Agent data pipelines repeat the same steps. LOOM turns them into one data system for verifiable environments.
+Ten coding task types, one shared data stack
+LOOM's source code scatters and regathers: every pipeline shares one base for environments, verification and replay.
 
 2
-00:00:05.000 --> 00:00:11.000
-Shared data infrastructure: improve once, every pipeline gains
-Built on Repo2Env environments (median 0.04 USD per repository recipe), two agents run a five-stage loop of design, packaging, offline solving and replay.
+00:00:05.000 --> 00:00:13.000
+Two agents, five stages, every task replayed
+Intake, design review, package, verify and sign off. Author and Reviewer work in separate sessions.
 
 3
-00:00:11.000 --> 00:00:17.000
-Shared evaluation adapters: turn benchmark requirements into data
-A small adapter follows paradigms such as DeepSWE and ProgramBench. Ten coding pipelines so far, median 1.16 USD per task.
+00:00:13.000 --> 00:00:20.000
+New adapter, new task type
+Bug fix, feature, refactor, migration, test engineering, terminal and more: each pipeline only configures its own adapter.
 
 4
-00:00:17.000 --> 00:00:22.000
-MIT code, data not filtered by pass rate
-DeepSeek-synthesized data is on Hugging Face and ModelScope. Improve the prompts and checks of any pipeline to synthesize better tasks.
+00:00:20.000 --> 00:00:25.000
+LOOM
+A general data system for verifiable environments. Median USD 0.04 per repository environment, USD 1.16 per task. MIT licensed code.

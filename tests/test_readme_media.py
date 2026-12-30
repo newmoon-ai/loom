@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "docs" / "media"
 LANGUAGES = {"en": "README.md", "zh": "README.zh-CN.md"}
 FILMS = {
-    "en": {"overview": (22, 4), "workflow": (22, 5), "story": (76, 14)},
-    "zh": {"overview": (22, 4), "workflow": (22, 5), "story": (76, 14)},
+    "en": {"overview": (25, 4), "workflow": (22, 5), "story": (76, 14)},
+    "zh": {"overview": (25, 4), "workflow": (22, 5), "story": (76, 14)},
 }
 README_SVGS = {
     "en": ("hero-{}", "system-{}"),

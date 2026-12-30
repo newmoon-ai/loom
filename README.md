@@ -3,7 +3,7 @@
   <picture>
     <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/media/hero-en-dark.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hero-en.svg">
-    <img alt="LOOM 22-second overview: shared data infrastructure and evaluation adapters that extend ten coding task pipelines on Repo2Env verifiable environments. Click to play with sound." src="docs/media/overview-en.gif" width="100%">
+    <img alt="LOOM overview: ten coding task types share one data stack, two agents run five independently replayed stages, and each new adapter adds a task type. Click to play with sound." src="docs/media/overview-en.gif" width="100%">
   </picture>
 </a>
 </p>
@@ -11,7 +11,7 @@
 <p align="center"><strong>LOOM · A general data system for coding tasks in verifiable environments</strong></p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; Paper (arXiv, coming soon) · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom">ModelScope</a> · <a href="docs/media/overview-en.mp4?raw=true" title="Play with sound">Overview&nbsp;0:22</a> · <a href="#full-walkthrough">Walkthrough&nbsp;1:16</a>
+  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; Paper (arXiv, coming soon) · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom">ModelScope</a> · <a href="docs/media/overview-en.mp4?raw=true" title="Play with sound">Overview&nbsp;0:25</a> · <a href="#full-walkthrough">Walkthrough&nbsp;1:16</a>
 </p>
 
 While building multiple Agent data pipelines, we found that most of the workflow is similar and reusable. Building shared data infrastructure and a general evaluation adaptation mechanism is the key to advancing data systems in the Agent era: every improvement to the shared infrastructure lifts synthesis quality across every pipeline at once, and a general adaptation mechanism translates benchmark requirements or target capabilities directly into the data system.
@@ -41,7 +41,7 @@ Part of our DeepSeek-synthesized tasks and trajectories are released on [Hugging
 <details id="updates">
 <summary><strong>Updates</strong></summary>
 
-- **2026/12/30**　Switched code license to MIT, replaced the 22-second overview, animated architecture diagram and `gorilla/handlers` workflow video, restructured both READMEs, and synced data mirrors to ModelScope.
+- **2026/12/30**　Switched code license to MIT, rebuilt the overview film from NewMoon AI studio shots, animated architecture diagram and `gorilla/handlers` workflow video, restructured both READMEs, and synced data mirrors to ModelScope.
 - **2026/12/29**　[Code v0.1.0](CHANGELOG.md) adds a bilingual first-run guide describing design convergence, independent replay and [checking the public indexes](docs/STATUS.md#public-indexes).
 - **2026/12/26**　Released ten coding task pipelines and the first task data, with results by [task type](docs/data/pipelines.csv) and [language](docs/data/languages.csv).
 
@@ -217,7 +217,7 @@ See [setup instructions](docs/SETUP.md) and [station deployment](docs/P19-WORKSP
 
 [![LOOM complete walkthrough: shared data infrastructure, two-agent five-stage loop, ten task adapters and one-command Harbor replay.](docs/media/story-poster-en.jpg)](docs/media/story-en.mp4?raw=true)
 
-[Walkthrough · 1 min 16 s](docs/media/story-en.mp4?raw=true) · [Captions (VTT)](docs/media/story-en.vtt) · [22-second overview](docs/media/overview-en.mp4?raw=true) · [22-second workflow animation](docs/media/workflow-en.mp4?raw=true) · [Media kit in both languages](docs/media/README.md)
+[Walkthrough · 1 min 16 s](docs/media/story-en.mp4?raw=true) · [Captions (VTT)](docs/media/story-en.vtt) · [25-second overview](docs/media/overview-en.mp4?raw=true) · [22-second workflow animation](docs/media/workflow-en.mp4?raw=true) · [Media kit in both languages](docs/media/README.md)
 
 Starting from Repo2Env superset environments, the walkthrough covers why shared infrastructure matters, how two agents drive the five-stage loop and revisions, how lightweight adapters expand one stack into ten coding task types, and how Harbor packages separate starting state from answers for isolated replay.
 

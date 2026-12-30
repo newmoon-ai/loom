@@ -140,8 +140,8 @@ def test_check_tracked_accepts_an_unavailable_generator(checkout, cached):
 
 
 @pytest.mark.parametrize(("category", "readme_cell"), [
-    ("01-bugfix", "|  `01-bugfix` |"),
-    ("09-test-eng", "| `09-test-eng`      |"),
+    ("01-bugfix", "|  [`01-bugfix`](adapters/01-bugfix/ADAPTER.toml) |"),
+    ("09-test-eng", "| [`09-test-eng`](adapters/09-test-eng/ADAPTER.toml)      |"),
     ("10-env-build", None),
 ])
 def test_check_tracked_detects_missing_adapter_without_generator(checkout, category, readme_cell):
@@ -153,7 +153,7 @@ def test_check_tracked_detects_missing_adapter_without_generator(checkout, categ
     else:
         readme = checkout / "README.md"
         text = readme.read_text(encoding="utf-8")
-        cell_pattern = rf"^\|[ \t]*`{re.escape(category)}`[ \t]*\|"
+        cell_pattern = rf"\|[ \t]*\[`{re.escape(category)}`\]\(adapters/{re.escape(category)}/ADAPTER\.toml\)[ \t]*\|"
         text, count = re.subn(cell_pattern, readme_cell, text, count=1, flags=re.MULTILINE)
         assert count == 1
         readme.write_text(text, encoding="utf-8")

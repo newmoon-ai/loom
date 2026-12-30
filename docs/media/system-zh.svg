@@ -37,15 +37,15 @@
     #still:not(:target) .st-idle-default { opacity: 1; }
     #still:not(:target) .cap-default { opacity: 0; }
 
-    /* Live header captions (20s once, holds final caption) */
-    #still:not(:target) .cap-1 { animation: c1 20s steps(1, end) 1 both; }
-    #still:not(:target) .cap-2 { animation: c2 20s steps(1, end) 1 both; }
-    #still:not(:target) .cap-3 { animation: c3 20s steps(1, end) 1 both; }
-    #still:not(:target) .cap-4 { animation: c4 20s steps(1, end) 1 both; }
-    #still:not(:target) .cap-5 { animation: c5 20s steps(1, end) 1 both; }
-    #still:not(:target) .cap-6 { animation: c6 20s steps(1, end) 1 both; }
-    #still:not(:target) .cap-7 { animation: c7 20s steps(1, end) 1 both; }
-    #still:not(:target) .cap-8 { animation: c8 20s steps(1, end) 1 both; }
+    /* Live header captions (20s continuous loop) */
+    #still:not(:target) .cap-1 { animation: c1 20s steps(1, end) infinite both; }
+    #still:not(:target) .cap-2 { animation: c2 20s steps(1, end) infinite both; }
+    #still:not(:target) .cap-3 { animation: c3 20s steps(1, end) infinite both; }
+    #still:not(:target) .cap-4 { animation: c4 20s steps(1, end) infinite both; }
+    #still:not(:target) .cap-5 { animation: c5 20s steps(1, end) infinite both; }
+    #still:not(:target) .cap-6 { animation: c6 20s steps(1, end) infinite both; }
+    #still:not(:target) .cap-7 { animation: c7 20s steps(1, end) infinite both; }
+    #still:not(:target) .cap-8 { animation: c8 20s steps(1, end) infinite both; }
     @keyframes c1 { 0%, 10.99% { opacity: 1; } 11%, 100% { opacity: 0; } }
     @keyframes c2 { 0%, 10.99% { opacity: 0; } 11%, 21.99% { opacity: 1; } 22%, 100% { opacity: 0; } }
     @keyframes c3 { 0%, 21.99% { opacity: 0; } 22%, 39.99% { opacity: 1; } 40%, 100% { opacity: 0; } }
@@ -56,9 +56,9 @@
     @keyframes c8 { 0%, 89.99% { opacity: 0; } 90%, 100% { opacity: 1; } }
 
     /* Beat 1 (0%-11%): Repo2Env input highlight + chips + cube pulse + packet to Center */
-    #still:not(:target) .hl-repo { animation: b1-ring 20s ease-in-out 1 both; }
+    #still:not(:target) .hl-repo { animation: b1-ring 20s ease-in-out infinite both; }
     @keyframes b1-ring { 0% { opacity: 0; } 1.5%, 10% { opacity: 1; } 12%, 100% { opacity: 0; } }
-    #still:not(:target) .cube-hi-pulse { animation: b1-cube 20s ease-in-out 1 both; }
+    #still:not(:target) .cube-hi-pulse { animation: b1-cube 20s ease-in-out infinite both; }
     @keyframes b1-cube {
       0%, 100% { transform: translateY(0px) scale(1); }
       3.5% { transform: translateY(-4px) scale(1.09); }
@@ -66,13 +66,13 @@
       9.0% { transform: translateY(-2px) scale(1.05); }
       12.0% { transform: translateY(0px) scale(1); }
     }
-    #still:not(:target) .hl-lchip-0 { animation: lchip0 20s ease-out 1 both; }
-    #still:not(:target) .hl-lchip-1 { animation: lchip1 20s ease-out 1 both; }
-    #still:not(:target) .hl-lchip-2 { animation: lchip2 20s ease-out 1 both; }
+    #still:not(:target) .hl-lchip-0 { animation: lchip0 20s ease-out infinite both; }
+    #still:not(:target) .hl-lchip-1 { animation: lchip1 20s ease-out infinite both; }
+    #still:not(:target) .hl-lchip-2 { animation: lchip2 20s ease-out infinite both; }
     @keyframes lchip0 { 0%, 0.5% { opacity: 0; } 1.5%, 4.2% { opacity: 1; } 5.5%, 100% { opacity: 0; } }
     @keyframes lchip1 { 0%, 3.2% { opacity: 0; } 4.2%, 7.0% { opacity: 1; } 8.2%, 100% { opacity: 0; } }
     @keyframes lchip2 { 0%, 6.2% { opacity: 0; } 7.2%, 10.0% { opacity: 1; } 11.2%, 100% { opacity: 0; } }
-    #still:not(:target) .pkt-in { animation: pkt-in 20s ease-in-out 1 both; }
+    #still:not(:target) .pkt-in { animation: pkt-in 20s ease-in-out infinite both; }
     @keyframes pkt-in {
       0%, 7.8% { opacity: 0; transform: translateX(0px); }
       8.4% { opacity: 1; transform: translateX(0px); }
@@ -81,41 +81,41 @@
     }
 
     /* Beats 2-6 (11%-79%): 5 stages invert sequentially + progress bar sweeps + completed dot latches */
-    #still:not(:target) .st-0 { animation: st0 20s steps(1, end) 1 both; }
-    #still:not(:target) .st-1 { animation: st1 20s steps(1, end) 1 both; }
-    #still:not(:target) .st-2 { animation: st2 20s steps(1, end) 1 both; }
-    #still:not(:target) .st-3 { animation: st3 20s steps(1, end) 1 both; }
-    #still:not(:target) .st-4 { animation: st4 20s steps(1, end) 1 both; }
+    #still:not(:target) .st-0 { animation: st0 20s steps(1, end) infinite both; }
+    #still:not(:target) .st-1 { animation: st1 20s steps(1, end) infinite both; }
+    #still:not(:target) .st-2 { animation: st2 20s steps(1, end) infinite both; }
+    #still:not(:target) .st-3 { animation: st3 20s steps(1, end) infinite both; }
+    #still:not(:target) .st-4 { animation: st4 20s steps(1, end) infinite both; }
     @keyframes st0 { 0%, 10.99% { opacity: 0; } 11%, 21.99% { opacity: 1; } 22%, 100% { opacity: 0; } }
     @keyframes st1 { 0%, 21.99% { opacity: 0; } 22%, 39.99% { opacity: 1; } 40%, 100% { opacity: 0; } }
     @keyframes st2 { 0%, 39.99% { opacity: 0; } 40%, 52.99% { opacity: 1; } 53%, 100% { opacity: 0; } }
     @keyframes st3 { 0%, 52.99% { opacity: 0; } 53%, 68.99% { opacity: 1; } 69%, 100% { opacity: 0; } }
     @keyframes st4 { 0%, 68.99% { opacity: 0; } 69%, 78.99% { opacity: 1; } 79%, 100% { opacity: 0; } }
 
-    #still:not(:target) .sp-0 { animation: sp0 20s linear 1 both; }
-    #still:not(:target) .sp-1 { animation: sp1 20s linear 1 both; }
-    #still:not(:target) .sp-2 { animation: sp2 20s linear 1 both; }
-    #still:not(:target) .sp-3 { animation: sp3 20s linear 1 both; }
-    #still:not(:target) .sp-4 { animation: sp4 20s linear 1 both; }
-    @keyframes sp0 { 0%, 11% { transform: scaleX(0); } 21.5%, 100% { transform: scaleX(1); } }
-    @keyframes sp1 { 0%, 22% { transform: scaleX(0); } 39.5%, 100% { transform: scaleX(1); } }
-    @keyframes sp2 { 0%, 40% { transform: scaleX(0); } 52.5%, 100% { transform: scaleX(1); } }
-    @keyframes sp3 { 0%, 53% { transform: scaleX(0); } 68.5%, 100% { transform: scaleX(1); } }
-    @keyframes sp4 { 0%, 69% { transform: scaleX(0); } 78.5%, 100% { transform: scaleX(1); } }
+    #still:not(:target) .sp-0 { animation: sp0 20s linear infinite both; }
+    #still:not(:target) .sp-1 { animation: sp1 20s linear infinite both; }
+    #still:not(:target) .sp-2 { animation: sp2 20s linear infinite both; }
+    #still:not(:target) .sp-3 { animation: sp3 20s linear infinite both; }
+    #still:not(:target) .sp-4 { animation: sp4 20s linear infinite both; }
+    @keyframes sp0 { 0%, 11% { transform: scaleX(0); } 21.5%, 98.5% { transform: scaleX(1); } 99.6%, 100% { transform: scaleX(0); } }
+    @keyframes sp1 { 0%, 22% { transform: scaleX(0); } 39.5%, 98.5% { transform: scaleX(1); } 99.6%, 100% { transform: scaleX(0); } }
+    @keyframes sp2 { 0%, 40% { transform: scaleX(0); } 52.5%, 98.5% { transform: scaleX(1); } 99.6%, 100% { transform: scaleX(0); } }
+    @keyframes sp3 { 0%, 53% { transform: scaleX(0); } 68.5%, 98.5% { transform: scaleX(1); } 99.6%, 100% { transform: scaleX(0); } }
+    @keyframes sp4 { 0%, 69% { transform: scaleX(0); } 78.5%, 98.5% { transform: scaleX(1); } 99.6%, 100% { transform: scaleX(0); } }
 
-    #still:not(:target) .sd-0 { animation: sd0 20s steps(1, end) 1 both; }
-    #still:not(:target) .sd-1 { animation: sd1 20s steps(1, end) 1 both; }
-    #still:not(:target) .sd-2 { animation: sd2 20s steps(1, end) 1 both; }
-    #still:not(:target) .sd-3 { animation: sd3 20s steps(1, end) 1 both; }
-    #still:not(:target) .sd-4 { animation: sd4 20s steps(1, end) 1 both; }
-    @keyframes sd0 { 0%, 21.99% { opacity: 0; } 22%, 100% { opacity: 1; } }
-    @keyframes sd1 { 0%, 39.99% { opacity: 0; } 40%, 100% { opacity: 1; } }
-    @keyframes sd2 { 0%, 52.99% { opacity: 0; } 53%, 100% { opacity: 1; } }
-    @keyframes sd3 { 0%, 68.99% { opacity: 0; } 69%, 100% { opacity: 1; } }
-    @keyframes sd4 { 0%, 78.99% { opacity: 0; } 79%, 100% { opacity: 1; } }
+    #still:not(:target) .sd-0 { animation: sd0 20s steps(1, end) infinite both; }
+    #still:not(:target) .sd-1 { animation: sd1 20s steps(1, end) infinite both; }
+    #still:not(:target) .sd-2 { animation: sd2 20s steps(1, end) infinite both; }
+    #still:not(:target) .sd-3 { animation: sd3 20s steps(1, end) infinite both; }
+    #still:not(:target) .sd-4 { animation: sd4 20s steps(1, end) infinite both; }
+    @keyframes sd0 { 0%, 21.99% { opacity: 0; } 22%, 98.99% { opacity: 1; } 99%, 100% { opacity: 0; } }
+    @keyframes sd1 { 0%, 39.99% { opacity: 0; } 40%, 98.99% { opacity: 1; } 99%, 100% { opacity: 0; } }
+    @keyframes sd2 { 0%, 52.99% { opacity: 0; } 53%, 98.99% { opacity: 1; } 99%, 100% { opacity: 0; } }
+    @keyframes sd3 { 0%, 68.99% { opacity: 0; } 69%, 98.99% { opacity: 1; } 99%, 100% { opacity: 0; } }
+    @keyframes sd4 { 0%, 78.99% { opacity: 0; } 79%, 98.99% { opacity: 1; } 99%, 100% { opacity: 0; } }
 
     /* Dual Agent highlights across Beats 3, 4, 6 */
-    #still:not(:target) .hl-author { animation: hl-auth 20s ease-in-out 1 both; }
+    #still:not(:target) .hl-author { animation: hl-auth 20s ease-in-out infinite both; }
     @keyframes hl-auth {
       0%, 21.5% { opacity: 0; }
       22.5%, 28.0% { opacity: 1; }
@@ -125,7 +125,7 @@
       69.5%, 78.2% { opacity: 1; }
       79.5%, 100% { opacity: 0; }
     }
-    #still:not(:target) .hl-reviewer { animation: hl-rev 20s ease-in-out 1 both; }
+    #still:not(:target) .hl-reviewer { animation: hl-rev 20s ease-in-out infinite both; }
     @keyframes hl-rev {
       0%, 27.5% { opacity: 0; }
       28.5%, 39.5% { opacity: 1; }
@@ -137,7 +137,7 @@
     }
 
     /* Packets between Author and Reviewer during Beat 3 (submit right, REVISE left, converge right) */
-    #still:not(:target) .pkt-submit { animation: pkt-sub 20s ease-in-out 1 both; }
+    #still:not(:target) .pkt-submit { animation: pkt-sub 20s ease-in-out infinite both; }
     @keyframes pkt-sub {
       0%, 23.0% { opacity: 0; transform: translateX(0px); }
       23.5% { opacity: 1; transform: translateX(0px); }
@@ -147,7 +147,7 @@
       39.0% { opacity: 1; transform: translateX(180px); }
       39.6%, 100% { opacity: 0; transform: translateX(180px); }
     }
-    #still:not(:target) .pkt-revise { animation: pkt-rev 20s ease-in-out 1 both; }
+    #still:not(:target) .pkt-revise { animation: pkt-rev 20s ease-in-out infinite both; }
     @keyframes pkt-rev {
       0%, 29.0% { opacity: 0; transform: translateX(0px); }
       29.5% { opacity: 1; transform: translateX(0px); }
@@ -155,7 +155,7 @@
       34.1%, 100% { opacity: 0; transform: translateX(-180px); }
     }
     /* Brief accent flash on bottom dashed revision loop during Beat 3 REVISE */
-    #still:not(:target) .hl-loop { animation: hl-loop 20s ease-in-out 1 both; }
+    #still:not(:target) .hl-loop { animation: hl-loop 20s ease-in-out infinite both; }
     @keyframes hl-loop {
       0%, 28.5% { opacity: 0; }
       30%, 34% { opacity: 1; }
@@ -163,17 +163,17 @@
     }
 
     /* Shared underlying infra highlights across Beats 4, 5, 6 */
-    #still:not(:target) .hl-inf-0 { animation: inf0 20s ease-in-out 1 both; }
-    #still:not(:target) .hl-inf-1 { animation: inf1 20s ease-in-out 1 both; }
-    #still:not(:target) .hl-inf-2 { animation: inf2 20s ease-in-out 1 both; }
-    #still:not(:target) .hl-inf-3 { animation: inf3 20s ease-in-out 1 both; }
+    #still:not(:target) .hl-inf-0 { animation: inf0 20s ease-in-out infinite both; }
+    #still:not(:target) .hl-inf-1 { animation: inf1 20s ease-in-out infinite both; }
+    #still:not(:target) .hl-inf-2 { animation: inf2 20s ease-in-out infinite both; }
+    #still:not(:target) .hl-inf-3 { animation: inf3 20s ease-in-out infinite both; }
     @keyframes inf0 { 0%, 39.5% { opacity: 0; } 41%, 52% { opacity: 1; } 53.5%, 100% { opacity: 0; } }
     @keyframes inf1 { 0%, 39.5% { opacity: 0; } 41%, 68% { opacity: 1; } 69.5%, 100% { opacity: 0; } }
     @keyframes inf2 { 0%, 52.5% { opacity: 0; } 54%, 68% { opacity: 1; } 69.5%, 100% { opacity: 0; } }
     @keyframes inf3 { 0%, 68.5% { opacity: 0; } 70%, 78.5% { opacity: 1; } 80%, 100% { opacity: 0; } }
 
     /* Packet Center -> Right (end of Beat 6 into Harbor) */
-    #still:not(:target) .pkt-out { animation: pkt-out 20s ease-in-out 1 both; }
+    #still:not(:target) .pkt-out { animation: pkt-out 20s ease-in-out infinite both; }
     @keyframes pkt-out {
       0%, 75.8% { opacity: 0; transform: translateX(0px); }
       76.3% { opacity: 1; transform: translateX(0px); }
@@ -182,65 +182,66 @@
     }
 
     /* Beat 7 (79%-90%): Harbor output ring + 4 artifact cascade + gold star pop */
-    #still:not(:target) .hl-harbor { animation: b7-ring 20s ease-in-out 1 both; }
+    #still:not(:target) .hl-harbor { animation: b7-ring 20s ease-in-out infinite both; }
     @keyframes b7-ring { 0%, 78.5% { opacity: 0; } 80%, 89.5% { opacity: 1; } 91.5%, 100% { opacity: 0; } }
-    #still:not(:target) .hl-art-0 { animation: art0 20s ease-out 1 both; }
-    #still:not(:target) .hl-art-1 { animation: art1 20s ease-out 1 both; }
-    #still:not(:target) .hl-art-2 { animation: art2 20s ease-out 1 both; }
-    #still:not(:target) .hl-art-3 { animation: art3 20s ease-out 1 both; }
+    #still:not(:target) .hl-art-0 { animation: art0 20s ease-out infinite both; }
+    #still:not(:target) .hl-art-1 { animation: art1 20s ease-out infinite both; }
+    #still:not(:target) .hl-art-2 { animation: art2 20s ease-out infinite both; }
+    #still:not(:target) .hl-art-3 { animation: art3 20s ease-out infinite both; }
     @keyframes art0 { 0%, 79.0% { opacity: 0; } 80.0%, 83.2% { opacity: 1; } 84.5%, 100% { opacity: 0; } }
     @keyframes art1 { 0%, 81.0% { opacity: 0; } 82.0%, 85.2% { opacity: 1; } 86.5%, 100% { opacity: 0; } }
     @keyframes art2 { 0%, 83.0% { opacity: 0; } 84.0%, 87.2% { opacity: 1; } 88.5%, 100% { opacity: 0; } }
     @keyframes art3 { 0%, 85.0% { opacity: 0; } 86.0%, 89.2% { opacity: 1; } 90.5%, 100% { opacity: 0; } }
-    #still:not(:target) .cta-glow { animation: cta-g 20s ease-out 1 both; }
+    #still:not(:target) .cta-glow { animation: cta-g 20s ease-out infinite both; }
     @keyframes cta-g { 0%, 86.5% { opacity: 0; } 87.5%, 90.5% { opacity: 1; } 92%, 100% { opacity: 0; } }
     #still:not(:target) .star-pop {
-      animation: star-pop 20s cubic-bezier(.34, 1.8, .5, 1) 1 both;
+      animation: star-pop 20s cubic-bezier(.34, 1.8, .5, 1) infinite both;
     }
     @keyframes star-pop {
       0%, 83.5% { opacity: 0.25; transform: scale(0.55); }
       86.0% { opacity: 1; transform: scale(1.24); }
-      88.0%, 100% { opacity: 1; transform: scale(1.0); }
+      88.0%, 97.5% { opacity: 1; transform: scale(1.0); }
+      99.5%, 100% { opacity: 0.25; transform: scale(0.55); }
     }
 
     /* Beat 8 (90%-100%): Upward adapter bus + 5 vertical pulses + 01-bugfix + ripple 02..10 */
-    #still:not(:target) .bus-glow { animation: bus-g 20s ease-in-out 1 both; }
+    #still:not(:target) .bus-glow { animation: bus-g 20s ease-in-out infinite both; }
     @keyframes bus-g {
       0%, 89.5% { opacity: 0; }
       90.8%, 96.5% { opacity: 1; }
       98.5%, 100% { opacity: 0; }
     }
-    #still:not(:target) .pkt-up { animation: pkt-up 20s ease-out 1 both; }
+    #still:not(:target) .pkt-up { animation: pkt-up 20s ease-out infinite both; }
     @keyframes pkt-up {
       0%, 89.8% { opacity: 0; transform: translateY(0px); }
       90.4% { opacity: 1; transform: translateY(0px); }
       93.2% { opacity: 1; transform: translateY(-34px); }
       93.9%, 100% { opacity: 0; transform: translateY(-34px); }
     }
-    #still:not(:target) .tile-hl-01 { animation: thl01 20s ease-out 1 both; }
+    #still:not(:target) .tile-hl-01 { animation: thl01 20s ease-out infinite both; }
     @keyframes thl01 {
       0%, 91.0% { opacity: 0; }
       92.0%, 96.0% { opacity: 1; }
       97.5%, 100% { opacity: 0.72; }
     }
 
-    #still:not(:target) .tile-hl-01 { animation: thl01 20s ease-out 1 both; }
+    #still:not(:target) .tile-hl-01 { animation: thl01 20s ease-out infinite both; }
     @keyframes thl01 { 0%, 92.35% { opacity: 0; } 92.85%, 93.95% { opacity: 1; } 94.75%, 100% { opacity: 0; } }
-    #still:not(:target) .tile-hl-02 { animation: thl02 20s ease-out 1 both; }
+    #still:not(:target) .tile-hl-02 { animation: thl02 20s ease-out infinite both; }
     @keyframes thl02 { 0%, 92.90% { opacity: 0; } 93.40%, 94.50% { opacity: 1; } 95.30%, 100% { opacity: 0; } }
-    #still:not(:target) .tile-hl-03 { animation: thl03 20s ease-out 1 both; }
+    #still:not(:target) .tile-hl-03 { animation: thl03 20s ease-out infinite both; }
     @keyframes thl03 { 0%, 93.45% { opacity: 0; } 93.95%, 95.05% { opacity: 1; } 95.85%, 100% { opacity: 0; } }
-    #still:not(:target) .tile-hl-04 { animation: thl04 20s ease-out 1 both; }
+    #still:not(:target) .tile-hl-04 { animation: thl04 20s ease-out infinite both; }
     @keyframes thl04 { 0%, 94.00% { opacity: 0; } 94.50%, 95.60% { opacity: 1; } 96.40%, 100% { opacity: 0; } }
-    #still:not(:target) .tile-hl-05 { animation: thl05 20s ease-out 1 both; }
+    #still:not(:target) .tile-hl-05 { animation: thl05 20s ease-out infinite both; }
     @keyframes thl05 { 0%, 94.55% { opacity: 0; } 95.05%, 96.15% { opacity: 1; } 96.95%, 100% { opacity: 0; } }
-    #still:not(:target) .tile-hl-06 { animation: thl06 20s ease-out 1 both; }
+    #still:not(:target) .tile-hl-06 { animation: thl06 20s ease-out infinite both; }
     @keyframes thl06 { 0%, 95.10% { opacity: 0; } 95.60%, 96.70% { opacity: 1; } 97.50%, 100% { opacity: 0; } }
-    #still:not(:target) .tile-hl-07 { animation: thl07 20s ease-out 1 both; }
+    #still:not(:target) .tile-hl-07 { animation: thl07 20s ease-out infinite both; }
     @keyframes thl07 { 0%, 95.65% { opacity: 0; } 96.15%, 97.25% { opacity: 1; } 98.05%, 100% { opacity: 0; } }
-    #still:not(:target) .tile-hl-08 { animation: thl08 20s ease-out 1 both; }
+    #still:not(:target) .tile-hl-08 { animation: thl08 20s ease-out infinite both; }
     @keyframes thl08 { 0%, 96.20% { opacity: 0; } 96.70%, 97.80% { opacity: 1; } 98.60%, 100% { opacity: 0; } }
-    #still:not(:target) .tile-hl-09 { animation: thl09 20s ease-out 1 both; }
+    #still:not(:target) .tile-hl-09 { animation: thl09 20s ease-out infinite both; }
     @keyframes thl09 { 0%, 96.75% { opacity: 0; } 97.25%, 98.35% { opacity: 1; } 99.15%, 100% { opacity: 0; } }
   }
 </style>

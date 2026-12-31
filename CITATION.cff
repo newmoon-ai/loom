@@ -14,7 +14,7 @@ authors:
 repository-code: "https://github.com/newmoon-ai/loom"
 license: MIT
 preferred-citation:
-  type: report
+  type: article
   title: "LOOM: A General-Purpose Data System Design for Pushing Verifiable Environments to the Capability Frontier"
   authors:
     - family-names: "Zeng"
@@ -24,6 +24,10 @@ preferred-citation:
       given-names: "Jiani"
       affiliation: "NewMoon AI"
   year: 2026
-  institution:
-    name: "NewMoon AI"
-  url: "https://github.com/newmoon-ai/loom"
+  journal: "arXiv preprint arXiv:2612.48987"
+  doi: "10.48550/arXiv.2612.48987"
+  url: "https://arxiv.org/abs/2612.48987"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.48987"
+      description: "The arXiv preprint identifier"

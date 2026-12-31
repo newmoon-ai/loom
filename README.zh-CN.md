@@ -8,7 +8,7 @@
 <p align="center"><strong>LOOM · 可验证环境中的通用编程任务数据系统</strong></p>
 
 <p align="center">
-  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.48987">论文（arXiv）</a> · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom">ModelScope</a>
+  <a href="README.md" lang="en">English</a> · <strong>中文</strong> &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.48987">论文（arXiv）</a> · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom-data">ModelScope</a>
 </p>
 
 我们在构建多种 Agent 数据管线时发现，绝大多数流程高度相似且可以复用。构建通用的数据基建与评估适配机制，是推动 Agent 时代数据系统演进的关键：通用数据基建的每次迭代都能同时提升各类数据管线的合成质量，通用的评估适配机制则能够把 Benchmark 的要求或目标能力直接落入数据系统。
@@ -17,7 +17,7 @@
 
 依托开源环境构建项目 [Repo2Env](https://github.com/newmoon-ai/repo2env)，我们以极低成本构建了覆盖多种编程语言的 Docker 镜像，单仓库构建配方的模型调用费用中位数为 **0.04 美元**。在统一基建上，我们完成了缺陷修复、功能开发、仓库重构、依赖与平台迁移、测试工程、终端任务等 **10 条数据管线**的适配，可参照 DeepSWE、ProgramBench 等基准的任务范式合成同类编程任务，单题合成的 DeepSeek V4.1 Flash 模型调用费用平均为 **1.51 美元**（计入求解试跑为 **1.57 美元**，不含算力与存储开销）。
 
-我们由 DeepSeek 合成的部分任务与轨迹已开源至 [Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) 与 [ModelScope](https://www.modelscope.cn/datasets/newmoonai/loom)。**我们未按模型通过率筛选题目**，鼓励社区针对具体管线优化适配器提示词与判据，进一步合成更高质量的任务。
+我们由 DeepSeek 合成的部分任务与轨迹已开源至 [Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) 与 [ModelScope](https://www.modelscope.cn/datasets/newmoonai/loom-data)。**我们未按模型通过率筛选题目**，鼓励社区针对具体管线优化适配器提示词与判据，进一步合成更高质量的任务。
 
 <details id="目录">
 <summary><strong>目录</strong></summary>
@@ -45,7 +45,7 @@
 
 ## 统一基建与题型适配
 
-本项目全部基于 [Repo2Env](https://github.com/newmoon-ai/repo2env) 提供可验证环境。你可以在 [Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) 或 [ModelScope](https://www.modelscope.cn/datasets/newmoonai/repo2env) 获取对应的开源超集 Docker 环境。
+本项目全部基于 [Repo2Env](https://github.com/newmoon-ai/repo2env) 提供可验证环境。你可以在 [Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) 或 [ModelScope](https://www.modelscope.cn/datasets/newmoonai/repo2env-1k) 获取对应的开源超集 Docker 环境。
 
 ### 统一基建设计
 
@@ -157,7 +157,7 @@ python3 -IB tools/p19_receive.py <task-id>/task.tar --public --roundtrip --verif
 
 ### 1. 获取 Repo2Env 开源超集环境
 
-从 [Repo2Env · Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) 或 [Repo2Env · ModelScope](https://www.modelscope.cn/datasets/newmoonai/repo2env) 下载目标仓库的五件套环境包（含 `image.tar.gz`、`Dockerfile`、`HANDBOOK.md` 等），导入执行站目录 `$LOOM_ROOT/superset/<repo_id>/` 并按站方流程登记原料元数据。
+从 [Repo2Env · Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) 或 [Repo2Env · ModelScope](https://www.modelscope.cn/datasets/newmoonai/repo2env-1k) 下载目标仓库的五件套环境包（含 `image.tar.gz`、`Dockerfile`、`HANDBOOK.md` 等），导入执行站目录 `$LOOM_ROOT/superset/<repo_id>/` 并按站方流程登记原料元数据。
 
 ### 2. 准备引擎并配置合成 Agent API
 

@@ -8,7 +8,7 @@
 <p align="center"><strong>LOOM · A general data system for coding tasks in verifiable environments</strong></p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.48987">Paper (arXiv)</a> · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom">ModelScope</a>
+  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">中文</a> &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.48987">Paper (arXiv)</a> · <a href="https://github.com/newmoon-ai/repo2env">Repo2Env</a> · <a href="https://huggingface.co/datasets/newmoon-ai/loom">Hugging Face</a> · <a href="https://www.modelscope.cn/datasets/newmoonai/loom-data">ModelScope</a>
 </p>
 
 While building multiple Agent data pipelines, we found that most of the workflow is similar and reusable. Building shared data infrastructure and a general evaluation adaptation mechanism is the key to advancing data systems in the Agent era: every improvement to the shared infrastructure lifts synthesis quality across every pipeline at once, and a general adaptation mechanism translates benchmark requirements or target capabilities directly into the data system.
@@ -17,7 +17,7 @@ To that end, we propose **LOOM**, a general data system design for verifiable en
 
 Built on our open-source environment builder [Repo2Env](https://github.com/newmoon-ai/repo2env), we construct multi-language Docker images at a median model cost of **USD 0.04** per repository recipe. On the same shared infrastructure, we adapted **10 data pipelines** covering bug fixing, feature development, repository refactoring, dependency and platform migration, test engineering and terminal tasks. They synthesize tasks following benchmark paradigms such as DeepSWE and ProgramBench at a mean DeepSeek V4.1 Flash model cost of **USD 1.51** per delivered task (**USD 1.57** including solver trials, excluding compute and storage).
 
-Part of our DeepSeek-synthesized tasks and trajectories are released on [Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) and [ModelScope](https://www.modelscope.cn/datasets/newmoonai/loom). **We do not filter tasks by model pass rate**, and we encourage the community to improve each pipeline's adapter prompts and checks to synthesize even higher-quality tasks.
+Part of our DeepSeek-synthesized tasks and trajectories are released on [Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) and [ModelScope](https://www.modelscope.cn/datasets/newmoonai/loom-data). **We do not filter tasks by model pass rate**, and we encourage the community to improve each pipeline's adapter prompts and checks to synthesize even higher-quality tasks.
 
 <details id="contents">
 <summary><strong>Contents</strong></summary>
@@ -45,7 +45,7 @@ Part of our DeepSeek-synthesized tasks and trajectories are released on [Hugging
 
 ## Shared infrastructure and task adapters
 
-This project uses [Repo2Env](https://github.com/newmoon-ai/repo2env) for all verifiable environments. Download the corresponding open-source superset Docker environments from [Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) or [ModelScope](https://www.modelscope.cn/datasets/newmoonai/repo2env).
+This project uses [Repo2Env](https://github.com/newmoon-ai/repo2env) for all verifiable environments. Download the corresponding open-source superset Docker environments from [Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) or [ModelScope](https://www.modelscope.cn/datasets/newmoonai/repo2env-1k).
 
 ### Shared infrastructure design
 
@@ -157,7 +157,7 @@ The steps below go from a Repo2Env superset image to configuring synthesis agent
 
 ### 1. Get a Repo2Env superset environment
 
-Download a repository's five-file environment bundle (including `image.tar.gz`, `Dockerfile` and `HANDBOOK.md`) from [Repo2Env · Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) or [Repo2Env · ModelScope](https://www.modelscope.cn/datasets/newmoonai/repo2env), place it under `$LOOM_ROOT/superset/<repo_id>/`, and register the intake metadata using your station importer.
+Download a repository's five-file environment bundle (including `image.tar.gz`, `Dockerfile` and `HANDBOOK.md`) from [Repo2Env · Hugging Face](https://huggingface.co/datasets/newmoon-ai/repo2env) or [Repo2Env · ModelScope](https://www.modelscope.cn/datasets/newmoonai/repo2env-1k), place it under `$LOOM_ROOT/superset/<repo_id>/`, and register the intake metadata using your station importer.
 
 ### 2. Stage the engine and configure the agent API
 

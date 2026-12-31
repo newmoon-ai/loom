@@ -15,7 +15,7 @@
 
 为此，我们提出 **LOOM**，一种面向可验证环境的通用数据系统设计，基于统一基建快速、低成本地扩展不同类别的数据管线。
 
-依托开源环境构建项目 [Repo2Env](https://github.com/newmoon-ai/repo2env)，我们以极低成本构建了覆盖多种编程语言的 Docker 镜像，单仓库构建配方的模型调用费用中位数为 **0.04 美元**。在统一基建上，我们完成了缺陷修复、功能开发、仓库重构、依赖与平台迁移、测试工程、终端任务等 **10 条数据管线**的适配，可参照 DeepSWE、ProgramBench 等基准的任务范式合成同类编程任务，单题合成的模型调用费用中位数为 **1.16 美元**。
+依托开源环境构建项目 [Repo2Env](https://github.com/newmoon-ai/repo2env)，我们以极低成本构建了覆盖多种编程语言的 Docker 镜像，单仓库构建配方的模型调用费用中位数为 **0.04 美元**。在统一基建上，我们完成了缺陷修复、功能开发、仓库重构、依赖与平台迁移、测试工程、终端任务等 **10 条数据管线**的适配，可参照 DeepSWE、ProgramBench 等基准的任务范式合成同类编程任务，单题合成的 DeepSeek V4.1 Flash 模型调用费用平均为 **1.51 美元**（计入求解试跑为 **1.57 美元**，不含算力与存储开销）。
 
 我们由 DeepSeek 合成的部分任务与轨迹已开源至 [Hugging Face](https://huggingface.co/datasets/newmoon-ai/loom) 与 [ModelScope](https://www.modelscope.cn/datasets/newmoonai/loom)。**我们未按模型通过率筛选题目**，鼓励社区针对具体管线优化适配器提示词与判据，进一步合成更高质量的任务。
 
